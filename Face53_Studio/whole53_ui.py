@@ -94,7 +94,20 @@ def main():
      r=json.loads(self.rfile.read(n));op=r.pop('op')
      with lock:
       old=portrait.generation
-      if op=='hx_surface':data=surface(portrait,r['stamp'])
+      if life and op=='hx_body':
+       import numpy as np, hashlib
+       stage=portrait._live(r['stamp'])['stage'];f=stage['path']/'points.npz'
+       with f.open('rb') as src:
+        if hashlib.file_digest(src,'sha256').hexdigest()!=stage['report']['mesh_sha']:
+         raise ValueError('全身缓存已发生变化。')
+       with np.load(f,allow_pickle=False) as pts:
+        data=dict(stamp=r['stamp'],v=np.round(pts['Body'],4).ravel().tolist(),t=pts['t_Body'].ravel().tolist())
+      elif life and op=='hx_body_render':
+       import base64
+       if set(r)!={'stamp','yaw','size'}:raise ValueError('全身实拍参数错误。')
+       image=portrait.render(r['stamp'],r['yaw'],r['size'],frame='full')
+       data=dict(stamp=r['stamp'],image='data:image/png;base64,'+base64.b64encode(image.read_bytes()).decode('ascii'))
+      elif op=='hx_surface':data=surface(portrait,r['stamp'])
       elif op.startswith('hx_'):data=dispatch(portrait,op,r)
       else:raise ValueError('未知操作')
       if recovery and portrait.generation!=old and (op!='hx_start' or r.get('native')):

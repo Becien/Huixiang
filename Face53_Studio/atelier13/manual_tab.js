@@ -37,6 +37,7 @@
     }
   }
   window.HXManual={
+    async saveNow(){await flush();return !warned},
     note(value){
       const s=JSON.stringify(value);
       if(s===prev)return;

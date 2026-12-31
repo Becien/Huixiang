@@ -2,19 +2,19 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
-<title>绘相 13.5 · 保眼修脸</title>
+<title>绘相 · 保眼修脸（精修脸型）</title>
 <link rel="stylesheet" href="/lower.css?token=__LOCAL_TOKEN__">
 </head>
 <body>
 <header>
- <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#154e46"/><path d="M9 23 Q12 10 24 8 L18 14 Q12 15 12 21 Q14 26 22 28" stroke="#eee9df" stroke-width="2" fill="none"/><path d="M19 10Q24 10 23 14L26 19L23 20L22 23L18 25" stroke="#ebb578" fill="none" stroke-width="1.4"/></svg><b>绘相</b><small>13.5 研究版</small></div>
- <nav><a id="full" href="/portrait?token=__LOCAL_TOKEN__">综合定型</a><strong>保眼修脸</strong></nav>
+ <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#154e46"/><path d="M9 23 Q12 10 24 8 L18 14 Q12 15 12 21 Q14 26 22 28" stroke="#eee9df" stroke-width="2" fill="none"/><path d="M19 10Q24 10 23 14L26 19L23 20L22 23L18 25" stroke="#ebb578" fill="none" stroke-width="1.4"/></svg><b>绘相</b><small>13.5</small></div>
+ <nav aria-label="编辑模式"><a id="toBody" href="/portrait?token=__LOCAL_TOKEN__&view=body" hidden>体型</a><a id="full" href="/portrait?token=__LOCAL_TOKEN__" title="返回上一阶段，编辑体型及基础五官">← 综合定型</a><strong aria-current="page">保眼修脸</strong></nav>
  <div class="actions"><span id="status" role="status">正在启动</span><button id="open">载入</button><button id="save">保存配方</button><button id="exactExport">原样导出整身</button><button id="commit" class="primary">检查并应用</button></div>
 </header>
 <main>
  <section class="left">
    <div class="panelHead"><h2>调整脸型</h2><small id="total">固定当前眉眼</small></div>
-   <div id="groups" class="segment"><button data-group="all">全部</button><button data-group="cheek">颊鼻</button><button data-group="mouth">口唇</button><button data-group="jaw">下颌</button></div>
+   <p id="modeHint" class="modeHint">这里仅精修脸型。身高、胸型及基础五官请返回综合定型。</p><div id="groups" class="segment"><button data-group="all">全部</button><button data-group="cheek">颊鼻</button><button data-group="mouth">口唇</button><button data-group="jaw">下颌</button></div>
    <div id="sliders"></div>
    <footer><div id="limitBox" role="alert" hidden></div><div class="h"><button id="undo">撤销</button><button id="redo">重做</button><button id="discard">放弃草稿</button><button id="reset">整层归零</button></div>
      <p id="help">已应用的眼眶和眉睫保持原位。修改会跟随当前普通定型保存。</p>

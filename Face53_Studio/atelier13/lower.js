@@ -1,5 +1,6 @@
 'use strict'
 ;(()=>{
+const manual=!!window.HXManual
 const $=s=>document.getElementById(s), obj=(tag,label,cl)=>{const e=document.createElement(tag);if(label!=null)e.textContent=label;if(cl)e.className=cl;return e}
 const clip=(x,l=-1,h=1)=>Math.min(h,Math.max(l,x))
 const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>v!==0))
@@ -41,6 +42,7 @@ function loading(){
  $('open').disabled=busy;$('commit').disabled=waiting||!activeDraft
  $('exactExport').disabled=$('save').disabled=waiting||activeDraft;$('shoot').disabled=$('seven').disabled=waiting||activeDraft
  $('thumbs').inert=waiting;$('looks').inert=waiting;$('angleList').inert=waiting;$('center').disabled=waiting
+ $('modeHint').textContent=manual?(saved?'已应用保眼修形：体型与基础五官可查看但暂不可修改。需重调时，请先保存配方，再整层归零、检查并应用。':'这里只精修脸型。可切换到体型或修脸；未应用的专项草稿会留待返回。'):(saved?'已应用保眼修形。请先保存配方、整层归零并应用，再返回综合定型。':'这里只精修脸型，体型请返回综合定型。');
  $('status').textContent=busy?'处理中':!stage?'载入底脸':activeDraft?'草稿 '+altered().length+' 项':saved?'已应用 · 复开通过':'已固定起点'
  $('status').style.color=activeDraft?'var(--rust)':''
  $('live').textContent=holding?'保护基准':picture!==null?'Blender 实拍':!activeDraft?'实际提交':dirtyPreview?'正在预演…':'草稿 · 待校正'
@@ -394,11 +396,35 @@ $('store').onclick=()=>{
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastPath);alertText('已复制完整路径。')}catch(e){alertText(lastPath)}}
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
-$('full').onclick=e=>{
- if(busy||!stage||dirty()){e.preventDefault();alertText('请先应用或放弃草稿。',true);return}
- if(stage.recipe.lowerFace){e.preventDefault();alertText('底脸会影响眉眼。请先保存配方，再整层归零并应用，即可返回综合定型。',true)}
+let manualLeaving=false
+const stashKey='HXManualLowerDraft'
+if(manual){
+ $('toBody').hidden=false;$('full').textContent='修脸';
+ $('full').href='/portrait?token='+encodeURIComponent(window.HXT)+'&view=face';
 }
-window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=true}})
+function backToEditor(e){
+ if(busy||!stage){e.preventDefault();alertText('请等待当前操作完成。',true);return}
+ if(manual){
+   if(dirty()){
+     e.preventDefault();
+     const url=e.currentTarget.href;
+     try{sessionStorage.setItem(stashKey,JSON.stringify({base:stage.recipe,draft}))}
+     catch{alertText('无法在当前标签保留草稿。请先检查并应用，或确认已备份后再返回。',true);return}
+     busy=true;loading();HXManual.saveNow().then(ok=>{
+       if(!ok){busy=false;loading();alertText('未能确认草稿已备份，请稍后重试。',true);return}
+       manualLeaving=true;location.assign(url);
+     });
+     return;
+   }
+   sessionStorage.removeItem(stashKey);
+   return;
+ }
+ if(dirty()){e.preventDefault();alertText('请先应用或放弃草稿。',true);return}
+ if(stage.recipe.lowerFace){e.preventDefault();alertText('已应用保眼修形；调整体型会改变当前保护基准。请先另存配方，再整层归零、检查并应用，最后返回综合定型。',true)}
+}
+$('full').onclick=backToEditor
+$('toBody').onclick=backToEditor
+window.addEventListener('beforeunload',e=>{if(!manualLeaving&&dirty()){e.preventDefault();e.returnValue=true}})
 run('载入初始面部',async()=>{
  const saved=await window.HXManual?.restore()
  if(saved)await api('import',{recipe:saved.base})
@@ -408,6 +434,15 @@ run('载入初始面部',async()=>{
  if(saved){
    if(saved.draft){draft={...saved.draft.values};redraw()}
    HXManual.restored();alertText(saved.draft?'已恢复未应用草稿，请检查后应用。':'已恢复上次提交。')
+ }else if(manual){
+   const pending=sessionStorage.getItem(stashKey);
+   if(pending){
+      sessionStorage.removeItem(stashKey);
+      const old=JSON.parse(pending);
+      if(JSON.stringify(old.base)===JSON.stringify(stage.recipe)){
+        draft={...old.draft};redraw();alertText('继续上次尚未应用的专项草稿。');
+      }else alertText('底模已改变。旧专项草稿不自动套用到新基准，可从恢复工作找回原副本。',true);
+   }
  }
 })
 })();

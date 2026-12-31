@@ -7,7 +7,7 @@ button:hover:not(:disabled){border-color:#749c90;background:#f9fbf7}button:disab
 button.primary,button.primary:hover:not(:disabled){background:var(--main);color:white;border-color:var(--main)}button.primary:hover:not(:disabled){background:#174b42}
 button.link{color:var(--main);border:none;background:transparent;padding:3px 5px;font-size:12px;font-weight:600}
 .brand b{font-size:23px;letter-spacing:.11em}.brand small{color:var(--slate);padding-left:4px}
-nav{margin-right:auto;margin-left:42px;gap:26px}nav>*{display:block;font-size:14px;padding:21px 3px 18px;border-bottom:3px solid transparent}nav strong{border-bottom-color:#245c51}nav a{color:var(--slate)}
+nav{margin-right:auto;margin-left:42px;gap:26px}nav>*{display:block;font-size:14px;padding:21px 3px 18px;border-bottom:3px solid transparent}nav strong{border-bottom-color:#245c51;white-space:nowrap}nav a{color:var(--slate)}
 .actions #status{font-size:13px;color:var(--slate);margin-right:4px}
 main{display:grid;grid-template-columns:clamp(295px,22vw,362px) minmax(300px,1fr) clamp(264px,21vw,345px);height:calc(100dvh - 68px);min-height:552px}
 .left,aside,.work{min-width:0;min-height:0}.left,aside{background:var(--paper)}
@@ -18,7 +18,7 @@ h2{font-size:16px;letter-spacing:.03em}.panelHead small,.muted,small,footer p{fo
 .segment{background:#e8eeeb;border-radius:9px;gap:2px;padding:4px}
 .segment button{flex:1;font-size:12.5px;padding:5px 10px;background:transparent;border:none;min-width:0}
 .segment button[aria-pressed=true]{font-weight:600;color:var(--main);background:white;box-shadow:0 1px 4px #18352f0c}
-#groups{margin:0 15px 8px}#sliders{overflow-y:auto;flex:1;min-height:0;padding:0 18px 20px;scrollbar-width:thin}
+.modeHint{margin:0 17px 10px;font-size:12px;line-height:1.5;color:var(--slate)}#groups{margin:0 15px 8px}#sliders{overflow-y:auto;flex:1;min-height:0;padding:0 18px 20px;scrollbar-width:thin}
 .fieldGroup{padding:18px 0 6px;font-size:13px;color:var(--main);font-weight:650}
 .fieldGroup:after{content:"";height:1px;background:var(--line);flex:1;margin-left:4px}
 .field{padding:5px 0 7px}.fieldHead{gap:6px;font-size:13px}.fieldHead label{flex:1;cursor:pointer}.field.changed label{color:#105948;font-weight:600}
@@ -76,3 +76,5 @@ dialog::backdrop{background:#0b201e59}
 #limitBox,.boundNote.warn{color:#864426;background:#faeee3}
 #limitBox{padding:7px 10px;border-radius:7px;margin-bottom:9px;font-size:12px}
 
+
+@media(max-width:560px){.actions{flex-wrap:wrap;justify-content:flex-start;gap:6px}.actions #status{width:100%}nav{flex-wrap:wrap;gap:9px}}
