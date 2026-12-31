@@ -54,11 +54,13 @@ def main():
     objs={o.get('native53_role'):o for o in active.objects if o.type=='MESH' and o.get('native53_role') in MESH_NAMES}
     if set(objs)!=set(MESH_NAMES):raise ValueError('Actual core/optional source role inventory changed.')
     rigs=[o for o in active.objects if o.type=='ARMATURE']
-    if len(rigs)!=1:raise ValueError('Expected original one 53-bone adjusted rest rig')
+    if len(rigs)!=1:raise ValueError('Expected one supported adjusted body rig')
+    from native53.rig_profile import identify
+    rig_profile=identify(rigs[0],active)
     # Recompute only source evaluator metadata/identity for validation and tape.
     # Actual world positions/UV/material properties are taken from the committed
     # edited Blender objects by exporter; no overwrite of current geometry.
-    src=load_source();ev=evaluate_geometry(src,p)
+    src=load_source(rig_profile=rig_profile);ev=evaluate_geometry(src,p)
     result=export_native({'scene':active,'rig':rigs[0],'objects':objs,'evaluation':ev},dest,
                          extension_state=common.document(ext,method,smooth))
     bpy.context.window.scene=active;old=src['scene'];prior=list(old.objects);bpy.data.scenes.remove(old)

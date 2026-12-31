@@ -99,7 +99,7 @@ def studio_camera_metadata(context,view='front',frame='face'):
         q={**q,'requested_view':view,'camera_frame_definition':'existing Face53 fixed comparison camera from committed native scene'}
         return q
     rigs=[o for o in scene.objects if o.type=='ARMATURE']
-    if len(rigs)!=1:raise ValueError('Expected one actual original 53-bone rig for Studio crop')
+    if len(rigs)!=1:raise ValueError('Expected one actual supported body rig for Studio crop')
     rig=rigs[0]
     def joint(n):
         if n not in rig.data.bones:raise ValueError('Studio frame missing joint: '+n)
@@ -212,7 +212,7 @@ def render_native_preview(context,output_path,view='front',size=768,frame='face'
         if basis:
             # Original SetBasis(true) -> Bones.Restore(), Shapes.Clear(),
             # original iris, white tint, optional fangs/dark circle disabled.
-            source=G.load_source();scenes.append(source['scene'])
+            source=G.load_source(rig_profile=original.get('native53_rig_profile','human53'));scenes.append(source['scene'])
             ev=G.evaluate_geometry(source,p,basis=True);baked=G.build_baked_scene(ev,scene_name='__Native53_ViewBasis')
             basis_proof={'mode':'raw source native Basis restored',
                          'nonzero_native_keys':sum(abs(float(w))>1e-10 for d in ev['shape_driver']['mesh_weights'].values() for w in d.values()),

@@ -91,7 +91,9 @@ def obtain():
     scene=bpy.context.scene
     parts={o.get('native53_role'):o for o in scene.objects if o.type=='MESH' and o.get('native53_role') in MESH_NAMES}
     rigs=[o for o in scene.objects if o.type=='ARMATURE']
-    if set(parts)!=set(MESH_NAMES) or len(rigs)!=1 or len(rigs[0].data.bones)!=53:
-        raise ValueError('需要全套原生九件和 53 骨的真实普通模板。')
+    if set(parts)!=set(MESH_NAMES) or len(rigs)!=1:
+        raise ValueError('需要全套原生九件和受支持的 53/89 骨的真实普通模板。')
+    from native53.rig_profile import identify
+    identify(rigs[0],scene)
     return parts,rigs[0]
 

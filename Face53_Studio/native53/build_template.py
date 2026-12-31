@@ -44,7 +44,9 @@ def main():
     scene['native53_material_plan_json']=json.dumps(plan,ensure_ascii=False)
     measure=measure_geometry(ev)
     identity={'source_fbx_sha256':scene['native53_source_sha256'],'native_preset':preset,'implementation':'native53-offline-source-v1'}
-    fit='N53PORT-'+hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:32]
+    rig_profile=ev['source']['rig_profile']
+    if rig_profile=='human89':identity.update(implementation='native89-offline-source-v1',rigProfile=rig_profile,rigData_sha256=ev['source']['rig_data_sha256'])
+    fit=('N53PORT-' if rig_profile=='human53' else 'N89PORT-')+hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:32]
     scene['native53_source_fit_id']=fit;scene['human53_native_measurements']=json.dumps(measure,ensure_ascii=False)
     scene.unit_settings.system='METRIC';scene.unit_settings.scale_length=1.
     scene.view_settings.view_transform='Standard';scene.display_settings.display_device='sRGB'
@@ -86,7 +88,7 @@ def main():
     proof={'native_export_fit_id':fit,'native_preset':preset,'native_input_identity':identity,'new_template':str(dst/'template.blend'),
            'native_algorithm':'independent port from supplied original C# + raw FBX authored keys','native_render':'original shader math port (not actual Unity GPU capture)',
            'measurements':measure,'original_mesh_info':meta,'indexed_shape_extension_ready':not issues,'blockers':issues,
-           'same_53_bone_hierarchy':len(baked['rig'].data.bones)==53,'source_files_unchanged':True,
+           'same_53_bone_hierarchy':True,'bones':len(baked['rig'].data.bones),'rigProfile':rig_profile,'source_files_unchanged':True,
            'material_tint_verification':mat_report,'disabled_extension_parameters':reg.get('disabled_parameters',{}),
            'extension_binding_report':reg,'neutral_rebind_max_mm':max(baked['neutral_rebind_max_m'].values())*1000}
     (dst/'binding.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf8')

@@ -15,6 +15,8 @@ if __name__ == '__main__':
     del _human53_boot_run_path, _Human53BootPath, _human53_boot_root
 from pathlib import Path
 import hashlib, json, os, tempfile, shutil, subprocess, sys
+if __name__=="__main__":sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from native53.rig_profile import identify,metadata
 import numpy as np
 import bpy
 
@@ -31,8 +33,9 @@ def _json(path,data):
 def _actual(baked,evaluation,visible):
     from . import geometry as G
     scene=baked['scene'];rig=baked['rig'];objects=baked['objects']
-    if len(rig.data.bones)!=53 or set(x.name for x in rig.data.bones)!=set(evaluation['bone_names']):
-        raise ValueError('The current edited assembly does not retain the original 53-bone skeleton')
+    rig_profile=identify(rig,scene)
+    if rig_profile!=evaluation['source']['rig_profile'] or set(x.name for x in rig.data.bones)!=set(evaluation['bone_names']):
+        raise ValueError('Current adjusted rig differs from selected body profile')
     if any(np.max(abs(np.array(b.matrix_basis)-np.eye(4)))>1e-6 for b in rig.pose.bones):
         raise ValueError('Native paired export needs the actual adjusted rest T-pose; clear animation pose transforms first')
     wm=np.array(rig.matrix_world,dtype=float)
@@ -54,7 +57,8 @@ def _actual(baked,evaluation,visible):
 
 def _digest_fit(e,baked,visible,extension_state):
     """Assembly identity: actual geometry and skeleton, not colors/reference atlas."""
-    h=hashlib.sha256();h.update(b'native53-content-fit-v1\0')
+    h=hashlib.sha256();p=e['source']['rig_profile'];h.update(b'native53-content-fit-v1\0' if p=='human53' else b'native89-content-fit-v1\0')
+    if p=='human89':h.update(e['source']['rig_data_sha256'].encode())
     h.update(e['source']['source_sha256'].encode())
     h.update(np.ascontiguousarray(e['bone_matrices'],dtype='<f8').tobytes())
     for n in visible:
@@ -67,7 +71,7 @@ def _digest_fit(e,baked,visible,extension_state):
         for v in me.vertices:
             pairs=sorted((o.vertex_groups[g.group].name,float(g.weight)) for g in v.groups if g.weight>1e-9)
             h.update(json.dumps(pairs,separators=(',',':')).encode()+b'\n')
-    return 'AK53-'+h.hexdigest()[:32]
+    return ('AK53-' if p=='human53' else 'AK89-')+h.hexdigest()[:32]
 
 def _unity_bounds(q):
     # Native manifest uses Unity's left-handed +Z-forward frame. FBX stores the
@@ -78,6 +82,8 @@ def _unity_bounds(q):
 
 def _stage(baked,visible):
     scene=bpy.data.scenes.new('__Native53_ExportStage')
+    for k in ('native53_rig_profile','HX_BaseBones','native53_rig_data_sha256'):
+        if k in baked['scene']:scene[k]=baked['scene'][k]
     rig=baked['rig'].copy();rig.data=baked['rig'].data.copy();scene.collection.objects.link(rig)
     rig['native53_stage_role']='__RIG__'
     rig.animation_data_clear()
@@ -163,7 +169,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
             report_path=temp_out/'worker-report.json'
             if not report_path.exists():raise RuntimeError('Cold export did not write validation report')
             report=json.loads(report_path.read_text(encoding='utf8'))
-            if report.get('bones')!=53 or set(report.get('base_meshes',()))!=set(CORE) or set(report.get('rigid_parts',()))!=set(plan['rigid_parts']):
+            if report.get('bones')!=len(ev['bone_names']) or set(report.get('base_meshes',()))!=set(CORE) or set(report.get('rigid_parts',()))!=set(plan['rigid_parts']):
                 raise RuntimeError('Cold export scope mismatch')
             report_path.unlink()
             bmin,bmax=_unity_bounds(actual['meshes']['Body']['world'])
@@ -176,12 +182,14 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
                   'fitIdAlgorithm':'native53-content-fit-v1 / SHA256 truncated 128 bits; not original Unity Hash128',
                   'profile':ev['preset']['profile'],'rig':'Akagi_Human53','fitId':fit,'units':'meters',
                   'bodyFile':'Akagi_Base.fbx','facePartsFile':'Akagi_FaceParts.fbx',
-                  'boneNames':list(ev['bone_names']),'bones':53,'sourceKeys':275,
+                  'boneNames':list(ev['bone_names']),'bones':len(ev['bone_names']),'sourceKeys':275,
                   'bodyMin':bmin,'bodyMax':bmax,'faceMin':fmin,'faceMax':fmax,'anchors':anchors,
                   'measurements':G.measure_geometry(actual),
                   'sourceFBX_sha256':ev['source']['source_sha256'],
                   'manifestCoordinates':'Unity native X mirrored from Blender, +Y up, +Z front; FBX has ordinary axes',
                   **side}
+            if ev['source']['rig_profile']=='human89':
+                meta.update(metadata('human89'),format='Akagi Human89 v2',producer='Face53 Studio independent native89 port',rig='Akagi_Human89',fitIdAlgorithm='native89-content-fit-v1 / SHA256 truncated 128 bits; not original Unity Hash128')
             tex_by_name={row['name']:row['texture'] for row in meta['surfaces']}
             meta['textureSlots']=[label+' = '+Path(tex_by_name[label]).stem for row in mat_report['bound_objects'].values() for label in row['materials'] if tex_by_name.get(label)]
             if include_combined:meta['combinedFile']='Akagi_Combined.fbx'
@@ -213,7 +221,8 @@ def _worker(folder,combined):
     roles={o.get('native53_stage_role'):o for o in stage.objects if o.get('native53_stage_role')}
     if '__RIG__' not in roles:raise RuntimeError('Missing staged native rig')
     rig=roles.pop('__RIG__')
-    if len(rig.data.bones)!=53 or not all(n in roles for n in CORE):raise RuntimeError('Malformed staging assembly')
+    rig_profile=identify(rig,stage)
+    if not all(n in roles for n in CORE):raise RuntimeError('Malformed staging assembly')
     # This process contains only staging copies, so assigning strict FBX source
     # node names cannot alter the caller's original objects.
     all_stage=[rig]+list(roles.values())
@@ -296,9 +305,46 @@ def _worker(folder,combined):
                    'embedded_bytes':len(next((a.props[0] for a in x.elems if a.id==b'Content'),b''))}
                   for x in elements.elems if x.id==b'Video']
         if not payloads or any(x['embedded_bytes']==0 for x in payloads):raise RuntimeError(file+': requested FBX textures not embedded')
+        # Read actual serialized joint parent edges and every positive cluster
+        # per mesh. Zero-weight clusters are legal; unknown influences are not.
+        skin_summary={}
+        if file!='Akagi_FaceParts.fbx':
+            from collections import defaultdict
+            ids={x.props[0]:x for x in elements.elems};children=defaultdict(list);parents=defaultdict(list)
+            con=next(x for x in root.elems if x.id==b'Connections')
+            for x in con.elems:
+                if x.props[0]==b'OO':children[x.props[2]].append(x.props[1]);parents[x.props[1]].append(x.props[2])
+            label=lambda x:x.props[1].split(b'\0')[0].decode()
+            typ=lambda x,t,kind:x.id==t and x.props[-1]==kind
+            actual_parents={}
+            for i,x in ids.items():
+                if not typ(x,b'Model',b'LimbNode'):continue
+                joint_parent=[label(ids[j]) for j in parents[i] if j in ids and typ(ids[j],b'Model',b'LimbNode')]
+                if len(joint_parent)>1:raise RuntimeError(file+': multiple bone parents')
+                actual_parents[label(x)]=joint_parent[0] if joint_parent else None
+            from native53.rig_profile import contract
+            if actual_parents!=contract(rig_profile)['boneParents']:raise RuntimeError(file+': exported joint hierarchy changed')
+            prop=lambda x,k:next((a.props[0] for a in x.elems if a.id==k),[])
+            for i,x in ids.items():
+                if not typ(x,b'Geometry',b'Mesh'):continue
+                n=len(prop(x,b'Vertices'))//3;tot=np.zeros(n);counts=np.zeros(n,np.int32);groups=set()
+                skins=[j for j in children[i] if j in ids and typ(ids[j],b'Deformer',b'Skin')]
+                if len(skins)!=1:raise RuntimeError(file+': invalid mesh skin count')
+                for ci in children[skins[0]]:
+                    if ci not in ids or not typ(ids[ci],b'Deformer',b'Cluster'):continue
+                    cl=ids[ci];bind=[label(ids[j]) for j in children[ci] if j in ids and typ(ids[j],b'Model',b'LimbNode')]
+                    if len(bind)!=1 or bind[0] not in actual_parents or bind[0] in groups:raise RuntimeError(file+': invalid/duplicate skin joint')
+                    groups.add(bind[0])
+                    vi=np.asarray(prop(cl,b'Indexes'),np.int32);w=np.asarray(prop(cl,b'Weights'),float)
+                    if len(vi)!=len(w) or np.any(vi<0) or np.any(vi>=n) or len(np.unique(vi))!=len(vi) or not np.isfinite(w).all() or np.any(w<0):raise RuntimeError(file+': invalid skin cluster')
+                    np.add.at(tot,vi,w);np.add.at(counts,vi,w>0)
+                error=float(np.max(np.abs(tot-1.)))
+                if np.any(counts<1) or np.any(counts>4) or error>2e-6:raise RuntimeError(file+': unnormalized or unsupported skin count')
+                skin_summary[label(x)]=dict(vertices=n,maxInfluences=int(counts.max()),maxWeightSumError=error,
+                    influenceHistogram={str(k):int(np.count_nonzero(counts==k)) for k in range(1,5)})
         cold[file]={'bones':len(names(b'LimbNode')),'meshes':names(b'Mesh'),'shape_channels':0,
-                    'skin_deformers':deform.count(b'Skin'),'materials':mats,'embedded_images':payloads}
-    _json(folder/'worker-report.json',dict(bones=53,base_meshes=list(CORE),rigid_parts=partnames,files=files,
+                    'skin_deformers':deform.count(b'Skin'),'skin':skin_summary,'materials':mats,'embedded_images':payloads}
+    _json(folder/'worker-report.json',dict(bones=len(rig.data.bones),base_meshes=list(CORE),rigid_parts=partnames,files=files,
         cold_fbx_validation=cold,producer='Blender independent native53 port'))
 
 if __name__=='__main__':

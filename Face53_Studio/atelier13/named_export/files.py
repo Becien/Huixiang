@@ -86,10 +86,16 @@ def verify(path,strict_name=False):
     return receipt(folder,doc,'verified')
 def native_card(path,name):
     result=get(path/'export.json')
-    require(result.get('bones')==53 and result.get('fitId') and result['editable_blend_sha256']==sha(path/'Native53_Character.blend'),'素体或身份核验失败。')
+    require(result.get('bones') in (53,89) and result.get('fitId') and result['editable_blend_sha256']==sha(path/'Native53_Character.blend'),'素体或身份核验失败。')
     require(get(path/'Portrait.hx.json')['version']==result['portrait_version'],'配方版本不符。')
-    return dict(schema=SCHEMA,name=name,kind='base',fitId=result['fitId'],bones=53,
+    card=dict(schema=SCHEMA,name=name,kind='base',fitId=result['fitId'],bones=result['bones'],
            entry='export.json',editable='Native53_Character.blend',recipe='Portrait.hx.json',files=inventory(path))
+    if result['bones']==89:
+        from native53.rig_profile import metadata
+        want=metadata('human89')
+        require(all(result.get(k)==want[k] for k in ('rigProfile','rigSchema','boneNames','boneParents','rigData_sha256')),'89 bone contract does not match export')
+        card.update(rigProfile=result['rigProfile'],rigSchema=result['rigSchema'],rigData_sha256=result['rigData_sha256'])
+    return card
 @contextlib.contextmanager
 def workspace(parent,name):
     """Reserve a single name, and build on the destination volume, away from the final directory."""

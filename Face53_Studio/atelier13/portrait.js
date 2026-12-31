@@ -640,7 +640,7 @@ async function commitFit(send){
    if(send){
      const o=await api('export',{stamp:state.stamp,purpose:'exact'});
      message('已导出至 '+o.folder,o.folder);$('info').scrollIntoView({block:'nearest'});
-     tell(mode==='exact'?'已原样导出 53 骨模型与配方。':'已导出 53 骨模型与配方。')
+     tell(mode==='exact'?'已原样导出骨架模型与配方。':'已导出骨架模型与配方。')
    }else tell('定稿参数已经应用，衣服与发型请按新身体核验。')
  })
 }

@@ -1,7 +1,7 @@
 """Actual input-content identity common to preview and export Blender workers.
 Raw .blend bytes contain process/serialization state and can differ on each real
 rebuild; never assert equality of two files just from identical slider IDs.
-This digest identifies the nine actual meshes and 53-bone rest/pose transforms,
+This digest identifies the nine actual meshes and supported body rig rest/pose transforms,
 polygon/UV/material assignments, skin weights and native material plan.
 It is not an identity certificate for Unity's independently imported actor.
 """
@@ -20,8 +20,11 @@ def actual(scene):
         msg((str(a.dtype),list(a.shape)));h.update(a.tobytes())
     objs={o.get('native53_role'):o for o in scene.objects if o.type=='MESH' and o.get('native53_role') in MESH_NAMES}
     rigs=[o for o in scene.objects if o.type=='ARMATURE']
-    if set(objs)!=set(MESH_NAMES) or len(rigs)!=1 or len(rigs[0].data.bones)!=53:
+    if set(objs)!=set(MESH_NAMES) or len(rigs)!=1:
         raise ValueError('Unexpected actual capture mesh/rig inventory')
+    from native53.rig_profile import identify
+    profile=identify(rigs[0],scene)
+    if profile=='human89':msg(('rigProfile',profile,scene['native53_rig_data_sha256']))
     for n in MESH_NAMES:
         o=objs[n];m=o.data;msg(n);msg(bool(o.hide_render));array(o.matrix_world)
         m.calc_loop_triangles();array([tuple(v.co)for v in m.vertices]);array([tuple(f.vertices)for f in m.loop_triangles],'<i8')

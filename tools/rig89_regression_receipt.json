@@ -1,0 +1,512 @@
+{
+  "asset": "21cc9344e0a120ec4f7c09b644dc63083f290819e9a7e27c866c9e89e10b8d3d",
+  "engine": {
+    "basis": {
+      "maxGeometryM": 0.0,
+      "legacyMatrixError": 0.0,
+      "neutralM": 2.8701655416628435e-07,
+      "breastHeads": {
+        "LeftInnerBreast": [
+          0.054317157715559006,
+          -0.06815574318170547,
+          1.251115322113037
+        ],
+        "LeftOuterBreast": [
+          0.07738859206438065,
+          -0.11495676636695862,
+          1.2628448009490967
+        ],
+        "RightInnerBreast": [
+          -0.05431723967194557,
+          -0.06815576553344727,
+          1.25111985206604
+        ],
+        "RightOuterBreast": [
+          -0.07738868147134781,
+          -0.11495690047740936,
+          1.2628401517868042
+        ]
+      },
+      "neckSeam": {
+        "rest": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckPitch": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckTwist": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "extraNeck1+Spine2": {
+          "gap89M": 0.0
+        }
+      }
+    },
+    "base": {
+      "maxGeometryM": 0.0,
+      "legacyMatrixError": 0.0,
+      "neutralM": 2.8701655394476634e-07,
+      "breastHeads": {
+        "LeftInnerBreast": [
+          0.057050313342655555,
+          -0.07964863247703059,
+          1.2475116822951542
+        ],
+        "LeftOuterBreast": [
+          0.08315563705284265,
+          -0.13444635251422893,
+          1.2584697402198743
+        ],
+        "RightInnerBreast": [
+          -0.05705039514463981,
+          -0.07964865531997634,
+          1.2475162079499713
+        ],
+        "RightOuterBreast": [
+          -0.08315572672437116,
+          -0.1344464816180443,
+          1.2584650903552623
+        ]
+      },
+      "neckSeam": {
+        "rest": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckPitch": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckTwist": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "extraNeck1+Spine2": {
+          "gap89M": 0.0
+        }
+      }
+    },
+    "min": {
+      "maxGeometryM": 0.0,
+      "legacyMatrixError": 0.0,
+      "neutralM": 1.686295508038099e-07,
+      "breastHeads": {
+        "LeftInnerBreast": [
+          0.03308779428327389,
+          -0.047576239000868555,
+          0.7932296628793978
+        ],
+        "LeftOuterBreast": [
+          0.05024444795784898,
+          -0.08454832269394899,
+          0.8002174086320265
+        ],
+        "RightInnerBreast": [
+          -0.03308784827302007,
+          -0.0475762548344828,
+          0.7932330545501549
+        ],
+        "RightOuterBreast": [
+          -0.05024451531922692,
+          -0.0845484198637301,
+          0.8002139212387875
+        ]
+      },
+      "neckSeam": {
+        "rest": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckPitch": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckTwist": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "extraNeck1+Spine2": {
+          "gap89M": 0.0
+        }
+      }
+    },
+    "max": {
+      "maxGeometryM": 0.0,
+      "legacyMatrixError": 0.0,
+      "neutralM": 6.292234222161706e-07,
+      "breastHeads": {
+        "LeftInnerBreast": [
+          0.0996602262784553,
+          -0.13571405672805825,
+          2.0601027786245676
+        ],
+        "LeftOuterBreast": [
+          0.13810971006743425,
+          -0.2142052720745925,
+          2.0754487158074304
+        ],
+        "RightInnerBreast": [
+          -0.09966034909062818,
+          -0.13571408740878965,
+          2.060108440042121
+        ],
+        "RightOuterBreast": [
+          -0.13810982219085297,
+          -0.214205433053521,
+          2.0754429033518305
+        ]
+      },
+      "neckSeam": {
+        "rest": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckPitch": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "neckTwist": {
+          "gap53M": 0.0,
+          "gap89M": 0.0
+        },
+        "extraNeck1+Spine2": {
+          "gap89M": 0.0
+        }
+      }
+    }
+  },
+  "coldRest": {
+    "mesh": {
+      "Face": {
+        "vertices": 1351,
+        "positionM": 2.147179294957163e-07,
+        "foldWeightError": 5.21540641784668e-08,
+        "maxInfluences53": 2,
+        "maxInfluences89": 3,
+        "maxWeightSumError89": 4.470348358154297e-08,
+        "weightedNewVertices": 128,
+        "newWeightedBones": {
+          "Neck1": 128
+        }
+      },
+      "PointedEars": {
+        "vertices": 702,
+        "positionM": 2.0074142669526367e-07,
+        "foldWeightError": 0.0,
+        "maxInfluences53": 1,
+        "maxInfluences89": 1,
+        "maxWeightSumError89": 0.0,
+        "weightedNewVertices": 0,
+        "newWeightedBones": {}
+      },
+      "Body": {
+        "vertices": 17497,
+        "positionM": 1.8939214938999786e-07,
+        "foldWeightError": 5.960464477539063e-08,
+        "maxInfluences53": 4,
+        "maxInfluences89": 4,
+        "maxWeightSumError89": 4.470348358154297e-08,
+        "weightedNewVertices": 7967,
+        "newWeightedBones": {
+          "LeftInnerBreast": 515,
+          "LeftOuterBreast": 327,
+          "RightInnerBreast": 515,
+          "RightOuterBreast": 327,
+          "LeftToeBase0": 451,
+          "RightToes0": 482,
+          "LeftBodyBigToe1": 188,
+          "LeftBodyBigToe2": 300,
+          "RightBodyBigToe1": 188,
+          "RightBodyBigToe2": 300,
+          "LeftBodyLongToe1": 334,
+          "LeftBodyMiddleToe1": 360,
+          "LeftBodyPinkyToe1": 275,
+          "LeftBodyRingToe1": 298,
+          "RightBodyLongToe1": 334,
+          "RightBodyMiddleToe1": 360,
+          "RightBodyPinkyToe1": 275,
+          "RightBodyRingToe1": 298,
+          "LeftArmAdjust": 573,
+          "LeftArmTwist01": 286,
+          "LeftArmTwist02": 217,
+          "LeftArmTwist03": 442,
+          "LeftForeArmAdjust": 470,
+          "LeftForeArmTwist01": 320,
+          "LeftForeArmTwist02": 283,
+          "LeftForeArmTwist03": 438,
+          "RightArmAdjust": 573,
+          "RightArmTwist01": 286,
+          "RightArmTwist02": 217,
+          "RightArmTwist03": 442,
+          "RightForeArmAdjust": 470,
+          "RightForeArmTwist01": 320,
+          "RightForeArmTwist02": 283,
+          "RightForeArmTwist03": 438,
+          "Neck1": 134,
+          "Spine2": 834
+        }
+      }
+    },
+    "oldWorldMatrixError": 4.172325134277344e-07,
+    "oldLocalMatrixError": 4.3213367462158203e-07
+  },
+  "coldNeckSeam": {
+    "rest": {
+      "gap53M": 0.0,
+      "gap89M": 0.0
+    },
+    "neckPitch": {
+      "gap53M": 0.0,
+      "gap89M": 0.0
+    },
+    "neckTwist": {
+      "gap53M": 0.0,
+      "gap89M": 0.0
+    },
+    "extraNeck1+Spine2": {
+      "gap89M": 0.0
+    }
+  },
+  "oldPose": {
+    "forearm": {
+      "unkeyed89Vs53M": 5.51416871979042e-07,
+      "toeLegacyFollowVs53M": 5.51416871979042e-07,
+      "oldPoseMatrixError": 4.172325134277344e-07
+    },
+    "stepToes": {
+      "unkeyed89Vs53M": 0.017478953276247322,
+      "toeLegacyFollowVs53M": 4.684942757999033e-07,
+      "oldPoseMatrixError": 4.172325134277344e-07
+    }
+  },
+  "newProbes": {
+    "LeftForeArmTwist02": {
+      "supportVertices": 283,
+      "movingVertices": 283,
+      "maxDisplacementM": 0.0031294864533000606,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightArmTwist02": {
+      "supportVertices": 217,
+      "movingVertices": 217,
+      "maxDisplacementM": 0.003005116140696092,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftBodyBigToe1": {
+      "supportVertices": 369,
+      "movingVertices": 369,
+      "maxDisplacementM": 0.02004402150221502,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightInnerBreast": {
+      "supportVertices": 521,
+      "movingVertices": 521,
+      "maxDisplacementM": 0.010751129562825666,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "Spine2": {
+      "supportVertices": 834,
+      "movingVertices": 834,
+      "maxDisplacementM": 0.014524545555617883,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    }
+  },
+  "fixture": {
+    "human53": {
+      "fitId": "AK53-3a4fef8edaf0315b185e81aa085dfb37",
+      "source_fitId": "N53PORT-2161025f27022ec08fb60af5080e9e29",
+      "verified": true,
+      "bones": 53,
+      "sha256": {
+        "Portrait.hx.json": "744ec75b34f75c1b1992794a268d6ab062d786a038adfb7dd6a43548bb7be33e",
+        "Native53_Character.blend": "c594b57c36a391cf915f9b79eddb4c7e9160ccbb860d8ae2775187a863da1f17",
+        "Akagi_Base.fbx": "0aa549ad529360eda8bc108f4abf1d891243746b6c7915764dbab237cec7a184",
+        "Akagi_Combined.fbx": "2ca9cf97cc2f76a3ea774bdd2589fff82dfb99aefde56a24d45fc432afe0b8c9",
+        "export.json": "75095ec2922fd8aefc88feef75b42e22e4360133fc570eb01b08ddc04c9bf670"
+      },
+      "coldSkin": {
+        "Body.001": {
+          "vertices": 17497,
+          "maxInfluences": 4,
+          "maxWeightSumError": 3.91155481338501e-08,
+          "influenceHistogram": {
+            "1": 7773,
+            "2": 7227,
+            "3": 2407,
+            "4": 90
+          }
+        },
+        "Face.001": {
+          "vertices": 1351,
+          "maxInfluences": 2,
+          "maxWeightSumError": 2.9802322387695312e-08,
+          "influenceHistogram": {
+            "1": 1223,
+            "2": 128,
+            "3": 0,
+            "4": 0
+          }
+        },
+        "PointedEars.001": {
+          "vertices": 702,
+          "maxInfluences": 1,
+          "maxWeightSumError": 0.0,
+          "influenceHistogram": {
+            "1": 702,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          }
+        }
+      }
+    },
+    "human89": {
+      "fitId": "AK89-1939ecdde52924f38706db2a0008d3bc",
+      "source_fitId": "N89PORT-bbd906b27fad56276b0f83ab8458c2d9",
+      "verified": true,
+      "bones": 89,
+      "sha256": {
+        "Portrait.hx.json": "744ec75b34f75c1b1992794a268d6ab062d786a038adfb7dd6a43548bb7be33e",
+        "Native53_Character.blend": "eaa94121036169b5ab2d97823f6f50be9f4c301853523246e70e8d2a6a057976",
+        "Akagi_Base.fbx": "2cf0dbabf7f98949b2643cacd3f1d8eb122e3ad9aff381007611eaa8efa0cc36",
+        "Akagi_Combined.fbx": "d6f20c8b69e5c94e33af6efa40902e176e9f2c7eca74d84148f1c33d81782ce0",
+        "export.json": "dbc289e608dacede479342f125fcd76396b00d800f8b884b4afe22b8628eeba0"
+      },
+      "coldSkin": {
+        "Body.001": {
+          "vertices": 17497,
+          "maxInfluences": 4,
+          "maxWeightSumError": 4.470348358154297e-08,
+          "influenceHistogram": {
+            "1": 5588,
+            "2": 6402,
+            "3": 3295,
+            "4": 2212
+          }
+        },
+        "Face.001": {
+          "vertices": 1351,
+          "maxInfluences": 3,
+          "maxWeightSumError": 4.470348358154297e-08,
+          "influenceHistogram": {
+            "1": 1223,
+            "2": 91,
+            "3": 37,
+            "4": 0
+          }
+        },
+        "PointedEars.001": {
+          "vertices": 702,
+          "maxInfluences": 1,
+          "maxWeightSumError": 0.0,
+          "influenceHistogram": {
+            "1": 702,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          }
+        }
+      }
+    }
+  },
+  "provenance": {
+    "sourceFBX_sha256": "4857a463bf1de73d5d61cac4ab0edf0cd6292581366565f9eb88faa18469119a",
+    "preHuman53_sha256": "e79b1ef67511078676da06352aae00fe24b9287edea142ea11da77e56cb99547",
+    "historical_blender_audit_sha256": "dfc24d3086067c33ef3da25ce50b0a620ca357501eb3a4a50ca6b53f13d03663",
+    "historical_routes_sha256": "c79445bc4e11f59036d6f72303cbb03547893fee99eb860a7ffe8d532c68334b",
+    "bodyVertexCount": 17497,
+    "faceVertexCount": 1351,
+    "faceSourceVertexCount": 2207,
+    "faceSourceMap": "exact and unique native position; no nearest estimation",
+    "faceWeightedNewVertices": 128,
+    "faceMaxLegacyFoldDifference": 2.9802322387695312e-08,
+    "neckSeamPairs": [
+      [
+        16397,
+        1311
+      ],
+      [
+        16398,
+        1312
+      ],
+      [
+        16399,
+        1313
+      ],
+      [
+        16400,
+        1314
+      ],
+      [
+        16401,
+        1315
+      ],
+      [
+        16402,
+        1316
+      ],
+      [
+        16403,
+        1317
+      ],
+      [
+        16404,
+        1318
+      ],
+      [
+        16405,
+        1319
+      ],
+      [
+        16406,
+        1320
+      ],
+      [
+        16407,
+        1321
+      ],
+      [
+        16408,
+        1322
+      ],
+      [
+        16409,
+        1323
+      ],
+      [
+        16410,
+        1324
+      ],
+      [
+        16411,
+        1325
+      ],
+      [
+        16412,
+        1326
+      ],
+      [
+        16413,
+        1327
+      ],
+      [
+        16414,
+        1328
+      ],
+      [
+        16415,
+        1329
+      ],
+      [
+        16416,
+        1330
+      ]
+    ],
+    "neckSeamOriginalMaxWeightDifference": 0.0,
+    "weights_sha256": "bc1bd5657ab04ec6e66b36513d9e1e0999da1ed26647a07f1d62ed1cb09e7dea"
+  },
+  "status": "PASS: actual independent MCP (default human89 and explicit legacy human53), cold Blender FBX reimport, engine extrema, actual isolated new and legacy pose/neck seam regressions. Unity runtime drivers not installed."
+}

@@ -9,7 +9,9 @@ from . import schema,fields13,lower_core,lower_service
 from .schema import solver
 def examples():return {}
 def stamp():
-    return hashlib.sha256((lower_core.identity()+solver.sha(schema.DIR/'engine.py')+solver.sha(schema.DIR/'schema.py')+solver.sha(schema.DIR/'worker.py')).encode('ascii')).hexdigest()
+    from native53.rig_profile import selected,manifest
+    rig_stamp=selected()+(':'+manifest()['rigData_sha256'] if selected()=='human89' else '')
+    return hashlib.sha256((rig_stamp+lower_core.identity()+solver.sha(schema.DIR/'engine.py')+solver.sha(schema.DIR/'schema.py')+solver.sha(schema.DIR/'worker.py')).encode('ascii')).hexdigest()
 def signature(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
 def compact(s):
     m=s['report']
@@ -230,7 +232,7 @@ class Portrait(Workshop):
                 out=tmp/'data'
                 self._export_native(c,stage,out,target)
                 result=install(tmp,target,native_card(out,name))
-                result.update(stamp=stamp,bones=53,files=['Akagi_Base.fbx','Akagi_FaceParts.fbx',
+                result.update(stamp=stamp,bones=stage['report']['bones'],files=['Akagi_Base.fbx','Akagi_FaceParts.fbx',
                     'Akagi_Combined.fbx','Native53_Character.blend','Portrait.hx.json','Contour.report.json','export.json','Character.json'])
                 return result
     def _export_native(self,c,stage,out,target):
@@ -242,7 +244,7 @@ class Portrait(Workshop):
         self._check(stage)
         result=_read(out/'export.json')
         files=['Akagi_Base.fbx','Akagi_FaceParts.fbx','Akagi_Combined.fbx','Native53_Character.blend']
-        if result.get('bones')!=53 or not all((out/p).is_file() for p in files):raise RuntimeError('导出缺文件或骨架。')
+        if result.get('bones') not in (53,89) or result.get('bones')!=r['bones'] or not all((out/p).is_file() for p in files):raise RuntimeError('导出缺文件或骨架。')
         common.atomic_json(out/'Portrait.hx.json',doc)
         common.atomic_json(out/'Contour.report.json',r)
         result.update(portrait_recipe='Portrait.hx.json',contour_receipt='Contour.report.json',
