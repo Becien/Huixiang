@@ -18,7 +18,7 @@ VERTICAL_M=.020
 
 def values(preset):
     a,s,h,v=(_read(preset,k) for k in CHEST_POSE_FIELDS)
-    return np.asarray([(a-50.)/50.,(s-50.)/50.,h/100.,v/100.],float)
+    return np.asarray([(a-50.)/50.,(s-50.)/50.,(h-50.)/50.,(v-50.)/50.],float)
 
 def rotation(axis,theta):
     u=np.asarray(axis,float);u/=np.linalg.norm(u)
@@ -26,8 +26,8 @@ def rotation(axis,theta):
     return np.eye(3)+np.sin(theta)*skew+(1.-np.cos(theta))*(skew@skew)
 
 def maximum_detail(source,preset,pose):
-    """Linear part of native LBS on just the 72 detail-supported vertices.
-    Shape driver compensates uniform height so 100 is exactly 10 mm.
+    """Linear part of native LBS on just the local detail-supported vertices.
+    Shape driver compensates uniform height so 100 is exactly 6 mm.
     Pivots are fit WITHOUT this localized control; its changes never leak
     beyond the three rings or move the rest skeleton.
     """
@@ -67,6 +67,19 @@ def compose(source,preset,pose,body_world,basis=False,detail=None):
     # Check both endpoints of the localized control, independent of its actual
     # value; no rest bone or nonlocal vertex changes merely by its adjustment.
     sides=source['meshes']['Body']['rest'][:,0]
+    # High-envelope material points must remain on their own side. This guards
+    # the combined widened geometry + inward mirrored bone translations. Do not
+    # alter a pre-existing baseline point (or tighten outside the authored local
+    # area); prevent added crossing, by scaling the bones rather than vertices.
+    envelope=np.clip(body['deltas']['CK_BustBreadth'][:,1]/.0034,0.,1.)
+    separated=(envelope>.20)&(np.abs(sides)>.001)
+    side_sign=np.sign(sides[separated])
+    minimum_x=[np.minimum(.0005,q[separated,0]*side_sign) for q in (body_world,body_world+detail)]
+    from .body_topology import CENTERS
+    # At zero volume there are no chest skin weights, including the local
+    # detail orientation. Follow the central material vertex's actual combined
+    # chest mass rather than rotating a weightless local feature.
+    center_mass={int(np.sign(sides[c])):float(np.sum(body['bone_weights'][c]*np.isin(body['bone_indices'][c],[idx[n] for n in BONES]))) for c in CENTERS}
     # Full-range movement first. Extreme body shapes may need a reduced common
     # gain to avoid flipping/deleting triangles; keep the actual applied pose
     # and evaluated mesh exactly coupled at every gain (not vertex clamping).
@@ -76,7 +89,9 @@ def compose(source,preset,pose,body_world,basis=False,detail=None):
             inner,outer=(idx[prefix+x] for x in ('InnerBreast','OuterBreast'))
             rot=rotation([0,0,1],sign*np.deg2rad(SPACING_DEG*spacing))@rotation([1,0,0],-np.deg2rad(ANGLE_DEG*angle))
             mask=(sides*sign)>0
-            adjusted_detail[mask]=detail[mask]@rot.T
+            f=center_mass[int(sign)]
+            detail_rot=rotation([0,0,1],sign*f*np.deg2rad(SPACING_DEG*spacing))@rotation([1,0,0],-f*np.deg2rad(ANGLE_DEG*angle))
+            adjusted_detail[mask]=detail[mask]@detail_rot.T
             move=np.array([sign*HORIZONTAL_M*horizontal,0.,VERTICAL_M*vertical])
             new[inner,:3,:3]=rot@old[inner,:3,:3];new[inner,:3,3]=old[inner,:3,3]+move
             new[outer]=new[inner]@np.linalg.solve(old[inner],old[outer])
@@ -89,6 +104,7 @@ def compose(source,preset,pose,body_world,basis=False,detail=None):
             norm=cross(q);nl=np.linalg.norm(norm,axis=1)
             dot=np.sum(raw[k]*norm,axis=1)/np.maximum(1.e-30,rawlen[k]*nl)
             okay=okay and bool(np.all(dot[good[k]]>=.18)) and bool(np.all(nl[good[k]]>=.15*rawlen[k][good[k]]))
+            okay=okay and bool(np.all(q[separated,0]*side_sign>=minimum_x[k]-1.e-9))
         return new,result+fraction*adjusted_detail,okay
     gain=1.;new,result,okay=candidate(gain)
     if not okay:
@@ -108,5 +124,5 @@ def compose(source,preset,pose,body_world,basis=False,detail=None):
         i=idx[name];j=source['parent_indices'][i];lp[i]=np.linalg.solve(new[j],new[i])
     report={'gain':float(gain),'limited':bool(gain<1.),'requested':[float(x) for x in knob*np.array([ANGLE_DEG,SPACING_DEG,HORIZONTAL_M*1000,VERTICAL_M*1000])],
             'actual':[float(x) for x in gain*knob*np.array([ANGLE_DEG,SPACING_DEG,HORIZONTAL_M*1000,VERTICAL_M*1000])],
-            'units':['degrees','degrees','millimeters per side','millimeters'],'changedVertices':int(np.count_nonzero(np.linalg.norm(result-body_world,axis=1)>1.e-12))}
+            'units':['degrees','degrees','millimeters per side','millimeters'],'changedVertices':int(np.count_nonzero(np.linalg.norm(result-body_world-fraction*detail,axis=1)>1.e-12))}
     return {**pose,'bone_matrices':new,'bone_local':lp,'chest_pose':report},result

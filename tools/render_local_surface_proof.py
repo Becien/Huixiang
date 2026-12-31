@@ -1,43 +1,38 @@
-"""Orthographic source-derived wireframe; color indicates actual morph-mask value."""
+"""Same-camera actual source-derived ring comparison against accepted R3."""
 from pathlib import Path
-from sys import path,argv
+import sys,subprocess,types,json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
-R=Path(__file__).resolve().parents[1]/'Face53_Studio';path.insert(0,str(R))
-from native53.body_topology import plan,directions,V1_COUNT,CENTERS,weight_rings
+R=Path(__file__).resolve().parents[1]/'Face53_Studio';sys.path.insert(0,str(R))
+from native53.body_topology import plan,directions,CENTERS,round_positions
 from atelier13.native_preview import source
-z=np.load(R/'assets/native_source/preview_geometry.npz');base=z['Body__rest'];tri=z['Body__triangles'];pl=plan(tri)
-new=source()['meshes']['Body'];out=Path(argv[1]);c=CENTERS[0];norm=directions(base,tri)[c]
-side=np.cross([0,0,1],norm);side/=np.linalg.norm(side);up=np.cross(norm,side)
-ff=[i for i,row in enumerate(tri) if c in row];ring=set(tri[ff].ravel());rings=weight_rings(tri,pl);near=np.isin(tri,[c,*sum(rings[c][1:],())]).any(1)
-W,H=1480,650;can=Image.new('RGB',(W,H),'#14202a');d=ImageDraw.Draw(can)
-fonts=Path('/usr/share/fonts/truetype/dejavu')
-def font(size):
- try:return ImageFont.truetype(str(fonts/'DejaVuSans.ttf'),size)
- except OSError:return ImageFont.load_default()
-def label(pos,s,sz,col='#efede7'):d.text(pos,s,font=font(sz),fill=col)
-label((34,20),'02   /   LOCAL SURFACE',26,'#7ad6c7');label((34,62),'Vertex 11295   |   source mesh and three-ring editable support',34)
-s=.91*200/max(np.max(np.abs((base[list(rings[c][2])]-base[c])@side)), np.max(np.abs((base[list(rings[c][2])]-base[c])@up)))
-colpal={1:'#fb7f7d',.9:'#f8cc77',.2:'#78dbd3'}
-for j,(pos,T,S) in enumerate([(base,tri,near),(new['rest'],new['triangles'],near[pl.parent])]):
- pane=Image.new('RGB',(690,410),'#24343e');dd=ImageDraw.Draw(pane)
- pr=np.column_stack(((pos-base[c])@side*s+345,203-(pos-base[c])@up*s))
- for a,b,e in T[S]:
-  pts=[tuple(pr[i]) for i in (a,b,e,a)];dd.line(pts,fill='#718792',width=2)
- if j:
-  normwt=np.linalg.norm(new['deltas']['CK_Detail_Big'],axis=1)/.010
-  for a,b,e in T[np.isin(T,list(range(V1_COUNT,V1_COUNT+18))).any(1)]:
-   for k,l in [(a,b),(b,e),(e,a)]:
-    if k>=V1_COUNT and l>=V1_COUNT:
-     dd.line([tuple(pr[k]),tuple(pr[l])],fill='#fb7f7d',width=4)
-  for i in sorted(set(T[S].ravel())):
-   weight=round(float(normwt[i]),1)
-   if weight in colpal:
-    x,y=pr[i];r=8 if i==c else 5
-    dd.ellipse((x-r,y-r,x+r,y+r),fill=colpal[weight])
- else:
-  x,y=pr[c];dd.ellipse((x-7,y-7,x+7,y+7),fill='#fb7f7d')
- x0=34+j*720;can.paste(pane,(x0,129));label((x0,556),['Original  /  9 spokes','Revision  /  closed 9-point support loop'][j],24)
-label((34,605),'Mid-edge loop inset 0.22 mm',20,'#a9bbc4')
-for x,t,k in [(430,'Center + ring 1 = 1.0',1),(947,'Ring 2 0.9',.9),(1180,'Ring 3 0.2',.2)]:label((x,607),t,20,colpal[k])
-can.save(out)
+from native53.state import NativeState
+from native53.shape_driver import evaluate
+# Frozen R3 topology from Git; current native size weights on both surfaces.
+old=types.ModuleType('r3_frozen_body_topology');sys.modules[old.__name__]=old
+exec(subprocess.check_output(['git','show','2fa68d9:Face53_Studio/native53/body_topology.py']).decode(),old.__dict__)
+z=np.load(R/'assets/native_source/preview_geometry.npz');m=source()['meshes']['Body'];canonical={k:z['Body__'+k] for k in ('rest','triangles','triangle_material','bone_indices','bone_weights')};canonical['deltas']={k[len('Body__'):]:z[k] for k in z.files if k.startswith('Body__CK_')};previous=old.migrate(canonical)
+st=NativeState();st.set_controls({'CustomizeBoobs':100,'CustomizeNipple':0});w=evaluate(st.preset)['mesh_weights']['Body']
+def pose(mesh):
+ p=mesh['rest'].copy()
+ for k,val in w.items():
+  if 'Detail_' not in k and val:p+=val/100*mesh['deltas'][k]
+ return p
+p0=pose(previous);p1=pose(m);p2=round_positions(m,p1);c=CENTERS[0]
+raw=p1[m['triangles'][(m['triangles']==c).any(1)]];n=np.cross(raw[:,1]-raw[:,0],raw[:,2]-raw[:,0]).sum(0);n/=np.linalg.norm(n);u=np.cross([0,0,1],n);u/=np.linalg.norm(u);v=np.cross(n,u);rr=m['round_rings'][c];rr0=old.weight_rings(canonical['triangles'],old.plan(canonical['triangles']))[c]
+size=700;canvas=Image.new('RGB',(2*size,760),'#18242d');d=ImageDraw.Draw(canvas);font=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',n)
+d.text((25,14),'R4  /  actual topology comparison at size 100, identical orthographic camera',font=font(26),fill='white')
+scale=270/max(np.max(np.abs((p1[list(rr[-1])]-p1[c])@u)),np.max(np.abs((p1[list(rr[-1])]-p1[c])@v)))
+colors=['#ff817f','#ffd084','#69d4c8','#8b9ba6']
+for j,(p,surf,rings,title) in enumerate([(p0,previous,rr0,'R3 / before'),(p2,m,rr,'R4 / four closed loops')]):
+ t=surf['triangles'];xy=np.column_stack(((p-p1[c])@u*scale+size/2+j*size,(p-p1[c])@(-v)*scale+370));near=t[np.isin(t,[c,*sum(rings,())]).any(1)]
+ for f in near:d.line([tuple(xy[i]) for i in (*f,f[0])],fill='#778795',width=2)
+ for i,ring in enumerate(rings):
+  edge=t[:,[[0,1],[1,2],[2,0]]].reshape(-1,2);edge=np.unique(np.sort(edge[np.isin(edge,ring).all(1)],axis=1),axis=0)
+  for a,b in edge:d.line([tuple(xy[a]),tuple(xy[b])],fill=colors[i],width=4)
+  for a in ring:
+   x,y=xy[a];d.ellipse((x-4,y-4,x+4,y+4),fill=colors[i])
+ x,y=xy[c];d.ellipse((x-6,y-6,x+6,y+6),fill=colors[0]);d.text((j*size+25,65),title,font=font(24),fill='white')
+ for i,ring in enumerate(rings):
+  rad=np.linalg.norm((p[list(ring)]-p[c])@np.column_stack((u,v)),axis=1);cv=100*rad.std()/rad.mean();d.text((j*size+25,645+i*24),f'Ring {i+1}: {len(ring)} vertices, radius CV {cv:.3f}%',fill=colors[i],font=font(18))
+canvas.save(sys.argv[1])

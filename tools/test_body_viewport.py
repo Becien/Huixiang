@@ -20,7 +20,7 @@ atlas=json.loads((ROOT/'atelier13/viewport_uv.json').read_text('utf8'))['Body']
 t=np.frombuffer(base64.b64decode(atlas['indices']),dtype='<u2')
 uv=np.frombuffer(base64.b64decode(atlas['uv']),dtype='<f4')
 assert atlas['material']=='AK_BodySkin' and atlas['encoding']=='le-u16-f32/base64'
-assert len(t)==92946 and len(uv)==185892 and t.max()==17514 and np.isfinite(uv).all()
+assert len(t)==93258 and len(uv)==186516 and t.max()==17566 and np.isfinite(uv).all()
 p=Fixture();legacy=surface(p,'fixture')
 base=surface(p,'fixture',include_body=True)
 known=[k for k in base['textures'] if k.startswith('Art/Paint/') or k in ('Art/Neutral/FaceBare.png','Art/ReferenceLocal/RefOption.png')]

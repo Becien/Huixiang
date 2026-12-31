@@ -61,26 +61,39 @@ def main():
             # Verify complete new 89-bone control set, not just labels in HTML.
             p.locator('#group').select_option('胸型')
             ctrls=p.evaluate("state.nativeControls.filter(c=>c.tab==='胸型').map(c=>({id:c.id,label:c.label,initial:c.initial,min:c.min,max:c.max,low:c.low,high:c.high}))")
-            expected={'ChestPose.Angle':('胸部角度',50),'ChestPose.Spacing':('胸部间距',50),'ChestPose.Horizontal':('胸部水平位置',0),'ChestPose.Vertical':('胸部垂直位置',0),'CustomizeNipple':('局部凸起',0)}
+            expected={'ChestPose.Angle':('胸部角度',50,100),'ChestPose.Spacing':('胸部间距',50,100),'ChestPose.Horizontal':('胸部水平位置',50,100),'ChestPose.Vertical':('胸部垂直位置',50,100),'Bust.OuterWidth':('外扩程度',50,100),'CustomizeBoobs':('基础体积',50,150),'CustomizeNipple':('局部凸起',0,100)}
+            assert p.evaluate('state.nativeControls.length')==71
             by_id={c['id']:c for c in ctrls}
-            for key,(label,initial) in expected.items():
-                c=by_id[key];assert (c['label'],c['initial'],c['min'],c['max'])==(label,initial,0,100),c
+            for key,(label,initial,maximum) in expected.items():
+                c=by_id[key];assert (c['label'],c['initial'],c['min'],c['max'])==(label,initial,0,maximum),c
                 field=p.locator('[data-field="'+key+'"] input[type=range]');assert field.count()==1 and int(field.input_value())==initial
-            assert all(x not in by_id and p.locator('[data-field="'+x+'"]').count()==0 for x in ['Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth'])
-            assert by_id['CustomizeNipple']['low']=='0 mm' and by_id['CustomizeNipple']['high']=='10 mm'
+            assert all(x not in by_id and p.locator('[data-field="'+x+'"]').count()==0 for x in ['Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth','CustomizeSuperBoobs','CustomizeHyperBoobs'])
+            assert by_id['CustomizeNipple']['low']=='0 mm' and by_id['CustomizeNipple']['high']=='6 mm'
+            assert (by_id['ChestPose.Horizontal']['low'],by_id['ChestPose.Horizontal']['high'])==('向内','向外')
+            assert (by_id['ChestPose.Vertical']['low'],by_id['ChestPose.Vertical']['high'])==('向下','向上')
             print('PASS 89 controls:',json.dumps(ctrls,ensure_ascii=False),flush=True)
-            # Change a real control with a held pointer so live preview precedes precise commit.
-            p.locator('#search').fill('ChestPose');field=p.locator('[data-field="ChestPose.Angle"] input[type=range]');field.focus()
-            p.evaluate("window.qaField=document.activeElement;window.qaBefore={stamp:state.stamp,serial:previewShown,v:Array.from(view.meshes.Body.v),group:$('group').value,search:$('search').value,scroll:$('items').scrollTop};")
-            field.evaluate("el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:77}));el.value=65;el.dispatchEvent(new Event('input',{bubbles:true}));}")
-            p.wait_for_function("previewShown>qaBefore.serial&&nativeVisual?.mesh.Body&&state.stamp===qaBefore.stamp",polling=150)
-            live=p.evaluate("({delta:delta(),max:Math.max(...view.meshes.Body.v.map((v,i)=>Math.abs(v-qaBefore.v[i]))),value:native['ChestPose.Angle'],previewError})")
-            assert live['delta']>0 and live['max']>.1 and live['value']==65 and not live['previewError'],live
-            field.evaluate("el=>el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:77}))")
-            p.wait_for_function("!autoPromise&&!delta()&&!autoError&&!busy&&state.stamp!==qaBefore.stamp&&!!view.meshes.Body.look",polling=180)
-            committed=p.evaluate("({value:state.native['ChestPose.Angle'],same:document.activeElement===qaField,group:$('group').value,search:$('search').value,scroll:$('items').scrollTop,prior:{group:qaBefore.group,search:qaBefore.search,scroll:qaBefore.scroll}})")
-            assert committed['value']==65 and committed['same'] and all(committed[k]==v for k,v in committed['prior'].items()),committed
-            print('PASS live slider preview and auto-commit:',live,committed,flush=True)
+            # Exercise each revised model control through actual UI input, not a direct backend call.
+            edits=[]
+            def edit(key,target,term):
+                p.locator('#search').fill(term);field=p.locator('[data-field="'+key+'"] input[type=range]');field.focus()
+                p.evaluate("window.qaField=document.activeElement;window.qaBefore={stamp:state.stamp,serial:previewShown,v:Array.from(view.meshes.Body.v),group:$('group').value,search:$('search').value,scroll:$('items').scrollTop};")
+                field.evaluate("(el,value)=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:77}));el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));}",target)
+                p.wait_for_function("previewShown>qaBefore.serial&&nativeVisual?.mesh.Body&&state.stamp===qaBefore.stamp",polling=150)
+                live=p.evaluate("key=>({delta:delta(),max:Math.max(...view.meshes.Body.v.map((v,i)=>Math.abs(v-qaBefore.v[i]))),value:native[key],previewError})",key)
+                assert live['delta']>0 and live['max']>.1 and live['value']==target and not live['previewError'],live
+                field.evaluate("el=>el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:77}))")
+                p.wait_for_function("!autoPromise&&!delta()&&!autoError&&!busy&&state.stamp!==qaBefore.stamp&&!!view.meshes.Body.look",polling=180)
+                committed=p.evaluate("key=>({value:state.native[key],same:document.activeElement===qaField,group:$('group').value,search:$('search').value,scroll:$('items').scrollTop,prior:{group:qaBefore.group,search:qaBefore.search,scroll:qaBefore.scroll}})", key)
+                assert committed['value']==target and committed['same'] and all(committed[k]==v for k,v in committed['prior'].items()),committed
+                edits.append(dict(id=key, live=live, committed=committed))
+                print('PASS live slider preview and auto-commit:',key,live,committed,flush=True)
+            edit('CustomizeBoobs',115,'CustomizeBoobs')
+            edit('Bust.OuterWidth',65,'Bust.OuterWidth')
+            edit('CustomizeNipple',50,'CustomizeNipple')
+            edit('ChestPose.Horizontal',35,'ChestPose')
+            edit('ChestPose.Vertical',65,'ChestPose')
+            edit('ChestPose.Angle',65,'ChestPose')
+            edit('ChestPose.Spacing',65,'ChestPose')
             # The optional cube must preserve the *current* model framing and rail.
             p.evaluate("view.yaw(0);view.o.zoom=.50;view.request()")
             p.wait_for_function("!view.ra",polling=80)
@@ -98,6 +111,7 @@ def main():
             p.evaluate("view.reset();document.querySelector('#search').value='';document.querySelector('#search').dispatchEvent(new Event('input'));document.querySelector('#group').value='';document.querySelector('#group').dispatchEvent(new Event('change'))")
             print('PASS optional cube toggle preserved camera, mesh, stamp and sidebar',flush=True)
             info=p.evaluate("({vertices:view.meshes.Body.v.length/3,triangles:view.meshes.Body.t.length/3,parts:Object.keys(view.meshes),frame:view.o.frame})")
+            assert (info['vertices'],info['triangles'])==(17567,31086),info
             if args.baseline_viewport:
                 p.evaluate("window.qaNew=HXView");p.add_script_tag(content=args.baseline_viewport.read_text(encoding='utf8'));p.evaluate("window.qaOld=HXView;window.HXView=qaNew")
             def frame(impl,yaw=0,drag=False,snapshot=None):
@@ -138,7 +152,7 @@ def main():
             p.wait_for_function("!!document.querySelector('#canvas').dataset.renderer",polling=120)
             (out/'protected-window.png').write_bytes(base64.b64decode(q.send('Page.captureScreenshot',{'format':'png','fromSurface':True})['data']))
             summary={k:dict(backend=r[-1]['backend'],width=r[-1]['width'],height=r[-1]['height'],p50_ms=float(np.median([x['complete_ms'] for x in r[4:]])),p90_ms=float(np.percentile([x['complete_ms'] for x in r[4:]],90))) for k,r in results.items()}
-            assert not errs,errs;(out/'receipt.json').write_text(json.dumps(dict(info=info,summary=summary,samples=results,controls=ctrls,live_preview=live,committed=committed,cube_unchanged=before==after),indent=2))
+            assert not errs,errs;(out/'receipt.json').write_text(json.dumps(dict(info=info,summary=summary,samples=results,controls=ctrls,edits=edits,cube_unchanged=before==after),indent=2))
             print(json.dumps(dict(info=info,summary=summary),ensure_ascii=False))
         except Exception:
             print('UI diagnostics:',p.locator('#ready,#status,#message,#toast').all_text_contents(),flush=True)

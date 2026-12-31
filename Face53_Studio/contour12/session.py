@@ -29,7 +29,7 @@ class Workshop:
         cmd=[str(self.blender),'-b','--factory-startup','--disable-autoexec']
         if blend is not None:cmd.append(str(blend))
         cmd+=['-t','2','--python-exit-code','3','-P',str(ROOT/worker),'--',*map(str,args)]
-        cp=subprocess.run(cmd,stdin=subprocess.DEVNULL,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=timeout,
+        cp=subprocess.run(cmd,stdin=subprocess.DEVNULL,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=timeout,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),
                           env=dict(os.environ,PYTHONUTF8='1',PYTHONIOENCODING='utf-8',OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2'))
         if cp.returncode:
             text=cp.stdout+'\n'+cp.stderr

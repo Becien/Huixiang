@@ -1,4 +1,4 @@
-"""Windows integration smoke. Uses the real CMD, a temporary isolated headless Chromium
+"""Windows integration smoke. Uses the real windowless VBS, a temporary isolated headless Chromium
 instead of the user's default browser, and never touches a production workspace.
 Usage: python -X utf8 tools/smoke_manual_ui.py NEW_EMPTY_DIRECTORY
 Requires Chrome/Edge, Python websockets (for Chromium's test driver), and normal UI dependencies.
@@ -58,7 +58,7 @@ def start(qa,work):
     env=dict(os.environ,HX_UI_QA=str(qa),WHOLE53_WORK=str(work),HUIXIANG_EXPORT_ROOT=str(work/'export'),BROWSER=('python "'+Path(__file__).resolve().as_posix()+'" --browser %s'))
     env.pop('HUIXIANG_RIG_PROFILE',None)
     out=(qa/'launch.log').open('wb')
-    p=subprocess.Popen(['cmd','/d','/c','call',str(ROOT/'启动绘相.cmd')],cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
+    p=subprocess.Popen(['wscript.exe',str(ROOT/'启动绘相.vbs')],cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
     out.close()
     file=qa/'profile'/'DevToolsActivePort'
     port=int(spin(lambda:file.read_text().splitlines()[0]))
@@ -103,7 +103,7 @@ if __name__=='__main__':
     p,t,url,host=start(qa/'first',work)
     try:
         ready(t);spin(lambda:t.js("editor==='body' && mode==='live' && !!view.meshes.Body?.look"))
-        check(t.js("state.health.bones===89 && view.meshes.Body.v.length/3===17515 && document.getElementById('apply').hidden"),'default body')
+        check(t.js("state.health.bones===89 && view.meshes.Body.v.length/3===17567 && document.getElementById('apply').hidden"),'default body')
         log('PASS actual textured full-body default, hidden mandatory Apply, 89 bones')
         initial=t.js('[view.o.yaw,view.o.pitch,view.o.dx,view.o.dy,view.o.zoom]')
         drag_camera(t,'left');check(t.js('[view.o.yaw,view.o.pitch,view.o.dx,view.o.dy,view.o.zoom]')==initial,'left drag')

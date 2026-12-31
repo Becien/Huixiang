@@ -277,13 +277,24 @@ def bone_driver(source,preset,basis=False):
         world[i]=model@L[i] if p<0 else world[p]@L[i]
     return dict(bone_matrices=world,bone_local=L,model_matrix=model,height_scale=scale,head_scale=f)
 
-def blend_positions(mesh,weights):
+def blend_positions(mesh,weights,preset=None):
     """Single native 100%-frame key; percent extrapolation is intentionally NOT clipped."""
     q=mesh['rest'].copy()
+    local=mesh['name']=='Body' and 'round_rings' in mesh
+    deferred={}
     for key,value in weights.items():
         if not value:continue
         if key not in mesh['deltas']:raise ValueError(f"Unknown native key {mesh['name']}/{key}")
-        q+=float(value)/100.*mesh['deltas'][key]
+        if local and key in ('CK_Detail_Big','CK_Detail_Small'):
+            deferred[key]=value
+        else:q+=float(value)/100.*mesh['deltas'][key]
+    if mesh['name']=='Body' and preset is not None:
+        from .chest_width import apply
+        q=apply(mesh,q,preset)
+    if local:
+        from .body_topology import round_positions
+        q=round_positions(mesh,q)
+        for key,value in deferred.items():q+=float(value)/100.*mesh['deltas'][key]
     return q
 
 def skin_points(source,mesh,pre,pose):
@@ -322,11 +333,17 @@ def evaluate_geometry(source,preset,*,basis=False,expression_small_iris=0.,shape
             k=k if k.startswith('CK_') else 'CK_'+k
             if k not in source['meshes']['Brows']['deltas']:raise ValueError('Unexpected brow override '+k)
             rows['Brows'][k]=float(val)
+    from .contact import SurfaceNormals
+    if 'body_surface_normals' not in source:
+        d=source['meshes']['Body']
+        source['body_surface_normals']=SurfaceNormals(d['rest'],d['normals'],d['triangles'])
+    from .chest_weights import apply as apply_chest_weights
+    source=apply_chest_weights(source,50 if basis else preset['values']['CustomizeBoobs'])
     pose=bone_driver(source,preset,basis=basis)
     result={}
     for n,d in source['meshes'].items():
         ws=rows.get(n,{})
-        pre=blend_positions(d,ws)
+        pre=blend_positions(d,ws,None if basis else preset)
         q=skin_points(source,d,pre,pose)
         if not np.isfinite(q).all():raise ValueError('Native position calculation produced nonfinite value')
         enabled=True
@@ -340,15 +357,11 @@ def evaluate_geometry(source,preset,*,basis=False,expression_small_iris=0.,shape
         from .rig_profile import fit_extra_joints
         pose=fit_extra_joints(source,pose,core,basis)
     pose,result['Body']['world']=compose(source,preset,pose,core,basis,detail=detail)
-    from .contact import SurfaceNormals
-    if 'body_surface_normals' not in source:
-        d=source['meshes']['Body']
-        source['body_surface_normals']=SurfaceNormals(d['rest'],d['normals'],d['triangles'])
     d=result['Body'];side=source['body_surface_normals']
     corrected,diag=side.evaluate_corner_normals(d['world'],d['loop_vertices'],d['corner_normals'],return_diagnostics=True)
     d['corrected_corner_normals']=corrected;d['surface_normals_diagnostics']=diag
     return dict(meshes=result,bone_names=source['bone_names'],source=source,shape_driver=shape_result,
-                **pose,basis=basis,preset=preset)
+                **pose,basis=basis,preset=preset,chest_weights=source['chest_weights_report'])
 
 def blend_normals(mesh,weights):
     """Original authored raw normal deltas onto each native source corner.
@@ -400,6 +413,7 @@ def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_override
     scene['native53_native_preset_json']=json.dumps(evaluation['preset'],ensure_ascii=False,sort_keys=True)
     scene['native53_native_baked']=True
     scene['native53_chest_pose_json']=json.dumps(evaluation.get('chest_pose',{'gain':1.,'limited':False}),sort_keys=True)
+    scene['native53_chest_weights_json']=json.dumps(evaluation.get('chest_weights',{}),sort_keys=True)
     scene['native53_rig_profile']=source['rig_profile']
     scene['HX_BaseBones']=json.dumps(source['bone_names'],separators=(',',':'))
     if source['rig_profile']=='human89':scene['native53_rig_data_sha256']=source['rig_data_sha256']

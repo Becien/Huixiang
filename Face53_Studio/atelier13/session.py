@@ -13,13 +13,13 @@ def stamp():
     rig_stamp=selected()+(':'+manifest()['rigData_sha256'] if selected()=='human89' else '')
     native=schema.DIR.parent/'native53'
     hashes=''.join(solver.sha(path) for path in [schema.DIR/'engine.py',schema.DIR/'schema.py',schema.DIR/'worker.py',
-                    native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'chest_pose.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
+                    native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'chest_pose.py',native/'chest_width.py',native/'chest_weights.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
     return hashlib.sha256((rig_stamp+lower_core.identity()+hashes).encode('ascii')).hexdigest()
 def signature(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
 def compact(s):
     m=s['report']
     chest=copy.deepcopy(m.get('chestPose',{'gain':1.,'limited':False}))
-    return {'chestPose':chest,**{key:copy.deepcopy(m[key])for key in ['cold_read','bones','vertices','triangles','axes','seam_points','head_scale','style','ear_error_mm','rim_max_mm','precision_mm','added','topology_uv_weights_bones_unchanged','geometry','stored','relaxation','all_positions_sha','optics']}}
+    return {'chestPose':chest,'chestWeights':copy.deepcopy(m.get('chestWeights',{})),**{key:copy.deepcopy(m[key])for key in ['cold_read','bones','vertices','triangles','axes','seam_points','head_scale','style','ear_error_mm','rim_max_mm','precision_mm','added','topology_uv_weights_bones_unchanged','geometry','stored','relaxation','all_positions_sha','optics']}}
 def basis(seed):
     data=seed['path']/'basis.npz'
     if solver.sha(data)!=seed['report']['basis_sha']:raise ValueError('基座预览数据已变化。')

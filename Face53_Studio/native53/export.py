@@ -164,7 +164,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
             bpy.context.window.scene=previous
             worker_path=Path(__file__).resolve()
             cmd=[bpy.app.binary_path,'-b','--factory-startup','--disable-autoexec',str(stage_path),'--python-exit-code','3','-t','2','-P',str(worker_path),'--','__worker__',str(temp_out),'1' if include_combined else '0']
-            r=subprocess.run(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',timeout=240)
+            r=subprocess.run(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',timeout=240,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if r.returncode:raise RuntimeError('Native cold FBX export failed:\n'+r.stdout[-8000:])
             report_path=temp_out/'worker-report.json'
             if not report_path.exists():raise RuntimeError('Cold export did not write validation report')
@@ -186,6 +186,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
                   'bodyMin':bmin,'bodyMax':bmax,'faceMin':fmin,'faceMax':fmax,'anchors':anchors,
                   'measurements':G.measure_geometry(actual),
                   'chestPose':ev.get('chest_pose',{'gain':1.,'limited':False}),
+                  'chestWeights':ev.get('chest_weights',{}),
                   'surfaceRevision':ev['source'].get('surface_revision','v1'),'sourceFBX_sha256':ev['source']['source_sha256'],
                   'manifestCoordinates':'Unity native X mirrored from Blender, +Y up, +Z front; FBX has ordinary axes',
                   **side}

@@ -81,7 +81,7 @@ def evaluate(preset, expression_small_iris=0.0, basis=False, *, validated=False,
             elif x>s and i+1<len(samples) and x<samples[i+1]:
                 w=1.0-inverse_lerp(s,samples[i+1],x)
             write(name,100.0*gain*w)
-    integrated=v['CustomizeBoobs']+2*v['CustomizeSuperBoobs']+4*v['CustomizeHyperBoobs']
+    integrated=v['CustomizeBoobs']
     t=clamp01(integrated/50.0)
     shadow=t*t*(3.-2.*t)*(v['Bust.Shade']/50.)
     rotation=-.1*clamp(integrated-200,0.,350.)+.05*clamp(integrated-350,0.,350.)

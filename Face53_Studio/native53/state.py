@@ -15,19 +15,24 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1] / 'assets' / 'native_source'
 PROFILE = json.loads((SOURCE_ROOT / 'profile.json').read_text(encoding='utf-8-sig'))
 # Immutable source profile stays available for validating historical recipe data.
 SOURCE_FIELDS = {f['id']: f for f in PROFILE['fields']}
-RETIRED = ('Bust.Height', 'Bust.Spacing', 'Bust.Upper', 'Bust.Breadth')
+RETIRED_SHAPES = ('Bust.Height', 'Bust.Spacing', 'Bust.Upper', 'Bust.Breadth')
+RETIRED_VOLUME = ('CustomizeSuperBoobs','CustomizeHyperBoobs')
+RETIRED = RETIRED_SHAPES + RETIRED_VOLUME
+WIDTH = 'Bust.OuterWidth'
 CHEST_REVISION = 'huixiang_chest_revision'
 CHEST_POSE_FIELDS = {
     'ChestPose.Angle': ('胸部角度','向下','向上'),
     'ChestPose.Spacing': ('胸部间距','靠拢','分开'),
-    'ChestPose.Horizontal': ('胸部水平位置','原位','向外'),
-    'ChestPose.Vertical': ('胸部垂直位置','原位','向上'),
+    'ChestPose.Horizontal': ('胸部水平位置','向内','向外'),
+    'ChestPose.Vertical': ('胸部垂直位置','向下','向上'),
 }
 FIELDS = {k:dict(f) for k,f in SOURCE_FIELDS.items() if k not in RETIRED}
-FIELDS['CustomizeNipple'].update(initial=0, target='Detail_Big', low='0 mm', high='10 mm')
+FIELDS['CustomizeNipple'].update(initial=0, target='Detail_Big', low='0 mm', high='6 mm')
+FIELDS['CustomizeBoobs'].update(max=150,high='150')
+FIELDS[WIDTH]=dict(id=WIDTH,label='外扩程度',low='收窄',high='外扩',tab='胸型',group='形态',min=0,max=100,initial=50,toggle=False,target='Dedicated bilateral transverse geometry')
 for k,(name,low,high) in CHEST_POSE_FIELDS.items():
     FIELDS[k] = dict(id=k, label=name, low=low, high=high, tab='胸型',group='胸骨调整（89骨）',
-                     min=0,max=100,initial=50 if k in ('ChestPose.Angle','ChestPose.Spacing') else 0,toggle=False,target='Left/Right Inner/OuterBreast')
+                     min=0,max=100,initial=50,toggle=False,target='Left/Right Inner/OuterBreast')
 IDS = tuple(FIELDS)
 
 FORMS = {f['name']: tuple(f['values']) for f in PROFILE['forms']}
@@ -35,7 +40,7 @@ FORM_AXES = ('Bust.Height', 'Bust.Spacing', 'Bust.Upper', 'Bust.Breadth', 'Bust.
 _LABELS = {}
 for _f in FIELDS.values():
     _LABELS.setdefault(_f['label'], []).append(_f['id'])
-assert len(IDS) == len(PROFILE['fields']) == 72
+assert len(IDS)==71 and len(PROFILE['fields'])==72
 
 # Defaults of the legacy-inactive CharacterCustomizationData fields, retained
 # verbatim in saved native presets. They are deliberately excluded from FIELDS.
@@ -68,7 +73,7 @@ def default_preset():
     """Complete native v2 preset of C# field initializer values."""
     p = {'version': 2, 'profile': PROFILE['id'], 'revision': PROFILE['revision'],
          'values': copy.deepcopy(_INACTIVE_DEFAULTS), 'form': {}, 'bust': {}, 'limb': {},
-         'originalIris': False, 'chestpose':{}, CHEST_REVISION:2}
+         'originalIris': False, 'chestpose':{}, CHEST_REVISION:3}
     # Retain old v2 keys with neutral defaults as inert historical data.
     for key in RETIRED: _set(p,key,SOURCE_FIELDS[key]['initial'])
     for pid, f in FIELDS.items():
@@ -76,8 +81,8 @@ def default_preset():
         _set(p, pid, initial)
     return p
 
-def _check_field(pid, raw, *, preset=False):
-    f = FIELDS.get(pid) or SOURCE_FIELDS[pid]
+def _check_field(pid, raw, *, preset=False, historical=False):
+    f = SOURCE_FIELDS.get(pid) if historical and pid in SOURCE_FIELDS else (FIELDS.get(pid) or SOURCE_FIELDS[pid])
     if f['toggle']:
         if type(raw) is bool:
             return raw
@@ -114,7 +119,7 @@ def validate_preset(preset):
     if not isinstance(doc.get('values'), dict):
         raise ValueError('Missing original preset values')
     rev=doc.get(CHEST_REVISION)
-    if rev is not None and (type(rev) is not int or rev != 2):
+    if rev is not None and (type(rev) is not int or rev not in (2,3)):
         raise ValueError('不支持此胸部滑块版本。')
     p = default_preset()
     p.update({k: copy.deepcopy(v) for k, v in doc.items() if k not in ('values', 'form', 'bust', 'limb','chestpose', 'version', 'profile', 'revision', 'originalIris',CHEST_REVISION)})
@@ -131,10 +136,10 @@ def validate_preset(preset):
     if raw_iris is not None and type(raw_iris) is not bool:
         raise ValueError('originalIris must be boolean')
     p['originalIris'] = bool(raw_iris) if raw_iris is not None else False
-    for pid in (*SOURCE_FIELDS,*CHEST_POSE_FIELDS):
+    for pid in (*SOURCE_FIELDS,*CHEST_POSE_FIELDS,WIDTH):
         group, key = _slot(pid)
-        if pid in CHEST_POSE_FIELDS and rev is None:
-            continue
+        if (pid in CHEST_POSE_FIELDS and rev is None) or (pid==WIDTH and rev!=3):continue
+        if rev==3 and pid in RETIRED and (not isinstance(doc.get(group),dict) or key not in doc[group]):continue
         raw = doc.get(group)
         if group == 'limb' and raw is None:
             continue
@@ -142,21 +147,32 @@ def validate_preset(preset):
             continue
         if not isinstance(raw, dict) or key not in raw:
             raise ValueError('Missing original preset field ' + pid)
-        _set(p, pid, _check_field(pid, raw[key], preset=True))
-    if rev is None:
-        # Prior neutral=50; 100 was at most +3 mm, and <50 could recess.
-        # Preserve raw historical values, migrate closest nonnegative protrusion,
-        # and do not falsely map retired shape keys to bone rotations/translations.
-        old_local=p['values']['CustomizeNipple']
-        p['legacy_chest_controls']={**{k:_read(p,k) for k in RETIRED},'CustomizeNipple':old_local}
-        integrated=p['values']['CustomizeBoobs']+2*p['values']['CustomizeSuperBoobs']+4*p['values']['CustomizeHyperBoobs']
-        t=min(1,max(0,integrated/50));fraction=t*t*(2-t)
-        p['values']['CustomizeNipple']=round(max(0,old_local-50)*.6*fraction*(p['values']['CustomizeHeight']/160.))
-        for k in CHEST_POSE_FIELDS:_set(p,k,FIELDS[k]['initial'])
+        _set(p, pid, _check_field(pid, raw[key], preset=True,historical=rev!=3))
+    if rev!=3:
+        _set(p,WIDTH,50)
+        # Old extra-volume knobs were additive, but their region/shape is now
+        # the single authored native volume axis, capped at 150. Archive all
+        # previous values; do not pretend out-of-range shapes were reproduced.
+        v=p['values'];old_main=v['CustomizeBoobs'];extra=v['CustomizeSuperBoobs'];hyper=v['CustomizeHyperBoobs']
+        integrated=old_main+2*extra+4*hyper
+        old_local=v['CustomizeNipple'];old_pose=copy.deepcopy(p['chestpose'])
+        if rev is None:
+            p['legacy_chest_controls']={**{k:_read(p,k) for k in RETIRED_SHAPES},'CustomizeNipple':old_local}
+            t=min(1,max(0,integrated/50));fraction=t*t*(2-t)
+            length_mm=max(0,old_local-50)*.06*fraction*(v['CustomizeHeight']/160.)
+            for key in CHEST_POSE_FIELDS:_set(p,key,50)
+        else:
+            length_mm=old_local*.1
+            # Previous 0..100 -> 0..1; map to symmetric 0..100 -> -1..1.
+            for key in ('Horizontal','Vertical'):p['chestpose'][key]=round(50+old_pose[key]/2)
+        v['CustomizeBoobs']=min(150,integrated)
+        v['CustomizeNipple']=min(100,round(length_mm*100/6))
+        p['legacy_chest_v3_migration']={'from':rev or 1,'values':{'CustomizeBoobs':old_main,'CustomizeSuperBoobs':extra,'CustomizeHyperBoobs':hyper,'CustomizeNipple':old_local},'chestpose':old_pose,
+              'oldIntegrated':integrated,'newVolume':v['CustomizeBoobs'],'volumeClipped':integrated>150,'oldLocalMm':length_mm,'localClipped':length_mm>6}
     return p
 
 def flat_values(preset, *, validate=False):
-    """Public 72-value mapping; native MCP reports switches as integer 0/1."""
+    """Public 71-value mapping; native MCP reports switches as integer 0/1."""
     p = validate_preset(preset) if validate else preset
     return {pid: int(_read(p, pid)) for pid in IDS}
 
@@ -198,7 +214,7 @@ def _resolve(pid):
     raise ValueError('Unknown or inactive original control: ' + str(pid))
 
 class NativeState:
-    """Transactional, history-backed original 72-control state. No mesh engine
+    """Transactional, history-backed current 71-control state. No mesh engine
     runs here. get_state intentionally omits measured geometry and native render
     data; callers must compute them from actual evaluated geometry.
     """
@@ -274,7 +290,7 @@ class NativeState:
         p['form'].update({'Round': 0, 'Width': 50, 'Height': 50, 'Jaw': 50, 'Back': 50})
         return self._commit(p, force=True)
     def zero_volume(self):
-        return self.set_controls({k: 0 for k in ('CustomizeBoobs','CustomizeSuperBoobs','CustomizeHyperBoobs')})
+        return self.set_controls({'CustomizeBoobs':0})
     def apply_form(self, name):
         if name not in FORMS:
             raise ValueError('Unknown original named chest form')

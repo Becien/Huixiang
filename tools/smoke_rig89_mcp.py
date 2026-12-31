@@ -50,7 +50,7 @@ try:
     print('old recipe ready',flush=True)
     if '--chest' in sys.argv[3:]:
         cat=m53.tool('huixiang_catalog',{})
-        assert len(cat['nativeControls'])==68 and not any(c['id'].startswith('ChestPose.') for c in cat['nativeControls'])
+        assert len(cat['nativeControls'])==67 and not any(c['id'].startswith('ChestPose.') for c in cat['nativeControls'])
         try:m53.tool('huixiang_apply',{'stamp':q['stamp'],'values':{},'native':{'ChestPose.Angle':100}});raise AssertionError('53 accepted chest bone control')
         except RuntimeError as e:assert '旧53骨' in str(e)
 
@@ -68,7 +68,7 @@ try:
             if '--chest' in sys.argv[3:]:
                 axes={'ChestPose.Angle':77,'ChestPose.Spacing':83,'ChestPose.Horizontal':63,'ChestPose.Vertical':55}
                 catalog=m.tool('huixiang_catalog',{});keys={c['id']:c for c in catalog['nativeControls']}
-                assert all(k in keys for k in axes) and not any(k in keys for k in ('Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth'))
+                assert all(k in keys for k in axes) and not any(k in keys for k in ('Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth','CustomizeSuperBoobs','CustomizeHyperBoobs'))
                 s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':axes})
                 assert all(s['native'][k]==v for k,v in axes.items())
                 assert s['health']['chestPose']['gain']>0
@@ -76,6 +76,17 @@ try:
                 assert posed['bones']==89 and posed['verified']
                 (out/'human89_chest_receipt.json').write_text(json.dumps(posed,ensure_ascii=False,indent=2),encoding='utf8')
                 print('PASS human89 new pose',posed['folder'],flush=True)
+                if '--weights' in sys.argv[3:]:
+                    for volume,width in ((0,100),(150,100)):
+                        # Restore neutral chest pose for exact source-shape and
+                        # volume-weight tests, with new width enabled.
+                        vals={k:50 for k in axes};vals.update(CustomizeBoobs=volume,**{'Bust.OuterWidth':width})
+                        s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':vals})
+                        chk=s['health']['chestWeights'];assert chk['volume']==volume
+                        name='Weight'+str(volume);res=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':name})
+                        assert res['bones']==89 and res['verified']
+                        (out/(name+'_receipt.json')).write_text(json.dumps(res,ensure_ascii=False,indent=2),encoding='utf8')
+                        print('PASS human89 volume weight',volume,res['folder'],flush=True)
 
         finally:m.close()
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:

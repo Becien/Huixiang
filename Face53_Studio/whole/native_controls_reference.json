@@ -252,38 +252,12 @@
     "tab": "胸型",
     "group": "尺寸",
     "min": 0,
-    "max": 100,
+    "max": 150,
     "initial": 50,
     "toggle": false,
     "target": "Breast_* Support_*",
     "low": "贴合胸廓",
-    "high": "丰满"
-  },
-  {
-    "id": "CustomizeSuperBoobs",
-    "label": "额外增量",
-    "tab": "胸型",
-    "group": "尺寸",
-    "min": 0,
-    "max": 100,
-    "initial": 0,
-    "toggle": false,
-    "target": "Breast_* Support_*",
-    "low": "无",
-    "high": "2倍"
-  },
-  {
-    "id": "CustomizeHyperBoobs",
-    "label": "大幅增量",
-    "tab": "胸型",
-    "group": "尺寸",
-    "min": 0,
-    "max": 100,
-    "initial": 0,
-    "toggle": false,
-    "target": "Breast_* Support_*",
-    "low": "无",
-    "high": "4倍"
+    "high": "150"
   },
   {
     "id": "Bust.Depth",
@@ -322,7 +296,7 @@
     "toggle": false,
     "target": "Detail_Big",
     "low": "0 mm",
-    "high": "10 mm"
+    "high": "6 mm"
   },
   {
     "id": "Form.FaceRound",
@@ -884,6 +858,19 @@
     "high": "255"
   },
   {
+    "id": "Bust.OuterWidth",
+    "label": "外扩程度",
+    "low": "收窄",
+    "high": "外扩",
+    "tab": "胸型",
+    "group": "形态",
+    "min": 0,
+    "max": 100,
+    "initial": 50,
+    "toggle": false,
+    "target": "Dedicated bilateral transverse geometry"
+  },
+  {
     "id": "ChestPose.Angle",
     "label": "胸部角度",
     "low": "向下",
@@ -912,26 +899,26 @@
   {
     "id": "ChestPose.Horizontal",
     "label": "胸部水平位置",
-    "low": "原位",
+    "low": "向内",
     "high": "向外",
     "tab": "胸型",
     "group": "胸骨调整（89骨）",
     "min": 0,
     "max": 100,
-    "initial": 0,
+    "initial": 50,
     "toggle": false,
     "target": "Left/Right Inner/OuterBreast"
   },
   {
     "id": "ChestPose.Vertical",
     "label": "胸部垂直位置",
-    "low": "原位",
+    "low": "向下",
     "high": "向上",
     "tab": "胸型",
     "group": "胸骨调整（89骨）",
     "min": 0,
     "max": 100,
-    "initial": 0,
+    "initial": 50,
     "toggle": false,
     "target": "Left/Right Inner/OuterBreast"
   }

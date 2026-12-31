@@ -64,7 +64,7 @@ def material_plan(preset, source_root=None, *, basis=False, clay=False, shadow=N
         skin=tuple(pal["base"]);skin_shade=tuple(pal["shade"])
     brow=rgb255(v["CustomizeEyeBlowColorR"],v["CustomizeEyeBlowColorG"],v["CustomizeEyeBlowColorB"])
     lash=rgb255(v["CustomizeEyeLashColorR"],v["CustomizeEyeLashColorG"],v["CustomizeEyeLashColorB"])
-    integrated=v["CustomizeBoobs"]+2*v["CustomizeSuperBoobs"]+4*v["CustomizeHyperBoobs"]
+    integrated=v["CustomizeBoobs"]
     t=min(1.,max(0.,integrated/50.))
     native_shadow=t*t*(3.-2.*t)*(v["Bust.Shade"]/50.)
     if shadow is not None and not basis and abs(float(shadow)-native_shadow)>1e-6:

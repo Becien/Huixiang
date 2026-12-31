@@ -39,9 +39,14 @@ def source():
           {n:m['deltas'] for n,m in meshes.items()})
     return s
 
+@lru_cache(maxsize=8)
+def _volume_source(volume):
+    from native53.chest_weights import apply
+    return apply(source(),volume)
+
 def evaluate(preset,*,details=False):
     preset=ns.validate_preset(preset)
-    s=source()
+    s=_volume_source(preset['values']['CustomizeBoobs'])
     shape=shape_driver.evaluate(preset,validated=True)
     apply_brow_contact(s['contact'],shape)
     # Only the old 53 skeleton drives native shape replay; avoid fitting the
@@ -51,7 +56,7 @@ def evaluate(preset,*,details=False):
         base={**s,'rig_profile':'human53','bone_names':s['bone_names'][:53]}
         for key in ('bind_world','bind_local','bind_inv','parent_indices'):base[key]=s[key][:53]
     pose=bone_driver(base,preset)
-    parts={n:skin_points(base,m,blend_positions(m,shape['mesh_weights'][n]),pose) for n,m in s['meshes'].items()}
+    parts={n:skin_points(base,m,blend_positions(m,shape['mesh_weights'][n],preset),pose) for n,m in s['meshes'].items()}
     from native53.chest_pose import compose,values,maximum_detail
     if np.any(values(preset)):
         detail=maximum_detail(s,preset,pose)
@@ -61,7 +66,7 @@ def evaluate(preset,*,details=False):
             pose=fit_extra_joints(s,pose,core)
         pose,parts['Body']=compose(s,preset,pose,core,detail=detail)
     out=({n:q*1000. for n,q in parts.items()},pose['height_scale']*pose['head_scale'])
-    return (*out,pose.get('chest_pose',{'gain':1.,'limited':False})) if details else out
+    return (*out,{**pose.get('chest_pose',{'gain':1.,'limited':False}),'skin':s['chest_weights_report']}) if details else out
 
 def _state(portrait,record,stamp):
     from .schema import solver

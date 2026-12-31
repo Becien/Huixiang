@@ -29,7 +29,7 @@ def main():
         protected=edit(p,status['stamp'],{},mesh=True)
         assert np.max(abs(np.asarray(protected['face']).reshape(-1,3)-refit_face(face)))<1e-5
         print('PASS cage preserved; Face status, atlas, draft and protected-face preview agree',flush=True)
-        nums={'CustomizeHeight':169,'CustomizeShoulder':65,'CustomizeThighsLength':63,'CustomizeEyeSize':70,'Form.NoseDepth':58,'CustomizeBoobs':43,'ChestPose.Angle':75,'ChestPose.Spacing':20,'ChestPose.Horizontal':80,'ChestPose.Vertical':60,'CustomizeNipple':65}
+        nums={'CustomizeHeight':169,'CustomizeShoulder':65,'CustomizeThighsLength':63,'CustomizeEyeSize':70,'Form.NoseDepth':58,'CustomizeBoobs':143,'Bust.OuterWidth':85,'ChestPose.Angle':75,'ChestPose.Spacing':20,'ChestPose.Horizontal':80,'ChestPose.Vertical':60,'CustomizeNipple':65}
         for n in nums:
             t=time.perf_counter()
             d=preview(p,status['stamp'],{n:nums[n]}, {})
@@ -59,7 +59,7 @@ def main():
             raw=json.dumps(frame,separators=(',',':'))
             times.append((time.perf_counter()-t)*1000)
             assert frame['stamp']==s['stamp'] and len(raw)>100000
-        print('all72 incl JSON ms median/max',round(float(np.median(times)),2),round(max(times),2),flush=True)
+        print('all active controls incl JSON ms median/max',round(float(np.median(times)),2),round(max(times),2),flush=True)
         v={'face.midLowerSplit':.10}
         for i in range(4):
             t=time.perf_counter();a=preview(p,s['stamp'],{},v);json.dumps(a);print('advanced delta ms', round((time.perf_counter()-t)*1000,2), flush=True)

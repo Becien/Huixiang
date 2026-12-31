@@ -8,12 +8,12 @@ Slider support below is a MORPH mask; it is unrelated to armature skinning.
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-VERSION='hx.body.surface/3'
+VERSION='hx.body.surface/4'
 V1_COUNT=17497
 CENTERS=(11295,13209)
 A=.5                 # fraction from spoke root to outer ring
 INSET_M=.00022        # slight physical recess at the new ring, at rest
-AMPLITUDES={'CK_Detail_Big':.010,'CK_Detail_Small':0.}
+AMPLITUDES={'CK_Detail_Big':.006,'CK_Detail_Small':0.}
 EXPECTED=({11291,11292,11293,11294,11296,11298,11303,11310,11368},
           {13171,13172,13208,13210,13211,13212,13214,13217,13218})
 
@@ -47,6 +47,24 @@ def plan(original):
             extra[(center,v)]=V1_COUNT+len(spokes);spokes.append((center,v))
         for row in hits:
             changed[row]=True;which[int(row)]=center
+    # Preserve the 18 first-loop IDs. The canonical 9→17 transition has 26
+    # cross-ring edges per side; bisect every one, in deterministic index order.
+    for center,expected in zip(CENTERS,EXPECTED):
+        second=set(expected)
+        fourth=set(map(int,tri[np.isin(tri,list(second)).any(1)].ravel()))-second-{center}
+        transition=np.flatnonzero(np.isin(tri,list(second)).any(1)&np.isin(tri,list(fourth)).any(1))
+        edges=set()
+        for row in transition:
+            face=tri[row]
+            if not all(v in second or v in fourth for v in face):raise ValueError('unexpected transition triangle')
+            lone_set=second if sum(v in second for v in face)==1 else fourth
+            c=next(int(v) for v in face if v in lone_set)
+            which[int(row)]=c;changed[row]=True
+            for v in face:
+                if v!=c:edges.add(tuple(sorted((c,int(v)))))
+        if len(edges)!=26 or len(transition)!=26:raise ValueError('expected 26 transition edges')
+        for c,b in sorted(edges):
+            extra[(c,b)]=extra[(b,c)]=V1_COUNT+len(spokes);spokes.append((c,b))
     reps=np.ones(f,np.int32)
     reps[list(which)]=3
     parent=np.repeat(np.arange(f),reps)
@@ -73,19 +91,47 @@ def weight_rings(original,pl):
     for c,expected in zip(CENTERS,EXPECTED):
         inner=tuple(map(int,np.flatnonzero(pl.spokes[:,0]==c)+V1_COUNT))
         second=tuple(sorted(expected))
-        third=tuple(sorted(set(map(int,original[np.isin(original,second).any(1)].ravel()))-set(second)-{c}))
-        if len(inner)!=9 or len(second)!=9 or len(third)!=17:
-            raise ValueError('Canonical body three-ring neighbourhood mismatch')
-        for ring in (inner,second,third):
-            # Count induced graph edges; each ring must be a closed simple loop.
+        fourth=tuple(sorted(set(map(int,original[np.isin(original,second).any(1)].ravel()))-set(second)-{c}))
+        pairs=pl.spokes
+        cross=(np.isin(pairs[:,0],second)&np.isin(pairs[:,1],fourth))|(np.isin(pairs[:,1],second)&np.isin(pairs[:,0],fourth))
+        third=tuple(map(int,np.flatnonzero(cross)+V1_COUNT))
+        if tuple(map(len,(inner,second,third,fourth)))!=(9,9,26,17):raise ValueError('unexpected ring cardinality')
+        for ring in (inner,second,third,fourth):
             e=pl.tri[:,[[0,1],[1,2],[2,0]]].reshape(-1,2)
             e=np.unique(np.sort(e[np.isin(e,ring).all(1)],axis=1),axis=0)
-            if len(e)!=len(ring) or any(np.count_nonzero(e==v)!=2 for v in ring):
-                raise ValueError('Body ring connectivity is not a simple closed loop')
-        rings[c]=(inner,second,third)
-    if set([CENTERS[0], *sum(rings[CENTERS[0]],())]) & set([CENTERS[1], *sum(rings[CENTERS[1]],())]):
-        raise ValueError('Local left/right support overlaps')
+            if len(e)!=len(ring) or any(np.count_nonzero(e==v)!=2 for v in ring):raise ValueError('ring not closed')
+        rings[c]=(inner,second,third,fourth)
     return rings
+
+
+def round_positions(mesh,q):
+    """Round the actual composed shape, not just an emergency single key.
+    Tangential circle regularization preserves each vertex's normal depth and
+    all material IDs. Check winding/area against the original evaluated surface;
+    reduce the adjustment continuously if an extreme shape would fold.
+    """
+    if 'round_rings' not in mesh:return q
+    out=q.copy();tri=mesh['triangles']
+    for c,rings in mesh['round_rings'].items():
+        normals=q[tri[(tri==c).any(1)]]
+        n=np.cross(normals[:,1]-normals[:,0],normals[:,2]-normals[:,0]).sum(0)
+        n=n/max(np.linalg.norm(n),1e-12);u=np.cross([0.,0.,1.],n);u=u/max(np.linalg.norm(u),1e-12);v=np.cross(n,u)
+        xy=(q-q[c])@np.column_stack((u,v));target=xy.copy()
+        mask=np.zeros(len(q),bool)
+        for ring in rings[:3]:
+            ids=np.asarray(ring,int);mask[ids]=True
+            ang=np.arctan2(xy[ids,1],xy[ids,0]);order=np.argsort(ang);ids=ids[order];ang=ang[order]
+            radius=np.linalg.norm(xy[ids],axis=1).mean();step=2*np.pi/len(ids)
+            phase=float(np.mean(ang-np.arange(len(ids))*step))
+            th=phase+np.arange(len(ids))*step
+            target[ids]=radius*np.column_stack((np.cos(th),np.sin(th)))
+        off=(target-xy)@np.stack((u,v));patch=tri[mask[tri].any(1)]
+        raw=q[patch];a=np.cross(raw[:,1]-raw[:,0],raw[:,2]-raw[:,0]);al=np.linalg.norm(a,axis=1)
+        for gain in (1.,.8,.6,.4,.2,.1,0.):
+            test=q+gain*off;p=test[patch];b=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]);bl=np.linalg.norm(b,axis=1)
+            if np.all(np.sum(a*b,axis=1)>=.2*al*bl) and np.all(bl>=.18*al):
+                out[mask]=test[mask];break
+    return out
 
 def directions(rest,tri):
     """Average oriented area normal of the material pole, enforce exact pair symmetry."""
@@ -118,13 +164,14 @@ def migrate(body):
     old=body['rest'];ot=body['triangles'];pl=plan(ot);dirs=directions(old,ot)
     if len(old)!=V1_COUNT:raise ValueError('Body surface v2 needs canonical v1 order')
     rest=pl.points(old)
-    for j,(c,b) in enumerate(pl.spokes):rest[V1_COUNT+j]-=INSET_M*dirs[c]
+    for j,(c,b) in enumerate(pl.spokes[:18]):rest[V1_COUNT+j]-=INSET_M*dirs[c]
     out={**body,'rest':rest,'triangles':pl.tri,'triangle_material':body['triangle_material'][pl.parent],
          'deltas':{k:pl.points(d) for k,d in body['deltas'].items()},'body_topology':VERSION}
     rings=weight_rings(ot,pl)
+    out['round_rings']=rings
     for name,amp in AMPLITUDES.items():
         d=np.zeros_like(out['deltas'][name])
-        for c,(inner,second,third) in rings.items():
+        for c,(inner,second,third,fourth) in rings.items():
             d[[c,*inner]]=amp*dirs[c]
             d[list(second)]=.9*amp*dirs[c]
             d[list(third)]=.2*amp*dirs[c]
@@ -178,7 +225,7 @@ def baked_mesh(m):
     """Rebuild only the Body object; original FBX asset and unrelated objects stay immutable."""
     import bpy
     orig=m['object'].data
-    me=bpy.data.meshes.new(orig.name+' Surface3')
+    me=bpy.data.meshes.new(orig.name+' Surface4')
     me.from_pydata(m['world'].tolist(),[],m['polygons'])
     for material in orig.materials:me.materials.append(material)
     def polygon_field(key,dtype):
