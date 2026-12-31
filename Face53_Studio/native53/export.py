@@ -1,10 +1,10 @@
-"""Independent native Human53 paired export in the original assembly layout.
+"""Independent Human89 paired export in the original assembly layout.
 
 Exports the ACTUAL currently edited baked Blender scene; never regenerates from
 slider values or mutates live UVs to obtain a texture. Core is a skinned FBX with
-53 adjusted rest bones, face-parts FBX is static rigid geometry, optional
+89 adjusted rest bones, face-parts FBX is static rigid geometry, optional
 combined FBX is skinned. Uses Blender FBX, not Unity's original serializer.
-The deterministic fitId is a new native53 content ID, not Unity Hash128.
+The deterministic fitId is a Human89 content ID, not Unity Hash128.
 """
 # R10b: direct source entry before any local product dependency import.
 if __name__ == '__main__':
@@ -57,8 +57,8 @@ def _actual(baked,evaluation,visible):
 
 def _digest_fit(e,baked,visible,extension_state):
     """Assembly identity: actual geometry and skeleton, not colors/reference atlas."""
-    h=hashlib.sha256();p=e['source']['rig_profile'];h.update(b'native53-content-fit-v1\0' if p=='human53' else b'native89-content-fit-v1\0')
-    if p=='human89':h.update(e['source']['rig_data_sha256'].encode())
+    h=hashlib.sha256(b'native89-content-fit-v1\0')
+    h.update(e['source']['rig_data_sha256'].encode())
     h.update(e['source']['source_sha256'].encode())
     h.update(np.ascontiguousarray(e['bone_matrices'],dtype='<f8').tobytes())
     for n in visible:
@@ -71,7 +71,7 @@ def _digest_fit(e,baked,visible,extension_state):
         for v in me.vertices:
             pairs=sorted((o.vertex_groups[g.group].name,float(g.weight)) for g in v.groups if g.weight>1e-9)
             h.update(json.dumps(pairs,separators=(',',':')).encode()+b'\n')
-    return ('AK53-' if p=='human53' else 'AK89-')+h.hexdigest()[:32]
+    return 'AK89-'+h.hexdigest()[:32]
 
 def _unity_bounds(q):
     # Native manifest uses Unity's left-handed +Z-forward frame. FBX stores the
@@ -81,7 +81,7 @@ def _unity_bounds(q):
     return v(u.min(0)),v(u.max(0))
 
 def _stage(baked,visible):
-    scene=bpy.data.scenes.new('__Native53_ExportStage')
+    scene=bpy.data.scenes.new('__HX89_ExportStage')
     for k in ('native53_rig_profile','HX_BaseBones','native53_rig_data_sha256'):
         if k in baked['scene']:scene[k]=baked['scene'][k]
     rig=baked['rig'].copy();rig.data=baked['rig'].data.copy();scene.collection.objects.link(rig)
@@ -114,7 +114,7 @@ def _staging_snapshot():
 def _cleanup_stage(snapshot):
     # Include a partially constructed stage if _stage raised before returning.
     for scene in list(bpy.data.scenes):
-        if scene.as_pointer() not in snapshot['scenes'] and scene.name.startswith('__Native53_ExportStage'):
+        if scene.as_pointer() not in snapshot['scenes'] and scene.name.startswith('__HX89_ExportStage'):
             bpy.data.scenes.remove(scene)
     # Remove unused staged children before rig data/materials. More than one
     # dependency pass may be needed because children refer back to a staged rig.
@@ -133,7 +133,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
     from . import materials as M,geometry as G
     ev=evaluation or baked.get('evaluation')
     if ev is None:raise ValueError('Native evaluated state metadata is required')
-    if ev.get('basis'):raise ValueError('Original Human53 disallows basis-only export')
+    if ev.get('basis'):raise ValueError('Human89 export requires an evaluated, non-basis character')
     dest=Path(destination).expanduser().resolve()
     if dest.exists():raise FileExistsError('Native export destination already exists: '+str(dest))
     dest.parent.mkdir(parents=True,exist_ok=True)
@@ -146,9 +146,9 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
     previous=bpy.context.window.scene if bpy.context.window else None
     if previous is None:raise RuntimeError('Native FBX export requires a Blender background scene-capable window')
     snapshot=_staging_snapshot()
-    stage=None;temp_out=Path(tempfile.mkdtemp(prefix='.native53-export-',dir=dest.parent))
+    stage=None;temp_out=Path(tempfile.mkdtemp(prefix='.hx89-export-',dir=dest.parent))
     try:
-        with tempfile.TemporaryDirectory(prefix='native53-staging-') as td:
+        with tempfile.TemporaryDirectory(prefix='hx89-staging-') as td:
             work=Path(td);stage,rig,obj=_stage(baked,visible)
             bpy.context.window.scene=stage;stage.view_layers[0].update()
             bake_path=None;bake_report=None
@@ -165,7 +165,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
             worker_path=Path(__file__).resolve()
             cmd=[bpy.app.binary_path,'-b','--factory-startup','--disable-autoexec',str(stage_path),'--python-exit-code','3','-t','2','-P',str(worker_path),'--','__worker__',str(temp_out),'1' if include_combined else '0']
             r=subprocess.run(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',timeout=240,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            if r.returncode:raise RuntimeError('Native cold FBX export failed:\n'+r.stdout[-8000:])
+            if r.returncode:raise RuntimeError(f'Human89 cold FBX export failed (exit {r.returncode}):\n'+r.stdout[-8000:])
             report_path=temp_out/'worker-report.json'
             if not report_path.exists():raise RuntimeError('Cold export did not write validation report')
             report=json.loads(report_path.read_text(encoding='utf8'))
@@ -178,9 +178,9 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
             for n in plan['rigid_parts']:
                 aa,bb=_unity_bounds(actual['meshes'][n]['world'])
                 anchors.append({'slot':n,'parent':'Head','min':aa,'max':bb})
-            meta={'format':'Akagi Human53 v1','producer':'Face53 Studio independent native53 port',
-                  'fitIdAlgorithm':'native53-content-fit-v1 / SHA256 truncated 128 bits; not original Unity Hash128',
-                  'profile':ev['preset']['profile'],'rig':'Akagi_Human53','fitId':fit,'units':'meters',
+            meta={**metadata(),'format':'Akagi Human89 v2','producer':'绘相 Human89',
+                  'fitIdAlgorithm':'native89-content-fit-v1 / SHA256 truncated 128 bits; not original Unity Hash128',
+                  'profile':ev['preset']['profile'],'rig':'Akagi_Human89','fitId':fit,'units':'meters',
                   'bodyFile':'Akagi_Base.fbx','facePartsFile':'Akagi_FaceParts.fbx',
                   'boneNames':list(ev['bone_names']),'bones':len(ev['bone_names']),'sourceKeys':275,
                   'bodyMin':bmin,'bodyMax':bmax,'faceMin':fmin,'faceMax':fmax,'anchors':anchors,
@@ -190,8 +190,6 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
                   'surfaceRevision':ev['source'].get('surface_revision','v1'),'sourceFBX_sha256':ev['source']['source_sha256'],
                   'manifestCoordinates':'Unity native X mirrored from Blender, +Y up, +Z front; FBX has ordinary axes',
                   **side}
-            if ev['source']['rig_profile']=='human89':
-                meta.update(metadata('human89'),format='Akagi Human89 v2',producer='Face53 Studio independent native89 port',rig='Akagi_Human89',fitIdAlgorithm='native89-content-fit-v1 / SHA256 truncated 128 bits; not original Unity Hash128')
             tex_by_name={row['name']:row['texture'] for row in meta['surfaces']}
             meta['textureSlots']=[label+' = '+Path(tex_by_name[label]).stem for row in mat_report['bound_objects'].values() for label in row['materials'] if tex_by_name.get(label)]
             if include_combined:meta['combinedFile']='Akagi_Combined.fbx'
@@ -218,7 +216,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
 def _worker(folder,combined):
     """Executed only by cold Blender on isolated stage.blend."""
     folder=Path(folder)
-    stage=next(s for s in bpy.data.scenes if s.name.startswith('__Native53_ExportStage'))
+    stage=next(s for s in bpy.data.scenes if s.name.startswith('__HX89_ExportStage'))
     bpy.context.window.scene=stage
     roles={o.get('native53_stage_role'):o for o in stage.objects if o.get('native53_stage_role')}
     if '__RIG__' not in roles:raise RuntimeError('Missing staged native rig')
@@ -228,7 +226,7 @@ def _worker(folder,combined):
     # This process contains only staging copies, so assigning strict FBX source
     # node names cannot alter the caller's original objects.
     all_stage=[rig]+list(roles.values())
-    for i,o in enumerate(all_stage):o.name=f'__Native53Temp{i}'
+    for i,o in enumerate(all_stage):o.name=f'__HX89Temp{i}'
     rig.name='AkagiRig'
     for n,o in roles.items():
         o.name=n
@@ -245,7 +243,7 @@ def _worker(folder,combined):
         if not label:raise RuntimeError('Native export material label missing')
         if label in bylabel and bylabel[label]!=mat:raise RuntimeError('Ambiguous export material '+label)
         bylabel[label]=mat
-    for i,mat in enumerate(list(bpy.data.materials)):mat.name=f'__Native53MaterialTemp{i}'
+    for i,mat in enumerate(list(bpy.data.materials)):mat.name=f'__HX89MaterialTemp{i}'
     for label,mat in bylabel.items():
         mat.name=label
         tint=mat.get('native53_export_tint_srgb')
@@ -347,7 +345,7 @@ def _worker(folder,combined):
         cold[file]={'bones':len(names(b'LimbNode')),'meshes':names(b'Mesh'),'shape_channels':0,
                     'skin_deformers':deform.count(b'Skin'),'skin':skin_summary,'materials':mats,'embedded_images':payloads}
     _json(folder/'worker-report.json',dict(bones=len(rig.data.bones),base_meshes=list(CORE),rigid_parts=partnames,files=files,
-        cold_fbx_validation=cold,producer='Blender independent native53 port'))
+        cold_fbx_validation=cold,producer='Huixiang Human89 / Blender'))
 
 if __name__=='__main__':
     args=sys.argv[sys.argv.index('--')+1:]

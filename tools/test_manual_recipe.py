@@ -18,12 +18,29 @@ class ManualRecipeTests(unittest.TestCase):
         st.set_controls({'CustomizeHeight':167,'CustomizeEyeSize':35,'CustomizeSkinColor':3})
         self.recipe=schema.document(_recipe(st.preset,{}),{'face.midLowerSplit':.2},schema.names())
     def test_exact_roundtrip_and_old_file(self):
-        for profile in ('human53','human89'):
+        for profile in ('human89',):
             wrapped=manual_recipe.pack(self.recipe,profile)
             self.assertEqual(wrapped['rigProfile'],profile)
             self.assertEqual(manual_recipe.loads(json.dumps(wrapped),profile),self.recipe)
             self.assertEqual(manual_recipe.loads('\ufeff'+json.dumps(self.recipe),profile),self.recipe)
-        self.assertNotIn('rigProfile',self.recipe)
+        self.assertEqual(self.recipe['rigProfile'],'human89')
+        old=dict(self.recipe);del old['rigProfile']
+        with self.assertRaises(ValueError):manual_recipe.unpack(old)
+        self.assertEqual(manual_recipe.unpack({**wrapped,'recipe':old}),self.recipe)
+    def test_registered_face_shell_label_is_not_a_rig(self):
+        earlier=copy.deepcopy(self.recipe);earlier.pop('rigProfile')
+        earlier['ordinary']['face53_v09']['template']='human53-neutral-v1'
+        wrapped={'schema':manual_recipe.FILE_SCHEMA,'rigProfile':'human89','recipe':earlier}
+        self.assertEqual(manual_recipe.unpack(wrapped),self.recipe)
+        protected=lower_core.make({'recipe':earlier,'report':{'all_positions_sha':{'Face':'a'*64}}},{'lipWidth':.15})
+        protected_now=lower_core.make({'recipe':self.recipe,'report':{'all_positions_sha':{'Face':'a'*64}}},{'lipWidth':.15})
+        self.assertEqual(manual_recipe.unpack({**wrapped,'recipe':protected}),protected_now)
+        self.assertEqual(earlier['ordinary']['face53_v09']['template'],'human53-neutral-v1')
+        for bad in (earlier, {**wrapped,'rigProfile':'human53'},
+                    {**wrapped,'recipe':{**earlier,'rigProfile':'human53'}}):
+            with self.assertRaises(ValueError):manual_recipe.unpack(bad)
+        mystery=copy.deepcopy(wrapped);mystery['recipe']['ordinary']['face53_v09']['template']='unknown'
+        with self.assertRaises(ValueError):manual_recipe.unpack(mystery)
     def test_copy(self):
         p=manual_recipe.pack(self.recipe)
         self.assertIsNot(p['recipe'],self.recipe)
@@ -46,10 +63,10 @@ class ManualRecipeTests(unittest.TestCase):
             with self.assertRaises(ValueError):manual_recipe.loads(bad)
     def test_layer_preserved_and_mismatch(self):
         protected=lower_core.make({'recipe':self.recipe,'report':{'all_positions_sha':{'Face':'a'*64}}},{'lipWidth':.15})
-        f=manual_recipe.pack(protected,'human53')
-        self.assertEqual(manual_recipe.unpack(f,'human53'),protected)
-        with self.assertRaisesRegex(ValueError,'旧53骨'):manual_recipe.unpack(f,'human89')
+        f=manual_recipe.pack(protected,'human89')
+        self.assertEqual(manual_recipe.unpack(f,'human89'),protected)
+        with self.assertRaises(ValueError):manual_recipe.unpack({**f,'rigProfile':'human53'})
         # Structural validation doesn't claim to authenticate the geometry hash.
         invalid=copy.deepcopy(f);invalid['recipe']['lowerFace']['anchor']='x'
-        with self.assertRaises(ValueError):manual_recipe.unpack(invalid,'human53')
+        with self.assertRaises(ValueError):manual_recipe.unpack(invalid,'human89')
 if __name__=='__main__':unittest.main()

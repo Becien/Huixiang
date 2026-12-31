@@ -106,7 +106,7 @@ def _eye(points):
         slope=float((pts[hi,1]-pts[0,1])/E))
 def _landmarks(mesh,q):
     zmin,zmax=q[:,2].min(),q[:,2].max(); H=zmax-zmin;W=np.ptp(q[:,0]);loops=_boundaries(mesh,q)
-    if not (.1 < H < .35 and .08 < W < .25): raise ValueError("Invalid Human53 world scale / unrecognized head")
+    if not (.1 < H < .35 and .08 < W < .25): raise ValueError("Invalid neutral face-shell scale / unrecognized head")
     eyes=[]
     for sg in [-1,1]:
         hits=[p for p in loops if len(p)>=12 and np.all(sg*p[:,0]>0)
@@ -229,7 +229,7 @@ def _objects(context):
 def _read_bind(context):
     global _CACHE
     objs=_objects(context); faces=[o for o,r in objs if r=='face']
-    if len(faces)!=1:raise ValueError("Open the canonical Human53 template; one mesh named Face is required")
+    if len(faces)!=1:raise ValueError("Open the registered face-shell template; one mesh named Face is required")
     identity=[]; records=[]
     for o,role in objs:
         if o.mode!='OBJECT' or o.data.shape_keys:raise ValueError(f"{o.name}: canonical object mode, no existing shape keys required")

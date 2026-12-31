@@ -95,7 +95,7 @@ expected={**cage,'xyz':points,'t':t,'uv':{k:v.reshape(-1,2)[take] for k,v in cag
 result=dict(rig=expected_rig,stageHashVerified=True,originalVertexCount=len(cage['xyz']),
             changedVertices=changed.tolist(),changedTriangles=np.flatnonzero(np.any(t!=cage['t'],axis=1)).tolist())
 old_recipe=json.loads(s['huixiang_recipe'])
-s,r,o,final=open_blend(folder/'Native53_Character.blend')
+s,r,o,final=open_blend(folder/'Human89_Character.blend')
 assert identify(r,s)==expected_rig
 assert json.loads(s['huixiang_recipe'])==old_recipe
 assert o.data.get('huixiang_derived_surface')=='hx.neck.surface/3'

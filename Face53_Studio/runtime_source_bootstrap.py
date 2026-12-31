@@ -1,4 +1,4 @@
-"""Source-only startup for the audited Human53 host and Blender worker processes.
+"""Source-only startup for the audited Huixiang host and Blender worker processes.
 
 Execute this *file* directly before importing any product module. It is not a
 security sandbox against an operating-system principal who can rewrite source,
@@ -37,7 +37,7 @@ class ProductSourceFinder:
         if not origin.is_relative_to(self.root):
             return None
         if origin.suffix != '.py' or not isinstance(spec.loader, machinery.SourceFileLoader):
-            raise ImportError(f'Human53 product module must resolve to reviewed Python source: {fullname}')
+            raise ImportError(f'Huixiang product module must resolve to reviewed Python source: {fullname}')
         spec.loader = ProductSourceLoader(fullname, str(origin))
         return spec
 
@@ -52,7 +52,7 @@ def _drop_private_empty_cache(path):
 def install(root=ROOT):
     root = Path(root).resolve(strict=True)
     if root != ROOT:
-        raise RuntimeError('Human53 source-only bootstrap belongs to another installation')
+        raise RuntimeError('Huixiang source-only bootstrap belongs to another installation')
     # Optional local SciPy for the legacy SH02 and isolated canthal workers.
     # The R12 point solver needs only NumPy. Never write into Blender's Python.
     if sys.platform=='win32' and sys.version_info[:2]==(3,13) and 'bpy' in sys.modules:
@@ -62,7 +62,7 @@ def install(root=ROOT):
     current = getattr(sys, _SENTINEL, None)
     if current is not None:
         if current['root'] != root or not sys.dont_write_bytecode or sys.pycache_prefix != current['prefix'] or current['finder'] not in sys.meta_path:
-            raise RuntimeError('Human53 source-only bootstrap state changed')
+            raise RuntimeError('Huixiang source-only bootstrap state changed')
         return
     # A supported process starts from an entry script, not from an already
     # imported product module. Namespace packages have no __file__ and are safe.
@@ -73,8 +73,8 @@ def install(root=ROOT):
         # Blender installs synthetic namespace placeholders such as bl_ext
         # with a non-file relative __file__. They are not executable sources.
         if file and Path(file).suffix in ('.py', '.pyc', '.pyo') and Path(file).resolve().is_relative_to(root):
-            raise RuntimeError(f'Human53 product module loaded before source-only startup: {name}')
-    cache = tempfile.mkdtemp(prefix='human53-source-only-')
+            raise RuntimeError(f'Huixiang product module loaded before source-only startup: {name}')
+    cache = tempfile.mkdtemp(prefix='huixiang-source-only-')
     sys.pycache_prefix = cache  # unique empty process-local cache location
     sys.dont_write_bytecode = True
     atexit.register(_drop_private_empty_cache, cache)
@@ -86,7 +86,7 @@ def load_product_source(name, path):
     """Source-only explicit-file imports (they bypass normal meta-path finders)."""
     p = Path(path).resolve(strict=True)
     if not p.is_relative_to(ROOT) or p.suffix != '.py':
-        raise ImportError('Explicit Human53 module must be a reviewed source file')
+        raise ImportError('Explicit Huixiang module must be a reviewed source file')
     spec = util.spec_from_file_location(name, p, loader=ProductSourceLoader(name, str(p)))
     module = util.module_from_spec(spec)
     spec.loader.exec_module(module)

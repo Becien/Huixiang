@@ -10,7 +10,7 @@ from .schema import solver
 def examples():return {}
 def stamp():
     from native53.rig_profile import selected,manifest
-    rig_stamp=selected()+(':'+manifest()['rigData_sha256'] if selected()=='human89' else '')
+    rig_stamp=selected()+':'+manifest()['rigData_sha256']
     native=schema.DIR.parent/'native53'
     hashes=''.join(solver.sha(path) for path in [schema.DIR/'engine.py',schema.DIR/'schema.py',schema.DIR/'worker.py',
                     native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'chest_pose.py',native/'chest_width.py',native/'chest_weights.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
@@ -183,6 +183,7 @@ class Portrait(Workshop):
         if isinstance(recipe,dict) and recipe.get("schema")=="huixiang.manual-file/1":
             from .manual_recipe import unpack as unpack_file
             recipe=unpack_file(recipe)
+        recipe=schema.current_face_shell(recipe)
         with self.lock:
             ordinary,values=schema.unpack(recipe)
             self._prepare(ordinary,values,'导入配方',recipe.get('lashGuide'),recipe if 'lowerFace'in recipe else None)
@@ -192,7 +193,7 @@ class Portrait(Workshop):
             s=safe_name(name)
             f=examples().get(s,self.presets/(s+'.hx.json'))
             if not f.is_file()or f.is_symlink()or f.stat().st_size>500000:raise ValueError('没有找到有效配方。')
-            doc=_read(f);ordinary,values=schema.unpack(doc)
+            doc=schema.current_face_shell(_read(f));ordinary,values=schema.unpack(doc)
             self._prepare(ordinary,values,s,doc.get('lashGuide'),doc if 'lowerFace'in doc else None)
             return self.status()
     def render(self,stamp,yaw=0,size=640,clay=False,parts=True,before=False,trial=False,socket=False,frame='face'):
@@ -253,7 +254,7 @@ class Portrait(Workshop):
                 self._export_native(c,stage,out,target)
                 result=install(tmp,target,native_card(out,name))
                 result.update(stamp=stamp,bones=stage['report']['bones'],files=['Akagi_Base.fbx','Akagi_FaceParts.fbx',
-                    'Akagi_Combined.fbx','Native53_Character.blend','Portrait.hx.json','Contour.report.json','export.json','Character.json'])
+                    'Akagi_Combined.fbx','Human89_Character.blend','Portrait.hx.json','Contour.report.json','export.json','Character.json'])
                 return result
     def _export_native(self,c,stage,out,target):
         req=self._id().with_suffix('.json')
@@ -263,8 +264,8 @@ class Portrait(Workshop):
         self._run(stage['blend'],'native53/export_worker.py',[req,out],timeout=600)
         self._check(stage)
         result=_read(out/'export.json')
-        files=['Akagi_Base.fbx','Akagi_FaceParts.fbx','Akagi_Combined.fbx','Native53_Character.blend']
-        if result.get('bones') not in (53,89) or result.get('bones')!=r['bones'] or not all((out/p).is_file() for p in files):raise RuntimeError('导出缺文件或骨架。')
+        files=['Akagi_Base.fbx','Akagi_FaceParts.fbx','Akagi_Combined.fbx','Human89_Character.blend']
+        if result.get('bones')!=89 or result.get('bones')!=r['bones'] or not all((out/p).is_file() for p in files):raise RuntimeError('导出缺文件或骨架。')
         common.atomic_json(out/'Portrait.hx.json',doc)
         common.atomic_json(out/'Contour.report.json',r)
         result.update(portrait_recipe='Portrait.hx.json',contour_receipt='Contour.report.json',

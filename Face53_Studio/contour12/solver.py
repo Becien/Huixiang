@@ -4,7 +4,7 @@ from numpy.linalg import norm
 from pathlib import Path
 from functools import lru_cache
 import hashlib, math
-SCHEMA='human53-plus/contour12-1'
+SCHEMA='huixiang.contour12/1'
 PATH=Path(__file__).with_name('response.npz')
 MAX_POINTS=12
 MAX_MM=2.

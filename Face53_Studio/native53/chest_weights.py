@@ -1,7 +1,7 @@
 """Volume-dependent 89-bone skin, derived from immutable native weights.
 
-Only the four chest bones exchange weight with their shared Spine1 legacy
-host. Therefore the 53-bone folded binding is invariant at every volume.
+Only the four chest bones exchange weight with their shared Spine1
+host; unrelated contributions remain invariant at every volume.
 A 1.2 multiplier never means that any normalized bone influence exceeds 1.
 """
 import math
@@ -23,10 +23,8 @@ def apply(source,volume):
     accumulate changes. Call only after body topology migration.
     """
     factor=multiplier(volume)
-    report={'volume':float(volume),'multiplier':factor,'enabled':source.get('rig_profile')=='human89',
+    report={'volume':float(volume),'multiplier':factor,'enabled':True,
             'support_vertices':0,'saturated_vertices':0,'slot_fallback_vertices':0,'max_weight':0.,'max_influences':4}
-    if not report['enabled']:
-        return {**source,'chest_weights_report':report}
     body=source['meshes']['Body'];idx=source['bone_index'];host=idx['Spine1'];chest=tuple(idx[n] for n in BONES)
     orig_i,orig_w=body.get('_chest_weights_reference',(body['bone_indices'],body['bone_weights']))
     ii,ww=orig_i.copy(),orig_w.copy()

@@ -67,7 +67,7 @@ def tinted_albedo_for_preview(mat,princ,nt):
     tint=tuple(mat['human53_native_tint'])
     if all(abs(v-1)<1e-6 for v in tint[:3]):return raw
     mix=nt.nodes.new('ShaderNodeMixRGB')
-    mix.name='Native Human53 tint (preview once)'
+    mix.name='Huixiang material tint (preview once)'
     mix.label='Raw native diffuse × albedo'
     mix.blend_type='MULTIPLY'
     mix.inputs[0].default_value=1.0

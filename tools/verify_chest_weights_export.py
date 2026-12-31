@@ -9,7 +9,7 @@ from mathutils import Quaternion,Vector
 ROOT=Path(__file__).resolve().parents[1]/'Face53_Studio';sys.path.insert(0,str(ROOT))
 from native53.geometry import load_source,coords,transform_points,evaluate_geometry
 from native53.state import validate_preset
-from native53.rig_profile import identify,contract,legacy_hosts
+from native53.rig_profile import identify,contract
 from native53.chest_weights import apply,BONES,multiplier
 from native53 import shape_driver
 root,out=map(Path,sys.argv[sys.argv.index('--')+1:]);root=root/'human89'/'export';N=contract('human89')['boneNames'];ids=[N.index(n) for n in BONES];host=N.index('Spine1')
@@ -19,8 +19,7 @@ def dense(indices,weights,n):
     a=np.zeros((len(indices),n),float)
     for i in range(indices.shape[1]):np.add.at(a,(np.arange(len(indices)),indices[:,i]),weights[:,i])
     return a
-basewt=dense(base['bone_indices'],base['bone_weights'],89);legacy=dense(base['legacy_bone_indices'],base['legacy_bone_weights'],53)
-route=np.array([N.index(legacy_hosts().get(n,n)) for n in N]);assert (route<53).all()
+basewt=dense(base['bone_indices'],base['bone_weights'],89)
 
 def actual_wt(o):
     a=np.zeros((len(o.data.vertices),89),float)
@@ -42,16 +41,15 @@ def file_state(path,cold):
     xyz=geom(body);actual=actual_wt(body)
     assert len(xyz)==V and np.max(abs(actual.sum(1)-1))<2e-6 and np.count_nonzero(actual,axis=1).max()<=4
     assert np.min(actual)>=0 and np.max(actual)<=1
-    fold=np.zeros((V,53))
-    for i,j in enumerate(route):fold[:,j]+=actual[:,i]
-    fold_error=float(np.max(abs(fold-legacy)));assert fold_error<2e-6
+    pool_error=float(np.max(abs(actual[:,ids+[host]].sum(1)-basewt[:,ids+[host]].sum(1))))
+    assert pool_error<2e-6
     neutral_error=float(np.max(np.linalg.norm(geom(body,scene)-xyz,axis=1))*1000);assert neutral_error<.008
     # Pose one real chest bone in Blender; at volume0 the skin must not move.
     b=rig.pose.bones['LeftInnerBreast'];b.rotation_mode='QUATERNION';b.rotation_quaternion=Quaternion((0,1,0),.15);scene.view_layers[0].update()
     moved=np.linalg.norm(geom(body,scene)-xyz,axis=1)*1000
     support=actual[:,ids[:2]].sum(1)>0
     outside=float(moved[~support].max())
-    return actual,xyz,dict(fold_error=fold_error,neutral_mm=neutral_error,pose_max_mm=float(moved.max()),outside_posed_support_mm=outside,weight_rows=int(np.count_nonzero(actual[:,ids].sum(1)>0)),weight_mass=float(actual[:,ids].sum()))
+    return actual,xyz,dict(weight_pool_error=pool_error,neutral_mm=neutral_error,pose_max_mm=float(moved.max()),outside_posed_support_mm=outside,weight_rows=int(np.count_nonzero(actual[:,ids].sum(1)>0)),weight_mass=float(actual[:,ids].sum()))
 
 # Precompute expected vectors before cold-reimport resets Blender scenes.
 expect={}
@@ -64,7 +62,7 @@ for volume,folder in ((0,'Weight0'),(50,'Fixture'),(150,'Weight150')):
 report={'vertices':V,'tests':{}}
 for volume,folder in ((0,'Weight0'),(50,'Fixture'),(150,'Weight150')):
     d=root/folder;ref=expect[volume];row={};export=json.loads((d/'export.json').read_text());assert export['chestWeights']['multiplier']==multiplier(volume) and export['chestWeights']['volume']==volume
-    for file,cold in (('Native53_Character.blend',False),('Akagi_Base.fbx',True),('Akagi_Combined.fbx',True)):
+    for file,cold in (('Human89_Character.blend',False),('Akagi_Base.fbx',True),('Akagi_Combined.fbx',True)):
         actual,xyz,diag=file_state(d/file,cold)
         werr=float(np.max(abs(actual-ref['weight'])));perr=float(np.max(np.linalg.norm(xyz-ref['xyz'],axis=1))*1000);diag.update(max_weight_error=werr,max_geometry_error_mm=perr)
         assert werr<2e-6 and perr<.006,(volume,file,werr,perr)

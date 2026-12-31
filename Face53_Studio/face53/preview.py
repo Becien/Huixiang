@@ -16,7 +16,7 @@ def _pick_face(scene):
     if face:
         return max(face,key=lambda o:len(o.data.vertices))
     head = [o for o in scene.objects if o.type=="MESH" and "Head" in o.vertex_groups]
-    if not head: raise ValueError("No Human53 face mesh found")
+    if not head: raise ValueError("No registered face mesh found")
     return max(head,key=lambda o:sum(any(o.vertex_groups[g.group].name=="Head" and g.weight>.5 for g in v.groups) for v in o.data.vertices))
 
 def _cam_spec(scene):

@@ -185,7 +185,7 @@ def build(pre,legacy,audit,route_file,out):
         maxHistoricalHeadDifferenceM=max(errors),weightedVertices=int(np.count_nonzero(np.any((ix>=53)&(w>0),axis=1))),
         influenceHistogram={str(i):int(np.count_nonzero((w>0).sum(1)==i)) for i in range(1,5)},
         sourcePositivePairs=sum(len(x)for x in A['groups'].values()),
-        notes='Source FBX stays immutable for all original 275 native shape channels and legacy output. This extension is reduced from the verified exact preHuman53 Body and exact-position-matched Face, not inferred from merged 53 weights.')
+        notes='The immutable source FBX supplies 275 original shape bindings; the Single Human89 rig supplies all output skinning. Reconstructed from the verified exact preHuman53 Body and exact-position-matched Face, not inferred from merged 53 weights.')
     (out/'rig89.json').write_text(json.dumps(provenance,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print('89 asset',provenance['weightedVertices'],provenance['influenceHistogram'],provenance['maxLegacyFoldDifference'])
 

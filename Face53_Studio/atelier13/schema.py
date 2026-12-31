@@ -64,7 +64,7 @@ def lash_guide(v):
 def document(ordinary,values,keys,lash=None):
     active=checked(values,keys)
     rim_core.paired(active)
-    doc=dict(schema=SCHEMA,ordinary=_normalize(ordinary),values=active)
+    doc=dict(schema=SCHEMA,rigProfile='human89',ordinary=_normalize(ordinary),values=active)
     if lash is not None or set(active)&set(rim_core.CATALOG):
         doc.update(version=VERSION,weights=rim_identity())
         if lash is not None:doc['lashGuide']=lash_guide(lash)
@@ -73,14 +73,24 @@ def document(ordinary,values,keys,lash=None):
     elif set(active)&set(paired_field.NAMES):
         doc.update(version=PAIR_VERSION,weights=identity())
     else:doc.update(version=BASE_VERSION,weights=base_identity())
-    return {k:doc[k]for k in ('schema','version','weights','ordinary','values','lashGuide')if k in doc}
-dict_fields={'schema','version','weights','ordinary','values'}
+    return {k:doc[k]for k in ('schema','rigProfile','version','weights','ordinary','values','lashGuide')if k in doc}
+dict_fields={'schema','rigProfile','version','weights','ordinary','values'}
+def current_face_shell(doc):
+    """Same registered face cage had an older label inside explicit Human89 recipes.
+    The label identifies a face shell, never the skeleton. Do not infer a rig from it.
+    """
+    if type(doc) is not dict or doc.get('rigProfile')!='human89':return doc
+    ordinary=doc.get('ordinary')
+    face=ordinary.get('face53_v09') if type(ordinary) is dict else None
+    if type(face) is not dict or face.get('template')!='human53-neutral-v1':return doc
+    return {**doc,'ordinary':{**ordinary,'face53_v09':{**face,'template':common.TEMPLATE}}}
 def unpack(doc):
+    doc=current_face_shell(doc)
     if type(doc)is dict and 'lowerFace'in doc:
         from .lower_core import separate
         doc,_=separate(doc)
-    if type(doc)!=dict or doc.get('schema')!=SCHEMA or set(doc)not in (dict_fields,dict_fields|{'lashGuide'}):
-        raise ValueError('请载入绘相定型 JSON。旧配方可在对应编辑页打开。')
+    if type(doc)!=dict or doc.get('schema')!=SCHEMA or doc.get('rigProfile')!='human89' or set(doc)not in (dict_fields,dict_fields|{'lashGuide'}):
+        raise ValueError('需要明确标记 human89 的完整绘相配方。')
     levels=(BASE_VERSION,PAIR_VERSION,PROFILE_VERSION,VERSION)
     if doc.get('version')not in levels:raise ValueError('不支持此定型版本。')
     level=levels.index(doc['version'])

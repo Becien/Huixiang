@@ -3,15 +3,15 @@ python -B -s -X utf8 tools/smoke_rig89_mcp.py APP_ROOT NEW_OUTPUT
 Creates only a new isolated output and work directory; never touches old jobs.
 """
 from pathlib import Path
-import subprocess,sys,os,json,time,threading,concurrent.futures
+import subprocess,sys,os,json,time
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=False)
 class MCP:
     def __init__(self,profile):
         self.pname=profile
         work=out/profile;work.mkdir()
         env=os.environ.copy();env.update(WHOLE53_WORK=str(work/'work'),HUIXIANG_EXPORT_ROOT=str(work/'export'),OPENBLAS_NUM_THREADS='2',OMP_NUM_THREADS='2',PYTHONUTF8='1')
-        if profile=='human53':env['HUIXIANG_RIG_PROFILE']='human53'
-        else:env.pop('HUIXIANG_RIG_PROFILE',None)  # test real default 89
+        # A stale environment from an old process cannot activate another rig.
+        env['HUIXIANG_RIG_PROFILE']='human53'
         self.log=(work/'stderr.txt').open('w',encoding='utf8')
         self.p=subprocess.Popen([sys.executable,'-B','-s','-X','utf8',str(root/'start.py'),'mcp'],cwd=str(root),env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,text=True,encoding='utf8')
         self.id=0
@@ -42,58 +42,47 @@ class MCP:
         try:self.p.wait(timeout=15)
         except subprocess.TimeoutExpired:self.p.terminate()
         self.log.close()
-m53=MCP('human53')
+m=MCP('human89')
 try:
-    # A real legacy Base recipe with NO new rig namespace. The Blender
-    # verification script additionally exercises combined slider min/max.
-    q=m53.tool('huixiang_start',{'source':'Base'})
-    print('old recipe ready',flush=True)
+    q=m.tool('huixiang_start',{'source':'Base'})
+    assert q['health']['bones']==89 and q['recipe']['rigProfile']=='human89'
+    for bad in ({**q['recipe'],'rigProfile':'human53'}, {k:v for k,v in q['recipe'].items() if k!='rigProfile'}):
+        try:m.tool('huixiang_import',{'recipe':bad})
+        except RuntimeError:pass
+        else:raise AssertionError('Invalid or unidentified skeleton accepted')
+        assert m.tool('huixiang_state',{})['stamp']==q['stamp']
+    # Old explicitly Human89 wrappers used a historical face-shell ID. The
+    # old shell label does not identify a skeleton and is never enough by itself.
+    prior=json.loads(json.dumps(q['recipe']));prior.pop('rigProfile')
+    prior['ordinary']['face53_v09']['template']='human53-neutral-v1'
+    s=m.tool('huixiang_import',{'recipe':{'schema':'huixiang.manual-file/1','rigProfile':'human89','recipe':prior}})
+    assert s['health']['bones']==89
+    assert s['recipe']==q['recipe']
+    r=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':'Fixture'})
+    assert r['bones']==89 and r['verified']
+    (out/'human89_receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
+    print('PASS human89',r['folder'],flush=True)
     if '--chest' in sys.argv[3:]:
-        cat=m53.tool('huixiang_catalog',{})
-        assert len(cat['nativeControls'])==67 and not any(c['id'].startswith('ChestPose.') for c in cat['nativeControls'])
-        try:m53.tool('huixiang_apply',{'stamp':q['stamp'],'values':{},'native':{'ChestPose.Angle':100}});raise AssertionError('53 accepted chest bone control')
-        except RuntimeError as e:assert '旧53骨' in str(e)
+        axes={'ChestPose.Angle':77,'ChestPose.Spacing':83,'ChestPose.Horizontal':63,'ChestPose.Vertical':55}
+        catalog=m.tool('huixiang_catalog',{});keys={c['id']:c for c in catalog['nativeControls']}
+        assert all(k in keys for k in axes) and not any(k in keys for k in ('Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth','CustomizeSuperBoobs','CustomizeHyperBoobs'))
+        s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':axes})
+        assert all(s['native'][k]==v for k,v in axes.items())
+        assert s['health']['chestPose']['gain']>0
+        posed=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':'PoseFixture'})
+        assert posed['bones']==89 and posed['verified']
+        (out/'human89_chest_receipt.json').write_text(json.dumps(posed,ensure_ascii=False,indent=2),encoding='utf8')
+        print('PASS human89 new pose',posed['folder'],flush=True)
+        if '--weights' in sys.argv[3:]:
+            for volume,width in ((0,100),(150,100)):
+                # Restore neutral chest pose for exact source-shape and
+                # volume-weight tests, with new width enabled.
+                vals={k:50 for k in axes};vals.update(CustomizeBoobs=volume,**{'Bust.OuterWidth':width})
+                s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':vals})
+                chk=s['health']['chestWeights'];assert chk['volume']==volume
+                name='Weight'+str(volume);res=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':name})
+                assert res['bones']==89 and res['verified']
+                (out/(name+'_receipt.json')).write_text(json.dumps(res,ensure_ascii=False,indent=2),encoding='utf8')
+                print('PASS human89 volume weight',volume,res['folder'],flush=True)
 
-    (out/'legacy_fixture.hx.json').write_text(json.dumps(q['recipe'],ensure_ascii=False,indent=2),encoding='utf8')
-    def newer():
-        m=MCP('human89')
-        try:
-            s=m.tool('huixiang_import',{'recipe':q['recipe']})
-            assert s['health']['bones']==89
-            assert s['recipe']==q['recipe']
-            r=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':'Fixture'})
-            assert r['bones']==89 and r['verified']
-            (out/'human89_receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
-            print('PASS human89',r['folder'],flush=True)
-            if '--chest' in sys.argv[3:]:
-                axes={'ChestPose.Angle':77,'ChestPose.Spacing':83,'ChestPose.Horizontal':63,'ChestPose.Vertical':55}
-                catalog=m.tool('huixiang_catalog',{});keys={c['id']:c for c in catalog['nativeControls']}
-                assert all(k in keys for k in axes) and not any(k in keys for k in ('Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth','CustomizeSuperBoobs','CustomizeHyperBoobs'))
-                s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':axes})
-                assert all(s['native'][k]==v for k,v in axes.items())
-                assert s['health']['chestPose']['gain']>0
-                posed=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':'PoseFixture'})
-                assert posed['bones']==89 and posed['verified']
-                (out/'human89_chest_receipt.json').write_text(json.dumps(posed,ensure_ascii=False,indent=2),encoding='utf8')
-                print('PASS human89 new pose',posed['folder'],flush=True)
-                if '--weights' in sys.argv[3:]:
-                    for volume,width in ((0,100),(150,100)):
-                        # Restore neutral chest pose for exact source-shape and
-                        # volume-weight tests, with new width enabled.
-                        vals={k:50 for k in axes};vals.update(CustomizeBoobs=volume,**{'Bust.OuterWidth':width})
-                        s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':vals})
-                        chk=s['health']['chestWeights'];assert chk['volume']==volume
-                        name='Weight'+str(volume);res=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':name})
-                        assert res['bones']==89 and res['verified']
-                        (out/(name+'_receipt.json')).write_text(json.dumps(res,ensure_ascii=False,indent=2),encoding='utf8')
-                        print('PASS human89 volume weight',volume,res['folder'],flush=True)
-
-        finally:m.close()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        f=pool.submit(newer)
-        r=m53.tool('huixiang_export',{'stamp':q['stamp'],'purpose':'exact','name':'Fixture'})
-        assert r['bones']==53 and r['verified']
-        (out/'human53_receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
-        print('PASS human53',r['folder'],flush=True)
-        f.result()
-finally:m53.close()
+finally:m.close()

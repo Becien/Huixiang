@@ -1,4 +1,4 @@
-"""Independent native Human53 parameter state.
+"""Human89 editor parameter state derived from the original morph channels.
 
 Source: assets/native_source/profile.json, Runtime/CharacterCustomizationData.cs,
 CustomizationProfile.cs, PresetFiles.cs and CustomizePanel.cs. Does not run Unity.
@@ -178,14 +178,12 @@ def flat_values(preset, *, validate=False):
 
 def active_control_specs(profile=None):
     from .rig_profile import selected
-    legacy=selected(profile)=='human53'
-    return [copy.deepcopy(f) for k,f in FIELDS.items() if not legacy or k not in CHEST_POSE_FIELDS]
+    selected(profile)
+    return copy.deepcopy(list(FIELDS.values()))
 
 def disabled_fields(preset):
     v = flat_values(preset)
     disabled = set()
-    from .rig_profile import selected
-    if selected()=='human53':disabled.update(CHEST_POSE_FIELDS)
     if v['CustomizeAdjustHeight']:
         disabled.update(('CustomizeHead', 'CustomizeLoliFace'))
     if not v['CustomizeOddEye']:
@@ -261,10 +259,6 @@ class NativeState:
             if pid in resolved:
                 raise ValueError('Duplicate original control alias: ' + pid)
             resolved[pid] = _check_field(pid, value)
-            if pid in CHEST_POSE_FIELDS:
-                from .rig_profile import selected
-                if selected()=='human53' and value!=FIELDS[pid]['initial']:
-                    raise ValueError('胸骨调节仅适用于89骨；旧53骨没有胸骨。')
         p = self.preset
         for pid, value in resolved.items():
             # Gate controls are stored even disabled; source evaluation determines
@@ -345,5 +339,5 @@ class NativeState:
                 'basis':self.basis, 'clay':self.clay, 'parts':self.parts,
                 'originalIris': self._preset['originalIris'],
                 'undo': self.can_undo, 'redo': self.can_redo,
-                'implementation':'native53-offline-parameter-evaluator',
+                'implementation':'human89-offline-parameter-evaluator',
                 'geometry_verified': False}

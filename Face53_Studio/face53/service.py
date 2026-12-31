@@ -6,7 +6,7 @@ COMPAT_V8_PROP="face53_studio_v8_values"
 LEGACY_PROPS=("face53_studio_v1_values","face53_studio_v2_values","face53_studio_v3_values","face53_studio_v4_values","face53_studio_v5_values","face53_studio_v6_values","face53_studio_v7_values")
 def canonical(context):
     if context.scene.get("face53_template_id") != common.TEMPLATE:
-        raise ValueError("请先打开随包的 assets/template.blend 或其副本（Human53 中性模板 v1）。")
+        raise ValueError("请先用绘相生成带已注册面壳的 Human89 中性工作场景。")
 def _current_document(context):
     canonical(context)
     raw=context.scene.get(VALUES_PROP)

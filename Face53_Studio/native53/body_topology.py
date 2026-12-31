@@ -160,7 +160,7 @@ def _extend_skin(ii,ww,spokes):
     return np.vstack((ii,np.asarray(ids,dtype=ii.dtype))),np.vstack((ww,np.asarray(weights,dtype=ww.dtype)))
 
 def migrate(body):
-    """Migrate AFTER validating original FBX/rig89 rest hash & old weight folding."""
+    """Migrate AFTER validating original FBX/rig89 rest hash and normalized binding."""
     old=body['rest'];ot=body['triangles'];pl=plan(ot);dirs=directions(old,ot)
     if len(old)!=V1_COUNT:raise ValueError('Body surface v2 needs canonical v1 order')
     rest=pl.points(old)
@@ -176,9 +176,7 @@ def migrate(body):
             d[list(second)]=.9*amp*dirs[c]
             d[list(third)]=.2*amp*dirs[c]
         out['deltas'][name]=d
-    for prefix in ('','legacy_'):
-        a,b=prefix+'bone_indices',prefix+'bone_weights'
-        if a in body:out[a],out[b]=_extend_skin(body[a],body[b],pl.spokes)
+    out['bone_indices'],out['bone_weights']=_extend_skin(body['bone_indices'],body['bone_weights'],pl.spokes)
     out['triangles_by_material']={i:pl.tri[out['triangle_material']==i] for i in np.unique(out['triangle_material'])}
     if 'object' in body:_layout(out,body,pl)
     return out

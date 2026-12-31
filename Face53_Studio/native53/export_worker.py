@@ -80,7 +80,7 @@ def main():
     for o in prior:
         if o.name in bpy.data.objects and o not in active.objects[:]:bpy.data.objects.remove(o,do_unlink=True)
     bpy.ops.file.pack_all();bpy.context.preferences.filepaths.save_version=0
-    editable=dest/'Native53_Character.blend'
+    editable=dest/'Human89_Character.blend'
     result['source_editable_blend_sha256']=input_blend_sha256
     if input_content_sha256:result['source_content_sha256']=input_content_sha256
     else:result['capture_content_fingerprint_error']=capture_content_error

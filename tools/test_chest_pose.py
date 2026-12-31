@@ -39,7 +39,10 @@ def main():
     for k in state.RETIRED:
         try:NativeState(p).set_controls({k:50});raise AssertionError('retired writable')
         except ValueError:pass
-    assert len(state.active_control_specs('human89'))==71 and len(state.active_control_specs('human53'))==67
+    assert len(state.active_control_specs('human89'))==71
+    try:state.active_control_specs('human53')
+    except ValueError:pass
+    else:raise AssertionError('Invalid profile accepted')
     st.set_controls({'CustomizeBoobs':70,'CustomizeNipple':80,**{k:(v+20) for k,v in neutral.items()}})
     finished,meta=plan(st.preset);assert all(_read(finished,k)==_read(st.preset,k) for k in (*CHEST_POSE_FIELDS,'CustomizeNipple',state.WIDTH))
     restored,_=plan(finished,'restore');assert restored==st.preset

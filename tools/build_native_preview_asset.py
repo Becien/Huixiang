@@ -10,8 +10,9 @@ sys.path.insert(0,str(ROOT))
 import numpy as np
 from native53.geometry import load_source
 def main():
-    s=load_source(rig_profile='human53',surface_revision='legacy')
+    s=load_source(surface_revision='legacy')
     arrays={k:s[k] for k in ('bind_world','bind_local','bind_inv','parent_indices')}
+    arrays.update(rig_data_sha=np.asarray(s['rig_data_sha256']),bone_lengths=np.asarray(s['bone_lengths']),bone_deform=np.asarray(s['bone_deform']))
     arrays['bone_names']=np.asarray(s['bone_names'])
     arrays['source_sha']=np.asarray(s['source_sha256'])
     arrays['profile_sha']=np.asarray(s['source_profile_sha256'])

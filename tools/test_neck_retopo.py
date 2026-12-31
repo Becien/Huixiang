@@ -29,7 +29,7 @@ def raw_source():
     with np.load(folder/'preview_geometry.npz',allow_pickle=False) as z:
         s={k:z[k] for k in ('bind_world','bind_local','bind_inv','parent_indices')}
         ns=z['bone_names'].tolist()
-        s.update(rig_profile='human53',bone_names=ns,bone_index={n:i for i,n in enumerate(ns)},profile=state.PROFILE)
+        s.update(rig_profile='human89',bone_names=ns,bone_index={n:i for i,n in enumerate(ns)},profile=state.PROFILE)
         m={}
         for n in ('Face','Body'):
             a=n+'__'
@@ -121,43 +121,39 @@ def neck_skin_tests(s,m,neutral,ft,out,bt):
     old=neutral['Face'];new=refit_face(old);body=neutral['Body']
     changed=np.union1d(np.flatnonzero(np.isin(out,AFFECTED_FACE_IDS).any(1)),np.arange(STRIP_START,STRIP_END))
     ans=[]
-    with np.load(ASSET/spec['weightsFile'],allow_pickle=False) as wz:
-        for bones in (53,89):
-            if bones==53:
-                skin={k:(m[k]['bone_indices'],m[k]['bone_weights']) for k in ('Face','Body')}
-            else:
-                skin={k:(wz[a+'indices'],wz[a+'weights']) for k,a in (('Face','face_'),('Body',''))}
-            # Neutral mesh coordinates are mm; bone origins are in metres.
-            def xf(points,name,D):
-                ii,ww=skin[name];h=np.column_stack((points,np.ones(len(points))))
-                entries=D[ii,:,:];return (np.einsum('vkij,vj->vki',entries,h)*ww[:,:,None]).sum(1)[:,:3]
-            for mode in ('turn left','look up','bend down right'):
-                D={}
-                for i,name in enumerate(names[:bones]):
-                    parent=spec['parents'][name];inc=np.eye(4);up=D[parent] if parent is not None else np.eye(4)
-                    angle={'turn left':{'Neck':(2,9),'Head':(2,28),'Neck1':(2,6)},
-                           'look up':{'Neck':(0,-8),'Head':(0,-14),'Neck1':(0,-4)},
-                           'bend down right':{'Neck':(1,8),'Head':(0,14),'Neck1':(1,5)}}[mode]
-                    if name in angle:
-                        axis,degrees=angle[name];theta=np.deg2rad(degrees);a=(axis+1)%3;b=(axis+2)%3
-                        inc[a,a]=inc[b,b]=np.cos(theta);inc[a,b]=-np.sin(theta);inc[b,a]=np.sin(theta)
-                        pivot=rest[i,:3,3]*1000
-                        inc[:3,3]=pivot-inc[:3,:3]@pivot
-                    D[name]=up@inc
-                mat=np.stack([D[n] for n in names[:bones]])
-                o=xf(old,'Face',mat);n=xf(new,'Face',mat);b=xf(body,'Body',mat)
-                seam=float(np.linalg.norm(n[1311:1331]-b[16397:16417],axis=1).max())
-                assert seam<.002
-                ref=new[out[changed]];now=n[out[changed]]
-                u=np.cross(ref[:,1]-ref[:,0],ref[:,2]-ref[:,0])
-                v=np.cross(now[:,1]-now[:,0],now[:,2]-now[:,0])
-                cos=(u*v).sum(1)/(np.linalg.norm(u,axis=1)*np.linalg.norm(v,axis=1))
-                assert float(cos.min())>0,(bones,mode,'inverted triangle')
-                oc=intersects(o,ft,b,bt);nc=intersects(n,out,b,bt)
-                if oc is not None:
-                    assert not nc[0]-oc[0] and not nc[1]-oc[1],(bones,mode,nc[0]-oc[0],nc[1]-oc[1])
-                ans.append(dict(bones=bones,pose=mode,seam_gap_mm=seam,
-                                orientation_cos_min=float(cos.min()),new_contacts=0 if oc is not None else None))
+    bones=89
+    skin={k:(m[k]['bone_indices'],m[k]['bone_weights']) for k in ('Face','Body')}
+    # Neutral mesh coordinates are mm; bone origins are in metres.
+    def xf(points,name,D):
+        ii,ww=skin[name];h=np.column_stack((points,np.ones(len(points))))
+        entries=D[ii,:,:];return (np.einsum('vkij,vj->vki',entries,h)*ww[:,:,None]).sum(1)[:,:3]
+    for mode in ('turn left','look up','bend down right'):
+        D={}
+        for i,name in enumerate(names[:bones]):
+            parent=spec['parents'][name];inc=np.eye(4);up=D[parent] if parent is not None else np.eye(4)
+            angle={'turn left':{'Neck':(2,9),'Head':(2,28),'Neck1':(2,6)},
+                   'look up':{'Neck':(0,-8),'Head':(0,-14),'Neck1':(0,-4)},
+                   'bend down right':{'Neck':(1,8),'Head':(0,14),'Neck1':(1,5)}}[mode]
+            if name in angle:
+                axis,degrees=angle[name];theta=np.deg2rad(degrees);a=(axis+1)%3;b=(axis+2)%3
+                inc[a,a]=inc[b,b]=np.cos(theta);inc[a,b]=-np.sin(theta);inc[b,a]=np.sin(theta)
+                pivot=rest[i,:3,3]*1000
+                inc[:3,3]=pivot-inc[:3,:3]@pivot
+            D[name]=up@inc
+        mat=np.stack([D[n] for n in names[:bones]])
+        o=xf(old,'Face',mat);n=xf(new,'Face',mat);b=xf(body,'Body',mat)
+        seam=float(np.linalg.norm(n[1311:1331]-b[16397:16417],axis=1).max())
+        assert seam<.002
+        ref=new[out[changed]];now=n[out[changed]]
+        u=np.cross(ref[:,1]-ref[:,0],ref[:,2]-ref[:,0])
+        v=np.cross(now[:,1]-now[:,0],now[:,2]-now[:,0])
+        cos=(u*v).sum(1)/(np.linalg.norm(u,axis=1)*np.linalg.norm(v,axis=1))
+        assert float(cos.min())>0,(bones,mode,'inverted triangle')
+        oc=intersects(o,ft,b,bt);nc=intersects(n,out,b,bt)
+        if oc is not None:
+            assert not nc[0]-oc[0] and not nc[1]-oc[1],(bones,mode,nc[0]-oc[0],nc[1]-oc[1])
+        ans.append(dict(bones=bones,pose=mode,seam_gap_mm=seam,
+                        orientation_cos_min=float(cos.min()),new_contacts=0 if oc is not None else None))
     return ans
 
 def test(folder=None):

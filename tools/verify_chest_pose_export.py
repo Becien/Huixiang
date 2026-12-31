@@ -40,7 +40,7 @@ def snapshot(path,cold=False):
     return {'bones':wmat(r),'points':{n:geometry(o) for n,o in m.items()},'weights':{n:wt(o) for n,o in m.items()},
             'pose_rest':{n:float(np.linalg.norm(geometry(o,s)-geometry(o),axis=1).max()) for n,o in m.items()}}
 
-a=root/'Fixture';b=root/'PoseFixture';pa=snapshot(a/'Native53_Character.blend');pb=snapshot(b/'Native53_Character.blend')
+a=root/'Fixture';b=root/'PoseFixture';pa=snapshot(a/'Human89_Character.blend');pb=snapshot(b/'Human89_Character.blend')
 report={'bone_delta_mm':{n:float(np.linalg.norm(pa['bones'][n][:3,3]-pb['bones'][n][:3,3])*1000) for n in N}}
 for n in N:
     if n not in BONES:assert np.max(abs(pa['bones'][n]-pb['bones'][n]))<1e-7,(n,np.max(abs(pa['bones'][n]-pb['bones'][n])))
@@ -50,7 +50,7 @@ for n in pa['weights']:
     if n!='Body':assert np.max(abs(pa['points'][n]-pb['points'][n]))<2e-7,n
 # Real Blender armature evaluation: animate original baked mesh to the new
 # exported bind pose, independent of the code that computed the edited mesh.
-s,r,m=fetch(a/'Native53_Character.blend')
+s,r,m=fetch(a/'Human89_Character.blend')
 for n in BONES:
     r.pose.bones[n].matrix=r.matrix_world.inverted()@Matrix(pb['bones'][n].tolist())
     s.view_layers[0].update()

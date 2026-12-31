@@ -222,12 +222,6 @@ def bone_driver(source,preset,basis=False):
     axes: native Y-up (Unity) mapped to Blender Z-up, native right to X.
     Parent basis is inferred from original imported FBX axis transforms, not
     guessed orientation from bone tail positions."""
-    if source.get('rig_profile')=='human89':
-        from .rig_profile import fit_extra_joints
-        legacy={**source,'rig_profile':'human53','bone_names':source['bone_names'][:53]}
-        for key in ('bind_world','bind_local','bind_inv','parent_indices'):
-            legacy[key]=source[key][:53]
-        return fit_extra_joints(source,bone_driver(legacy,preset,basis),basis=basis)
     v=preset['values'];limb=preset['limb'];idx=source['bone_index']
     W=source['bind_world'];P=source['parent_indices'];L=source['bind_local'].copy()
     profile=source['profile'];N=source['bone_names']
@@ -252,7 +246,10 @@ def bone_driver(source,preset,basis=False):
         return False
     diff=np.array([_len(v[n]) for n in ('CustomizeLowerLegLength','CustomizeThighsLength','CustomizeUpperBodyLength','CustomizeUpperBodyLength2')])
     arm_set={'LeftForeArm','RightForeArm','LeftHand','RightHand'}
+    from .rig_profile import fit_hosts,shape_host_pose
+    secondary=fit_hosts()
     for i,n in enumerate(N):
+        if n in secondary:continue
         parent=P[i]
         if n=='Global' or child(i,'Head'):continue
         arm=n in arm_set
@@ -275,7 +272,7 @@ def bone_driver(source,preset,basis=False):
     world=np.empty_like(W)
     for i,p in enumerate(P):
         world[i]=model@L[i] if p<0 else world[p]@L[i]
-    return dict(bone_matrices=world,bone_local=L,model_matrix=model,height_scale=scale,head_scale=f)
+    return shape_host_pose(source,dict(bone_matrices=world,bone_local=L,model_matrix=model,height_scale=scale,head_scale=f))
 
 def blend_positions(mesh,weights,preset=None):
     """Single native 100%-frame key; percent extrapolation is intentionally NOT clipped."""
@@ -303,7 +300,7 @@ def skin_points(source,mesh,pre,pose):
     matrices=pose['bone_matrices']@source['bind_inv']
     q=np.zeros_like(p)
     for j in range(4):
-        id_=mesh.get('legacy_bone_indices',mesh['bone_indices'])[:,j];w=mesh.get('legacy_bone_weights',mesh['bone_weights'])[:,j]
+        id_=mesh['bone_indices'][:,j];w=mesh['bone_weights'][:,j]
         mt=matrices[id_]
         q+=(np.einsum('nij,nj->ni',mt[:,:3,:3],p)+mt[:,:3,3])*w[:,None]
     return q
@@ -353,9 +350,8 @@ def evaluate_geometry(source,preset,*,basis=False,expression_small_iris=0.,shape
     from .chest_pose import compose,maximum_detail
     detail=np.zeros_like(result['Body']['world']) if basis else maximum_detail(source,preset,pose)
     core=result['Body']['world']-detail*(0. if basis else preset['values']['CustomizeNipple']/100.)
-    if source.get('rig_profile')=='human89':
-        from .rig_profile import fit_extra_joints
-        pose=fit_extra_joints(source,pose,core,basis)
+    from .rig_profile import fit_extra_joints
+    pose=fit_extra_joints(source,pose,core,basis)
     pose,result['Body']['world']=compose(source,preset,pose,core,basis,detail=detail)
     d=result['Body'];side=source['body_surface_normals']
     corrected,diag=side.evaluate_corner_normals(d['world'],d['loop_vertices'],d['corner_normals'],return_diagnostics=True)
@@ -392,7 +388,7 @@ def skin_normals(source,mesh,normals,pose,corner=True):
     nmats=np.linalg.inv(mm[:,:3,:3]).transpose(0,2,1)
     out=np.zeros_like(start)
     for j in range(4):
-        idx=mesh.get('legacy_bone_indices',mesh['bone_indices'])[vi,j];ww=mesh.get('legacy_bone_weights',mesh['bone_weights'])[vi,j]
+        idx=mesh['bone_indices'][vi,j];ww=mesh['bone_weights'][vi,j]
         out+=np.einsum('nij,nj->ni',nmats[idx],start)*ww[:,None]
     norm=np.linalg.norm(out,axis=1)
     good=norm>1e-12
@@ -400,8 +396,8 @@ def skin_normals(source,mesh,normals,pose,corner=True):
     out[~good]=np.array([0.,0.,1.])
     return out
 
-def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_overrides=None):
-    """Create a NEW Blender scene with 53 adjusted rest joints and baked shape.
+def build_baked_scene(evaluation,scene_name='Human89 Evaluated',normal_overrides=None):
+    """Create a NEW Blender scene with 89 adjusted rest joints and baked shape.
     Mesh positions already contain native shape+skin deformation; *rebinding* to
     new edit-bone rest matrices prevents a second skin pass in the neutral frame.
     All nonzero original skin indices/weights and UV/polygon ordering are copied.
@@ -416,7 +412,7 @@ def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_override
     scene['native53_chest_weights_json']=json.dumps(evaluation.get('chest_weights',{}),sort_keys=True)
     scene['native53_rig_profile']=source['rig_profile']
     scene['HX_BaseBones']=json.dumps(source['bone_names'],separators=(',',':'))
-    if source['rig_profile']=='human89':scene['native53_rig_data_sha256']=source['rig_data_sha256']
+    scene['native53_rig_data_sha256']=source['rig_data_sha256']
     created=[]
     win=bpy.context.window;prev=win.scene if win else None
     if win is None:raise RuntimeError('Need a Blender background scene-capable window')
@@ -458,8 +454,8 @@ def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_override
             # Blender copies deform-group definitions AND assignments with mesh
             # data. For the expanded rig, remove all historic folded assignments
             # first; otherwise a recovered weight can coexist with its old
-            # recipient and double the weight sum. Keep old mode byte-compatible.
-            if source['rig_profile']=='human89':o.vertex_groups.clear()
+            # recipient and double the weight sum.
+            o.vertex_groups.clear()
             for bname in source['bone_names']:
                 if np.any((m['bone_indices']==source['bone_index'][bname])&(m['bone_weights']>0)):
                     o.vertex_groups.new(name=bname)
@@ -468,12 +464,11 @@ def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_override
                     if w>1e-10:
                         bn=source['bone_names'][m['bone_indices'][i,j]]
                         o.vertex_groups[bn].add([i],float(w),'REPLACE')
-            if source['rig_profile']=='human89':
-                for v in me.vertices:
-                    nonzero=[g for g in v.groups if g.weight>0]
-                    if not 1<=len(nonzero)<=4 or abs(sum(g.weight for g in nonzero)-1.)>2e-6:
-                        raise RuntimeError(f'{n}: invalid expanded skin at vertex {v.index}')
-            mod=o.modifiers.new(name='Native53 adjusted rest binding',type='ARMATURE');mod.object=rig
+            for v in me.vertices:
+                nonzero=[g for g in v.groups if g.weight>0]
+                if not 1<=len(nonzero)<=4 or abs(sum(g.weight for g in nonzero)-1.)>2e-6:
+                    raise RuntimeError(f'{n}: invalid expanded skin at vertex {v.index}')
+            mod=o.modifiers.new(name='Human89 rest binding',type='ARMATURE');mod.object=rig
             mod.use_vertex_groups=True;mod.use_deform_preserve_volume=False
             override=(normal_overrides or {}).get(n)
             if override is None and 'corrected_corner_normals' in m:

@@ -1,6 +1,6 @@
 """Two-stage, rest-relative chest bone adjustments with the actual expanded rig.
 
-Native size/morph and 53-bone replay are calculated first. Then relative
+Native size/morph and primary fitting are calculated first. Then relative
 movement of the four recovered chest bones is composed with the adjusted bind
 pose; its measured skin weights move only their influenced Body vertices.
 Never use legacy-folded weights for this second stage. No raw source morph or
@@ -34,23 +34,20 @@ def maximum_detail(source,preset,pose):
     body=source['meshes']['Body'];d=body['deltas']['CK_Detail_Big'];ii=np.flatnonzero(np.any(d!=0,axis=1))
     linear=body['object_matrix'][:3,:3]
     start=d[ii]@linear.T*160./preset['values']['CustomizeHeight']
-    mat=pose['bone_matrices'][:53]@source['bind_inv'][:53]
-    idx=body.get('legacy_bone_indices',body['bone_indices'])[ii];w=body.get('legacy_bone_weights',body['bone_weights'])[ii]
+    mat=pose['bone_matrices']@source['bind_inv']
+    idx=body['bone_indices'][ii];w=body['bone_weights'][ii]
     result=np.zeros_like(d,dtype=np.float64)
     for j in range(4):result[ii]+=np.einsum('nij,nj->ni',mat[idx[:,j],:3,:3],start)*w[:,j,None]
     return result
 
 def compose(source,preset,pose,body_world,basis=False,detail=None):
     """Return adjusted bind world/local matrices and weighted evaluated positions.
-    The old 53-bind rig has no valid chest attachment bones, so explicitly
-    refuse any non-neutral new bone control rather than silently deform morphs.
+    The four chest bones deform the surface using its current normalized weights.
     """
     knob=values(preset)
     if detail is None:detail=np.zeros_like(body_world)
     fraction=0. if basis else preset['values']['CustomizeNipple']/100.
     if basis or not np.any(knob):return pose,body_world+fraction*detail
-    if source['rig_profile']!='human89':
-        raise ValueError('此配方含胸骨调节参数，需要使用89骨；旧53骨无法执行。')
     idx=source['bone_index'];old=pose['bone_matrices'];body=source['meshes']['Body']
     influences={}
     for name in BONES:

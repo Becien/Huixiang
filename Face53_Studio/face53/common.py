@@ -17,7 +17,7 @@ def checked_nose_method(method):
     if not isinstance(method,str) or method not in NOSE_METHODS:
         raise ValueError("nose_height_method must be exactly A_Z_WARP or B_RELIEF_RESAMPLE")
     return method
-TEMPLATE = "human53-neutral-v1"
+TEMPLATE = "huixiang.face-shell/neutral-1"
 PARAMS = json.loads((PACKAGE/"parameters.json").read_text(encoding="utf8"))
 IDS = tuple(e["id"] for e in PARAMS)
 PREVIOUS_41_IDS=('skull.breadth', 'face.midLowerSplit', 'cheek.zygWidth', 'cheek.buccalWidth', 'cheek.buccalDepth', 'cheek.lowerSweep', 'jaw.angleWidth', 'jaw.chinLength', 'jaw.chinRadius', 'orbit.width', 'orbit.aperture', 'orbit.tilt', 'lid.upperPeakU', 'lid.innerOpen', 'lid.outerOpen', 'nose.tipDepth', 'skull.height', 'skull.backDepth', 'skull.foreheadBulge', 'face.breadth', 'face.height', 'jaw.angleHeight', 'jaw.cornerRound', 'jaw.chinWidth', 'jaw.chinProjection', 'orbit.spacing', 'orbit.height', 'orbit.depth', 'lid.openBias', 'lid.upperFlat', 'eyePart.irisScale', 'brow.clearance', 'brow.tilt', 'nose.length', 'nose.rootDepth', 'nose.tipLift', 'mouth.width', 'mouth.height', 'mouth.projection', 'mouth.cornerY', 'nose.vertical')

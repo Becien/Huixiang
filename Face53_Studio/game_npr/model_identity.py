@@ -24,7 +24,7 @@ def actual(scene):
         raise ValueError('Unexpected actual capture mesh/rig inventory')
     from native53.rig_profile import identify
     profile=identify(rigs[0],scene)
-    if profile=='human89':msg(('rigProfile',profile,scene['native53_rig_data_sha256']))
+    msg(('rigProfile',profile,scene['native53_rig_data_sha256']))
     for n in MESH_NAMES:
         o=objs[n];m=o.data;msg(n);msg(bool(o.hide_render));array(o.matrix_world)
         m.calc_loop_triangles();array([tuple(v.co)for v in m.vertices]);array([tuple(f.vertices)for f in m.loop_triangles],'<i8')

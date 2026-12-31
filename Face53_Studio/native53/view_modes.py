@@ -76,7 +76,7 @@ def _diagnostic_visibility(objs,hide_parts):
 
 def _preset(scene):
     if not scene.get('native53_native_baked'):
-        raise ValueError('Preview modes require an actual native Human53 committed scene')
+        raise ValueError('Preview modes require an committed Human89 scene')
     doc=scene.get('native53_native_preset_json')
     if not doc:raise ValueError('Committed native preset identity is missing')
     return validate_preset(json.loads(doc))
@@ -212,7 +212,7 @@ def render_native_preview(context,output_path,view='front',size=768,frame='face'
         if basis:
             # Original SetBasis(true) -> Bones.Restore(), Shapes.Clear(),
             # original iris, white tint, optional fangs/dark circle disabled.
-            source=G.load_source(rig_profile=original.get('native53_rig_profile','human53'));scenes.append(source['scene'])
+            source=G.load_source(rig_profile=original['native53_rig_profile']);scenes.append(source['scene'])
             ev=G.evaluate_geometry(source,p,basis=True);baked=G.build_baked_scene(ev,scene_name='__Native53_ViewBasis')
             basis_proof={'mode':'raw source native Basis restored',
                          'nonzero_native_keys':sum(abs(float(w))>1e-10 for d in ev['shape_driver']['mesh_weights'].values() for w in d.values()),

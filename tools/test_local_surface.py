@@ -18,7 +18,7 @@ def test():
   if k in AMPLITUDES:continue
   assert np.array_equal(d[:N],z['Body__'+k]) and np.array_equal(d[N:],pl.points(d[:N])[N:])
  for k in ('bone_indices','bone_weights'):
-  assert np.array_equal(q.get('legacy_'+k,q[k])[:N],z['Body__'+k])
+  assert np.array_equal(q[k][:N],z['Body__'+k])
  assert np.max(abs(q['bone_weights'].sum(1)-1))<2e-6
  assert np.array_equal(q['triangles'][~pl.affected[pl.parent]],t[~pl.affected])
  m=pl.spokes;dirs=directions(p,t)
