@@ -27,6 +27,11 @@ def main():
     os.environ['PYTHONIOENCODING']='utf-8'
     sys.dont_write_bytecode=True
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
+    if mode=='ui':
+        print('绘相正在启动。请在网页中切换综合定型/保眼修脸，关闭最后一个标签后服务会自动退出。',flush=True)
+        # Keep this installation's manual launcher preference out of the MCP/workflow resolver.
+        steam=Path(r'D:\steam\steamapps\common\Blender\blender.exe')
+        if sys.platform=='win32' and steam.is_file():os.environ.setdefault('BLENDER_BIN',str(steam))
     os.environ['BLENDER_BIN']=blender()
     os.environ.setdefault('WHOLE53_WORK',str(ROOT/'workspace'))
     if (ROOT/'local-packages/blender-win-py313').is_dir() and sys.platform=='win32':
@@ -35,10 +40,12 @@ def main():
         pk=ROOT/'local-packages/mcp-win-py314'
         if sys.platform=='win32' and sys.version_info[:2]==(3,14) and pk.exists():
             site.addsitedir(str(pk))
-    try:import numpy
-    except ImportError:raise SystemExit('需要 NumPy。请使用安装了 numpy 的 Python 3.10+。')
+    try:
+        import numpy
+        if mode=='ui':from PIL import Image
+    except ImportError:raise SystemExit('缺少 NumPy 或 Pillow。请使用已安装这两个组件的 Python 环境（本机使用 Python 3.14）。')
     target=STUDIO/('whole53_mcp.py' if mode=='mcp' else 'whole53_ui.py')
     sys.path.insert(0,str(STUDIO))
-    sys.argv=[str(target)]+(['--open'] if mode=='ui' else [])+sys.argv[2:]
+    sys.argv=[str(target)]+(['--open','--tab-owned'] if mode=='ui' else [])+sys.argv[2:]
     runpy.run_path(str(target),run_name='__main__')
 if __name__=='__main__':main()

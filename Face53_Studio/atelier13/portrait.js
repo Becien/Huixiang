@@ -93,6 +93,7 @@ function delta(){
 }
 function update(){
  const ready=state?.ready, count=delta(), isNative=!!changed(state?.native||{},native).length
+ if(ready && window.HXManual)HXManual.note(count?{view:'portrait',base:state.recipe,draft:{values:draft,native,eye:rimWidget.saved()}}:null)
  $('ready').textContent=busy?'正在处理':!ready?'尚未载入':count?'未应用草稿':'本机已验证'
  $('ready').style.color=count?'var(--rust)':''
  $('edited').textContent=(!count?'已同步':(count-rimWidget.modified())+' 项'+(rimWidget.modified()?' + 睫片':'')+'待应用')
@@ -656,5 +657,11 @@ $('detailLink').onclick=e=>{if(busy||delta()){e.preventDefault();tell('请先检
 window.addEventListener('beforeunload',e=>{if(!detailExit&&delta()){e.preventDefault();e.returnValue=true}})
 const rimWidget=makeRimEditor();
 run('载入本机 Base，首次启动会生成权重',async()=>{
- let r=await api('state');if(!r.ready)r=await api('start',{source:'Base'});accept(r)
+ const saved=await window.HXManual?.restore()
+ let r=saved?await api('import',{recipe:saved.base}):await api('state');
+ if(!r.ready)r=await api('start',{source:'Base'});accept(r)
+ if(saved){
+   if(saved.draft){draft={...saved.draft.values};native={...saved.draft.native};rimWidget.restore(saved.draft.eye);refresh()}
+   HXManual.restored();tell(saved.draft?'已恢复未应用草稿，请检查后应用。':'已恢复上次提交。')
+ }
 })

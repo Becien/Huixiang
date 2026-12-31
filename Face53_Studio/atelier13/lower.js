@@ -32,6 +32,7 @@ async function api(op,args={}){
 const altered=()=>stage?Object.keys(desc).filter(k=>(stage.detail_values[k]||0)!==(draft[k]||0)):[],dirty=()=>altered().length>0
 function loading(){
  const waiting=busy||!stage,activeDraft=dirty(),saved=!!Object.keys(stage?.detail_values||{}).length
+ if(stage && window.HXManual)HXManual.note(activeDraft?{view:'lower',base:stage.recipe,draft:{values:draft}}:null)
  $('wait').hidden=!busy
  $('sliders').inert=waiting;$('groups').inert=waiting
  $('undo').disabled=waiting||!back.length;$('redo').disabled=waiting||!forward.length
@@ -399,8 +400,14 @@ $('full').onclick=e=>{
 }
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=true}})
 run('载入初始面部',async()=>{
+ const saved=await window.HXManual?.restore()
+ if(saved)await api('import',{recipe:saved.base})
  let r=await api('lower_state')
  if(!r.ready){await api('start',{source:'Base'});r=await api('lower_state')}
  await adopt(r)
+ if(saved){
+   if(saved.draft){draft={...saved.draft.values};redraw()}
+   HXManual.restored();alertText(saved.draft?'已恢复未应用草稿，请检查后应用。':'已恢复上次提交。')
+ }
 })
 })();
