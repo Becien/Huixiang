@@ -136,18 +136,29 @@ def pose_test(pose):
     return {'unkeyed89Vs53M':before,'toeLegacyFollowVs53M':corrected,'oldPoseMatrixError':old_pose_error}
 report['oldPose']={
  'forearm':pose_test({'LeftArm':((0,0,1),-32),'LeftForeArm':((1,0,0),42),'LeftHand':((0,1,0),17),'RightForeArm':((0,0,1),-21)}),
- 'stepToes':pose_test({'LeftUpLeg':((1,0,0),25),'LeftLeg':((1,0,0),-44),'LeftFoot':((1,0,0),19),'LeftToeBase':((1,0,0),27),'RightToeBase':((1,0,0),-12),'Spine1':((0,0,1),8),'Neck':((1,0,0),-7)})
+ 'stepToes':pose_test({'LeftUpLeg':((1,0,0),25),'LeftLeg':((1,0,0),-44),'LeftFoot':((1,0,0),19),'LeftToeBase':((1,0,0),27),'RightToeBase':((1,0,0),-12),'Spine1':((0,0,1),8),'Neck':((1,0,0),-7)}),
+ 'allDigits':pose_test({n:((1,0,0),15+8*int(n[-1])) for n in old if 'HandFinger' in n})
 }
 print('old poses',report['oldPose'],flush=True)
 # New bones are individually driven on the cold-imported real Body.
 W=weights(m89['Body'],N);start=vertices(m89['Body'],s89)
 probes={}
-for n,axis_world,deg in [('LeftForeArmTwist02',None,25),('RightArmTwist02',None,-25),('LeftBodyBigToe1',(1,0,0),25),('RightInnerBreast',(0,1,0),12),('Spine2',(1,0,0),10)]:
+# Exercise all restored deform bones independently, incl. the auxiliary
+# branches; representative limb axes are chosen in the actual imported rig.
+tests=[]
+for n in N[53:]:
+    if 'Arm' in n:axis,deg=None,25 if n.startswith('Left') else -25
+    elif 'Breast' in n:axis,deg=(0,1,0),12
+    elif 'Toe' in n or 'Toes' in n:axis,deg=(1,0,0),25
+    else:axis,deg=(1,0,0),10
+    tests.append((n,axis,deg))
+for n,axis_world,deg in tests:
     apply(r89,s89,{})
     b=r89.pose.bones[n];basis=np.array(b.bone.matrix_local)[:3,:3]
     if axis_world is None:
-        a0='LeftForeArm' if n.startswith('Left') else 'RightArm'
-        a1='LeftHand' if n.startswith('Left') else 'RightForeArm'
+        side='Left' if n.startswith('Left') else 'Right'
+        a0=side+('ForeArm' if 'ForeArm' in n else 'Arm')
+        a1=side+('Hand' if 'ForeArm' in n else 'ForeArm')
         axis_world=np.array(r89.data.bones[a1].head_local)-np.array(r89.data.bones[a0].head_local)
     axis_local=np.linalg.solve(basis,np.asarray(axis_world,float));axis_local/=np.linalg.norm(axis_local)
     apply(r89,s89,{n:(axis_local,deg)})

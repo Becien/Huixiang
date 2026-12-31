@@ -180,18 +180,6 @@
   },
   "coldRest": {
     "mesh": {
-      "Face": {
-        "vertices": 1351,
-        "positionM": 2.147179294957163e-07,
-        "foldWeightError": 5.21540641784668e-08,
-        "maxInfluences53": 2,
-        "maxInfluences89": 3,
-        "maxWeightSumError89": 4.470348358154297e-08,
-        "weightedNewVertices": 128,
-        "newWeightedBones": {
-          "Neck1": 128
-        }
-      },
       "PointedEars": {
         "vertices": 702,
         "positionM": 2.0074142669526367e-07,
@@ -248,6 +236,18 @@
           "Neck1": 134,
           "Spine2": 834
         }
+      },
+      "Face": {
+        "vertices": 1351,
+        "positionM": 2.147179294957163e-07,
+        "foldWeightError": 5.21540641784668e-08,
+        "maxInfluences53": 2,
+        "maxInfluences89": 3,
+        "maxWeightSumError89": 4.470348358154297e-08,
+        "weightedNewVertices": 128,
+        "newWeightedBones": {
+          "Neck1": 128
+        }
       }
     },
     "oldWorldMatrixError": 4.172325134277344e-07,
@@ -280,19 +280,48 @@
       "unkeyed89Vs53M": 0.017478953276247322,
       "toeLegacyFollowVs53M": 4.684942757999033e-07,
       "oldPoseMatrixError": 4.172325134277344e-07
+    },
+    "allDigits": {
+      "unkeyed89Vs53M": 5.950413256935727e-07,
+      "toeLegacyFollowVs53M": 5.950413256935727e-07,
+      "oldPoseMatrixError": 4.172325134277344e-07
     }
   },
   "newProbes": {
-    "LeftForeArmTwist02": {
-      "supportVertices": 283,
-      "movingVertices": 283,
-      "maxDisplacementM": 0.0031294864533000606,
+    "LeftInnerBreast": {
+      "supportVertices": 521,
+      "movingVertices": 521,
+      "maxDisplacementM": 0.010751315132682083,
       "outsideSupportMaxM": 2.4914923920373395e-07
     },
-    "RightArmTwist02": {
-      "supportVertices": 217,
-      "movingVertices": 217,
-      "maxDisplacementM": 0.003005116140696092,
+    "LeftOuterBreast": {
+      "supportVertices": 327,
+      "movingVertices": 327,
+      "maxDisplacementM": 0.0038195096737922035,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightInnerBreast": {
+      "supportVertices": 521,
+      "movingVertices": 521,
+      "maxDisplacementM": 0.010751129562825666,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightOuterBreast": {
+      "supportVertices": 327,
+      "movingVertices": 327,
+      "maxDisplacementM": 0.0038197788831939856,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftToeBase0": {
+      "supportVertices": 451,
+      "movingVertices": 451,
+      "maxDisplacementM": 0.01697447820235923,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightToes0": {
+      "supportVertices": 482,
+      "movingVertices": 482,
+      "maxDisplacementM": 0.01697460884638422,
       "outsideSupportMaxM": 2.4914923920373395e-07
     },
     "LeftBodyBigToe1": {
@@ -301,10 +330,172 @@
       "maxDisplacementM": 0.02004402150221502,
       "outsideSupportMaxM": 2.4914923920373395e-07
     },
-    "RightInnerBreast": {
-      "supportVertices": 521,
-      "movingVertices": 521,
-      "maxDisplacementM": 0.010751129562825666,
+    "LeftBodyBigToe2": {
+      "supportVertices": 300,
+      "movingVertices": 300,
+      "maxDisplacementM": 0.011545605124681804,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightBodyBigToe1": {
+      "supportVertices": 369,
+      "movingVertices": 369,
+      "maxDisplacementM": 0.02004407188278625,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightBodyBigToe2": {
+      "supportVertices": 300,
+      "movingVertices": 300,
+      "maxDisplacementM": 0.011545657503214799,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftBodyLongToe1": {
+      "supportVertices": 334,
+      "movingVertices": 334,
+      "maxDisplacementM": 0.019295277999350026,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftBodyMiddleToe1": {
+      "supportVertices": 360,
+      "movingVertices": 360,
+      "maxDisplacementM": 0.01742060693812606,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftBodyPinkyToe1": {
+      "supportVertices": 275,
+      "movingVertices": 275,
+      "maxDisplacementM": 0.011789632488237977,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftBodyRingToe1": {
+      "supportVertices": 298,
+      "movingVertices": 298,
+      "maxDisplacementM": 0.015252445316009514,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightBodyLongToe1": {
+      "supportVertices": 334,
+      "movingVertices": 334,
+      "maxDisplacementM": 0.01929536150586947,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightBodyMiddleToe1": {
+      "supportVertices": 360,
+      "movingVertices": 360,
+      "maxDisplacementM": 0.01742068757981613,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightBodyPinkyToe1": {
+      "supportVertices": 275,
+      "movingVertices": 275,
+      "maxDisplacementM": 0.011789756395262137,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightBodyRingToe1": {
+      "supportVertices": 298,
+      "movingVertices": 298,
+      "maxDisplacementM": 0.015252560772999834,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftArmAdjust": {
+      "supportVertices": 878,
+      "movingVertices": 878,
+      "maxDisplacementM": 0.014209619534359848,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftArmTwist01": {
+      "supportVertices": 286,
+      "movingVertices": 286,
+      "maxDisplacementM": 0.0044972964894259854,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftArmTwist02": {
+      "supportVertices": 217,
+      "movingVertices": 217,
+      "maxDisplacementM": 0.0030049963606265137,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftArmTwist03": {
+      "supportVertices": 442,
+      "movingVertices": 442,
+      "maxDisplacementM": 0.01036561984937917,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftForeArmAdjust": {
+      "supportVertices": 747,
+      "movingVertices": 747,
+      "maxDisplacementM": 0.014657364638483588,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftForeArmTwist01": {
+      "supportVertices": 320,
+      "movingVertices": 320,
+      "maxDisplacementM": 0.004219091579538063,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftForeArmTwist02": {
+      "supportVertices": 283,
+      "movingVertices": 283,
+      "maxDisplacementM": 0.0031294864533000606,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "LeftForeArmTwist03": {
+      "supportVertices": 438,
+      "movingVertices": 438,
+      "maxDisplacementM": 0.00871034097858269,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightArmAdjust": {
+      "supportVertices": 878,
+      "movingVertices": 878,
+      "maxDisplacementM": 0.014209315112060162,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightArmTwist01": {
+      "supportVertices": 286,
+      "movingVertices": 286,
+      "maxDisplacementM": 0.004497206067884042,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightArmTwist02": {
+      "supportVertices": 217,
+      "movingVertices": 217,
+      "maxDisplacementM": 0.003005116140696092,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightArmTwist03": {
+      "supportVertices": 442,
+      "movingVertices": 442,
+      "maxDisplacementM": 0.01036566589749193,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightForeArmAdjust": {
+      "supportVertices": 747,
+      "movingVertices": 747,
+      "maxDisplacementM": 0.014657422795206324,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightForeArmTwist01": {
+      "supportVertices": 320,
+      "movingVertices": 320,
+      "maxDisplacementM": 0.004219387624366746,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightForeArmTwist02": {
+      "supportVertices": 283,
+      "movingVertices": 283,
+      "maxDisplacementM": 0.003129530758077723,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "RightForeArmTwist03": {
+      "supportVertices": 438,
+      "movingVertices": 438,
+      "maxDisplacementM": 0.00871065327669491,
+      "outsideSupportMaxM": 2.4914923920373395e-07
+    },
+    "Neck1": {
+      "supportVertices": 134,
+      "movingVertices": 134,
+      "maxDisplacementM": 0.004854706458931914,
       "outsideSupportMaxM": 2.4914923920373395e-07
     },
     "Spine2": {
@@ -508,5 +699,5 @@
     "neckSeamOriginalMaxWeightDifference": 0.0,
     "weights_sha256": "bc1bd5657ab04ec6e66b36513d9e1e0999da1ed26647a07f1d62ed1cb09e7dea"
   },
-  "status": "PASS: actual independent MCP (default human89 and explicit legacy human53), cold Blender FBX reimport, engine extrema, actual isolated new and legacy pose/neck seam regressions. Unity runtime drivers not installed."
+  "status": "PASS: actual MCP default89 + explicit53, cold FBX, extrema, twenty neck seams, all old hand digits, all 36 new bone isolation probes. Unity runtime drivers not installed."
 }
