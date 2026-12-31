@@ -71,11 +71,14 @@ def main():
             face=locked_guide(scene)
         extras=dict(hide_parts=['Brows','Eyes','LashMain','UpperCrease','DarkCircle'],
                     setup_extras=for_blender(face,json.loads(scene['huixiang_recipe']).get('lashGuide')))
+    from native53.neck_surface import materialize
+    def display_surface(objs):
+        materialize(objs['Face'])
     old=preview.VIEWS['front']
     preview.VIEWS['front']=float(yaw)
     try:
         data=view_modes.render_native_preview(bpy.context,str(path),anchor,int(size),frame,'native_original_math',
-                                  basis=False,clay=clay=='1',parts=parts=='1'and not socket,**extras)
+                                  basis=False,clay=clay=='1',parts=parts=='1'and not socket,geometry_transform=display_surface,**extras)
     finally:preview.VIEWS['front']=old
     if abs(data['yaw_deg']-float(yaw))>1.e-6 or engine.digest(items)!=stored:raise ValueError('相机或几何校验未通过。')
     print('HUIXIANG_RENDER',data['yaw_deg'],data['ortho_scale'],flush=True)

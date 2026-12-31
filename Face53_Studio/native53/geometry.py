@@ -178,7 +178,7 @@ def _mesh_data(o,name,bidx,raw):
                 materials=matnames,imported_material_names=imported_names,loop_vertices=lv,uvs=uvs,normals=normals,corner_normals=corners,
                 bone_indices=index,bone_weights=weights,object_matrix=np.asarray(o.matrix_world,dtype=float))
 
-def load_source(filepath=DEFAULT_FBX, profile_path=DEFAULT_PROFILE, rig_profile=None):
+def load_source(filepath=DEFAULT_FBX, profile_path=DEFAULT_PROFILE, rig_profile=None, *, surface_revision='current'):
     """Load source into a private scene. Returns original data/geometry; no global cache."""
     filepath=Path(filepath).resolve();profile_path=Path(profile_path).resolve()
     if not filepath.is_file() or not profile_path.is_file():raise FileNotFoundError('Missing authorized native source FBX/profile')
@@ -203,7 +203,13 @@ def load_source(filepath=DEFAULT_FBX, profile_path=DEFAULT_PROFILE, rig_profile=
                 source_fbx=str(filepath),source_sha256=hashlib.sha256(filepath.read_bytes()).hexdigest(),
                 source_profile=str(profile_path),source_profile_sha256=hashlib.sha256(profile_path.read_bytes()).hexdigest())
     from .rig_profile import activate_source,selected
-    return activate_source(source,selected(rig_profile))
+    source=activate_source(source,selected(rig_profile))
+    if surface_revision=='current':
+        from .body_topology import VERSION,migrate
+        source['meshes']['Body']=migrate(source['meshes']['Body'])
+        source['surface_revision']=VERSION
+    elif surface_revision!='legacy':raise ValueError('Unknown surface revision')
+    return source
 
 def _len(value):return (float(value)-50.)*.02*(.4 if value>=50 else .2)
 def _shoulder(v):
@@ -417,7 +423,11 @@ def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_override
             source_o=m['object']
             # Copy original mesh data (including exact loop/surface UV/material
             # indices) then remove ONLY this copy's shape-key container.
-            me=source_o.data.copy();o=bpy.data.objects.new(n,me);scene.collection.objects.link(o);created.append(o)
+            if n=='Body' and 'body_topology' in m:
+                from .body_topology import baked_mesh
+                me=baked_mesh(m)
+            else:me=source_o.data.copy()
+            o=bpy.data.objects.new(n,me);scene.collection.objects.link(o);created.append(o)
             if me.shape_keys:o.shape_key_clear()
             if me.shape_keys is not None:raise RuntimeError('Baked copy retains shape key unexpectedly')
             me.vertices.foreach_set('co',np.ascontiguousarray(m['world'],np.float32).ravel())
@@ -495,8 +505,8 @@ class BodyTape:
     can affect a landmark average; compare with historical recorded tapes.
     """
     def __init__(self,source):
-        body=source['meshes']['Body'];p=transform_points(body['rest'],body['object_matrix'])
-        self.landmarks=np.flatnonzero((p[:,2]>1.240)&(p[:,2]<1.267)&(abs(p[:,0])>.043)&(abs(p[:,0])<.079)&(p[:,1]<-.110))
+        body=source['meshes']['Body'];p=transform_points(body['rest'],body['object_matrix']);anchors=p[:17497]
+        self.landmarks=np.flatnonzero((anchors[:,2]>1.240)&(anchors[:,2]<1.267)&(abs(anchors[:,0])>.043)&(abs(anchors[:,0])<.079)&(anchors[:,1]<-.110))
         if not len(self.landmarks):raise ValueError('Missing original thorax tape landmark')
         # Unity import splits distinct UV/normal corners, potentially giving
         # duplicates at the landmark. Canonical source geometry still gives

@@ -11,7 +11,10 @@ def examples():return {}
 def stamp():
     from native53.rig_profile import selected,manifest
     rig_stamp=selected()+(':'+manifest()['rigData_sha256'] if selected()=='human89' else '')
-    return hashlib.sha256((rig_stamp+lower_core.identity()+solver.sha(schema.DIR/'engine.py')+solver.sha(schema.DIR/'schema.py')+solver.sha(schema.DIR/'worker.py')).encode('ascii')).hexdigest()
+    native=schema.DIR.parent/'native53'
+    hashes=''.join(solver.sha(path) for path in [schema.DIR/'engine.py',schema.DIR/'schema.py',schema.DIR/'worker.py',
+                    native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py'])
+    return hashlib.sha256((rig_stamp+lower_core.identity()+hashes).encode('ascii')).hexdigest()
 def signature(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
 def compact(s):
     m=s['report']
@@ -26,7 +29,16 @@ def basis(seed):
     return rim_core.evaluator(seed['mesh']['Face'],{},v,fields13)
 def mesh_json(stage):
     m=stage['mesh']
-    return {k:{'v':np.round(v,5).ravel().tolist(),'t':m['t_'+k].ravel().tolist()}for k,v in m.items() if not k.startswith('t_') and k!='Body'}
+    from native53.neck_retopo import refit_face,retile_face
+    # The canonical cage and its parameter / anchor certificates stay unchanged.
+    # Every displayed Face uses the same derived physical output surface.
+    out={}
+    for k,v in m.items():
+        if k.startswith('t_') or k=='Body':continue
+        t=m['t_'+k]
+        if k=='Face':v=refit_face(v);t,_=retile_face(t)
+        out[k]={'v':np.round(v,5).ravel().tolist(),'t':t.ravel().tolist()}
+    return out
 class Portrait(Workshop):
     def __init__(self,whole):
         self.parent=whole;self.lock=threading.RLock()
@@ -131,7 +143,7 @@ class Portrait(Workshop):
                 result.update(mesh=mesh_json(stage),baseline=mesh_json(source),controls=schema.catalog(),
                               nativeControls=self.refs,roles=schema.params()['groups'].tolist(),mouth=solver.fields()['mouth'].tolist())
             return result
-    def draft(self,stamp,values,replace=True):
+    def draft(self,stamp,values,replace=True,*,display=True):
         with self.lock:
             c=self._live(stamp)
             lower_service.plain(c)
@@ -140,7 +152,11 @@ class Portrait(Workshop):
             opts={k:v for k,v in data.items() if k not in values}|updates
             x=np.asarray([opts.get(k,0.) for k in seed['keys']])
             q,_=seed['evaluate'](x)
-            delta=q-seed['mesh']['Face']
+            base=seed['mesh']['Face']
+            if display:
+                from native53.neck_retopo import refit_face
+                q,base=refit_face(q),refit_face(base)
+            delta=q-base
             return dict(stamp=stamp,values=opts,peak_mm=float(np.linalg.norm(delta,axis=1).max()),
                          xyz=q.round(5).ravel().tolist(),preview_only=True)
     def apply(self,stamp,values,replace=True,native=None,lash='keep'):

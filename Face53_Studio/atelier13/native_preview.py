@@ -29,6 +29,8 @@ def source():
             m['name']=n
             meshes[n]=m
         if sum(len(m['deltas']) for m in meshes.values())!=275:raise ValueError('预览形态库不完整。')
+        from native53.body_topology import migrate
+        meshes['Body']=migrate(meshes['Body'])
         s['meshes']=meshes
         s['contact']=BrowContact({n:m['rest'] for n,m in meshes.items()},
           {n:[(m['materials'][i],m['triangles'][m['triangle_material']==i]) for i in np.unique(m['triangle_material'])] for n,m in meshes.items()},
@@ -79,7 +81,7 @@ def preview(portrait,stamp,native,values=None):
     if values is not None and values!=rec['stage']['recipe']['values']:
         cached=getattr(portrait,'_native_preview_attachments',None)
         if not cached or cached[0]!=stamp:
-            old_raw=np.asarray(portrait.draft(stamp,rec['stage']['recipe']['values'])['xyz']).reshape(-1,3)
+            old_raw=np.asarray(portrait.draft(stamp,rec['stage']['recipe']['values'],display=False)['xyz']).reshape(-1,3)
             q=applied['Face']
             bindings={}
             for n in ('PointedEars','Eye_L','Eye_R','Brows','Lashes','DarkCircle','Fangs'):
@@ -93,7 +95,7 @@ def preview(portrait,stamp,native,values=None):
                 bindings[n]=(np.concatenate(index),np.concatenate(weights))
             cached=portrait._native_preview_attachments=(stamp,old_raw,bindings)
         _,old_raw,bindings=cached
-        new_raw=np.asarray(portrait.draft(stamp,values)['xyz']).reshape(-1,3)
+        new_raw=np.asarray(portrait.draft(stamp,values,display=False)['xyz']).reshape(-1,3)
         offset=(new_raw-old_raw)*(scale/old_scale)
         parts['Face']+=offset
         # Approximate attached features using nearby real face points. This is
@@ -101,6 +103,10 @@ def preview(portrait,stamp,native,values=None):
         # checks run when applying. Keep the body entirely outside this edit.
         for n,(ii,w) in bindings.items():
             parts[n]+=(offset[ii]*w[:,:,None]).sum(axis=1)
+    # Native and advanced residuals above are calculated on the immutable
+    # canonical cage; only the final composed surface is refined (once).
+    from native53.neck_retopo import refit_face
+    parts['Face']=refit_face(parts['Face'])
     visible=[n for n in MESH_NAMES if n not in ('DarkCircle','Fangs') or preset['values']['CustomizeEyeDark' if n=='DarkCircle' else 'CustomizeYaeba']]
     return dict(stamp=stamp,mesh={n:{'v':np.round(x,4).ravel().tolist()} for n,x in parts.items()},
-                visible=visible,preview_only=True,quality={'body':'native exact positions','face':'native exact + existing stage residual; draft attachments approximate; final Apply validated'})
+                visible=visible,preview_only=True,quality={'body':'native exact positions','face':'native exact + existing stage residual + neck surface v2; draft attachments approximate; final Apply validated'})

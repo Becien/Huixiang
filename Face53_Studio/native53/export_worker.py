@@ -61,6 +61,19 @@ def main():
     # Actual world positions/UV/material properties are taken from the committed
     # edited Blender objects by exporter; no overwrite of current geometry.
     src=load_source(rig_profile=rig_profile);ev=evaluate_geometry(src,p)
+    # Derive the final physical output only after every original cage/stage
+    # certificate above has passed. Both paired FBXs and the final Blender
+    # file must contain the same repaired collar as the interactive view.
+    from native53.neck_surface import materialize
+    neck=materialize(objs['Face'])
+    active['huixiang_work_cage_positions']=active['huixiang_positions']
+    active['huixiang_positions']=json.dumps(engine.digest(objs),sort_keys=True)
+    active['huixiang_final_surface']=json.dumps(neck,sort_keys=True)
+    refined_content_sha256=None
+    try:
+        from game_npr.model_identity import actual
+        refined_content_sha256=actual(active)
+    except Exception as exc:neck['capture_content_fingerprint_error']=str(exc)
     result=export_native({'scene':active,'rig':rigs[0],'objects':objs,'evaluation':ev},dest,
                          extension_state=common.document(ext,method,smooth))
     bpy.context.window.scene=active;old=src['scene'];prior=list(old.objects);bpy.data.scenes.remove(old)
@@ -72,6 +85,8 @@ def main():
     if input_content_sha256:result['source_content_sha256']=input_content_sha256
     else:result['capture_content_fingerprint_error']=capture_content_error
     result['source_fitId']=q['source_fitId']
+    result['neck_surface']=neck
+    if refined_content_sha256:result['surface_content_sha256']=refined_content_sha256
     bpy.ops.wm.save_as_mainfile(filepath=str(editable),copy=True,compress=True)
     result['editable_blend']=str(editable);result['editable_blend_sha256']=hashlib.sha256(editable.read_bytes()).hexdigest()
     result['implementation']='Independent original source algorithm + actual committed Face53 extension; no claim of Unity serializer or shader raster equivalence.'

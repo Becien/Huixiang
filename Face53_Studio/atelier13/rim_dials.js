@@ -17,7 +17,7 @@ function makeRimEditor(){
  function camera(type){
     if(busy||!state?.ready)return;
     socketCam=type==='socket';guideEnabled=type==='trial';
-    resetGuides();shots.clear();frames();
+    resetGuides();
     modeSet(socketCam?'socket':'live');
     if(guideEnabled)requestGuides();
     present();update()
@@ -96,7 +96,6 @@ function makeRimEditor(){
            $('focus').textContent=axis;
         }
         if(kind==='ink')changedLashes();
-        if(mode==='paint')modeSet(socketCam?'socket':'live');
         preview()
     }
     bar.onpointerdown=e=>{drag={pointer:e.pointerId,changed:false}};
@@ -124,7 +123,6 @@ function makeRimEditor(){
     remember();shapeEdit();clearTarget();
     for(const k of info.rim4.managed)delete draft[k];
     Object.assign(draft,p.values);preset=p.id;
-    if(mode==='paint')modeSet(socketCam?'socket':'live');
     preview();
     $('desc').textContent=p.name+'　'+p.help;
     $('focus').textContent='眼眶预设 · 双眼';
@@ -149,12 +147,18 @@ function makeRimEditor(){
     svg.append(chartNode('path',{d:'M7 22 L24 30 Q53 35 68 29 L79 17',fill:'none',stroke:'#b88e95','stroke-width':1.25}));
     svg.append(chartNode('path',{d:shapes[style],fill:tint}));return svg
  }
- function init(r){
-    info=r;clearTarget();
+ let controlSchema='';
+ function init(r,background=false){
+    info=r;
+    // Measurements are per-stamp; the UI/catalog is not. Leave typed targets,
+    // expanded details, preset, focus and scroll intact across exact solves.
+    const schema=JSON.stringify([r.rim4.styles.map(s=>[s.id,s.name,s.help]),r.rim4.lashes]);
+    if(background&&schema===controlSchema&&dials.length){sync();return}
+    controlSchema=schema;if(!background)clearTarget();
     const sets=$('rimPresets'),tabs=$('rimTabs'),looks=$('lashLooks');
     sets.replaceChildren();tabs.replaceChildren();looks.replaceChildren();
     for(const item of r.rim4.styles){
-       const b=chip(item.name,()=>fromPreset(item));b.dataset.preset=item.id;b.title=item.help;sets.append(b)
+       const b=chip(item.name,()=>fromPreset(info.rim4.styles.find(v=>v.id===item.id)));b.dataset.preset=item.id;b.title=item.help;sets.append(b)
     }
     for(const key of ['top','inner','bottom','outer']){
        const b=chip(names[key],()=>chooseEdge(key));b.dataset.edge=key;b.style.setProperty('--tag',ink[key]);tabs.append(b)
@@ -278,7 +282,7 @@ function makeRimEditor(){
  }
  $('toRim').onclick=useTab;
  $('rimBare').onclick=()=>camera('socket');$('rimTry').onclick=()=>camera('trial');$('rimOriginal').onclick=()=>camera('original');
- $('rimClose').onclick=()=>{if(mode==='paint')modeSet(socketCam?'socket':'live');lookEyes()};
+ $('rimClose').onclick=lookEyes;
  $all('#rimPane button').forEach(b=>b.onclick=()=>turnPage(b.dataset.group));
  $all('#rimSide button').forEach(b=>b.onclick=()=>{clearTarget();side=b.dataset.target;sync();notifyEdge()});
  $('rimReset').onclick=()=>{remember();shapeEdit();for(const k of Object.keys(props))write(k,0);notifyEdge('已复位这条边的三个参数。');preview()};
@@ -292,7 +296,7 @@ function makeRimEditor(){
  return {
    init,draw,sync,useTab,saved,restore,modified,
    current:()=>copyOf(guide),
-   load:r=>{info=null;preset=null;guide=copyOf(r.recipe.lashGuide);if(guide&&!socketCam)guideEnabled=true},
+   load:(r,background)=>{if(!background){info=null;preset=null}if(!background?.newer)guide=copyOf(r.recipe.lashGuide);if(!background&&guide&&!socketCam)guideEnabled=true},
    undoLash:()=>{guide=copyOf(state.recipe.lashGuide);preset=null;resetGuides()},
    clear:()=>{guide=null;preset=null;resetGuides()},
    manual:k=>{if(info&&info.rim4.managed.includes(k))preset=null},

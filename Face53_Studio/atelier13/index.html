@@ -56,11 +56,11 @@
  <footer><button id="undo" title="撤销本次草稿中的一步">撤销</button><button id="redo">重做</button><button id="discard">放弃草稿</button><button id="zero">定型归零</button><button id="applyQuick" type="button" class="dark" hidden>检查并应用</button></footer>
 </section>
 <section class="stage">
- <div class="viewTop"><div id="disp" class="bar glass"><button data-mode="live" class="on">着色</button><button data-mode="gray">形体</button><button data-mode="wire">线框</button><button data-mode="heat">位移</button><button data-mode="paint">实拍</button></div>
+ <div class="viewTop"><div id="disp" class="bar glass"><button data-mode="live" class="on">着色</button><button data-mode="gray">形体</button><button data-mode="wire">线框</button><button data-mode="heat">位移</button></div>
  <button type="button" id="resetView" class="glass" hidden title="Home">重置视图</button><button class="glass" id="compare" title="按住显示载入时的普通基座">按住看基座</button></div>
  <div id="orbit">
- <canvas id="face" aria-label="当前真实面壳，拖动旋转"></canvas><img id="photo" hidden alt="实际提交的 Blender 头部预览">
- <span id="angle">0°</span><span id="note"></span>
+ <canvas id="face" aria-label="当前真实面壳，拖动旋转"></canvas>
+ <span class="metricKey" title="正交视平面标尺；正视时竖轴对应世界高度">标尺　10 cm 小格 · 100 cm 大格</span><span id="angle">0°</span><span id="note"></span>
  <div id="wait"><i></i><span id="what">载入基座</span></div>
  </div>
  <div class="angles" id="angles"></div>
@@ -90,11 +90,6 @@
  <div class="section">
  <div class="heading"><h3>几何复核</h3><small id="passed">等待</small></div>
  <dl id="report"></dl><p class="muted" id="memo"></p>
- </div>
- <div class="section">
- <div class="heading"><h3>七视角</h3><button id="photos" class="commit link">生成实拍</button></div>
- <div id="frames"></div>
- <p class="muted" id="renderHelp">材质实拍会调用本机 Blender。结果会保留到下一次提交。</p>
  </div>
  <section class="section fitting">
   <div class="heading"><h3>角色定稿</h3><small id="fitStatus">未处理</small></div>

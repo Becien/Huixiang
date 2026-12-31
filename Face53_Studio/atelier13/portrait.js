@@ -3,13 +3,12 @@ const $=id=>document.getElementById(id), $all=s=>[...document.querySelectorAll(s
 const el=(tag,text,cl)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cl)x.className=cl;return x}
 const angles=[-90,-60,-35,0,35,60,90],angle=a=>a>0?'+'+a+'°':a+'°'
 let state=null, draft={},raw={},native={},tab='basic',busy=false,compare=false,mode='live',current=null,orbit=null,
- seq=0,timer=0,toastTimer=0,shots=new Map(),undo=[],redo=[],lastDir='',faceFrame,marker=null
+ seq=0,timer=0,toastTimer=0,undo=[],redo=[],lastDir='',faceFrame,marker=null
 let socketCam=false;
 const standalone=!!window.HXManual;
 let editor=standalone&&new URLSearchParams(location.search).get('view')!=='face'?'body':'face';
 let bodyData=null,bodyFrame=null,bodyRequest=0,bodyPending='',bodyError='',faceTab='basic',bodyTab='body';
-const cameras={},bodyShots=new Map();
-const shotBank=()=>isBody()?bodyShots:shots;
+const cameras={};
 let faceMode='live',bodyMode='live';
 let nativeVisual=null,previewOrbit=null,previewEpoch=0,previewSerial=0,previewShown=0,previewPending=null,previewRunning=false,previewTimer=0,previewError='',previewMaterial='';
 let committedMaterial='';
@@ -44,17 +43,11 @@ function startAuto(){
    await waitDrag();
    if(state?.stamp!==stamp)throw Error('当前模型已被其他操作更新。');
    const newer=editRevision!==sentRevision;
-   const carry=newer?draftStep():null,beforeUndo=undo,beforeRedo=redo;
-   const styles=selectedStyles,family=selectedFamily;
+   // An acknowledgement is NOT a new workbench. Keep the live rail, its controls,
+   // and any edits made while the exact solve was in flight.
    holdVisual=true;waitForNewVisual=newer;
-   accept(rr,false);
-   undo=beforeUndo;redo=beforeRedo;
-   selectedStyles=styles;selectedFamily=family;
-   if(carry){
-     native=carry.native;draft=carry.draft;selectedStyles=carry.styling;selectedFamily=carry.family;
-     rimWidget.restore(carry.eye);items(true);
-     if(delta())queueNative();else waitForNewVisual=false;
-   }
+   accept(rr,false,{newer});
+   if(newer){if(delta())queueNative();else waitForNewVisual=false;}
    update();maybePresent();return true;
   }catch(e){
    autoError=e.message;holdVisual=false;waitForNewVisual=false;
@@ -134,6 +127,7 @@ function frameCurrent(){
 const bodyTabs=['body','bodyColor','edited'],faceTabs=['basic','nativeFace','rim','all','pair','faceColor','edited'];
 const layerLocked=()=>standalone&&!!state?.recipe?.lowerFace;
 const isBody=()=>standalone&&editor==='body';
+const nativeDefault=c=>c.toggle?!!c.initial:c.initial;
 const belongsBody=c=>['体型','胸型'].includes(c.tab);
 const colorBody=c=>c.tab==='色彩'&&c.group==='肌肤';
 async function loadBody(){
@@ -170,11 +164,6 @@ function setEditor(to,first=false){
   modeSet(faceMode);selectTab(faceTab);
  }
  view.reset();if(cameras[editor])Object.assign(view.o,cameras[editor]);
- if(mode==='paint'){
-   const image=shotBank().get(Math.round(view.o.yaw));
-   if(image)$('photo').src=image;else modeSet(isBody()?'gray':'live');
- }
- frames();
  if(state?.ready)present();
  update();
 }
@@ -217,7 +206,7 @@ async function runGuides(){
    if(data.stamp!==state.stamp||task.version!==guideVersion||!guideEnabled)continue;
    for(const m of Object.values(data.parts))m.double=true;
    trialMeshes[task.id]=data.parts;guideFails=0;present();
-   $('guideInfo').textContent='试戴件随眼眶变化，只在着色和试戴实拍中显示。自定睫带参数随配方保存，试戴件不写进素体。'
+   $('guideInfo').textContent='试戴件随眼眶变化，在着色模式中显示。自定睫带参数随配方保存，试戴件不写进素体。'
   }catch(e){
    if(task.version!==guideVersion)continue;
    delete trialMeshes[task.id];present();
@@ -229,7 +218,7 @@ async function runGuides(){
 }
 $('guides').onclick=()=>{
  if(busy||!state?.ready)return;
- guideEnabled=!guideEnabled;resetGuides();shots.clear();frames();
+ guideEnabled=!guideEnabled;resetGuides();
  if(guideEnabled)$('guideInfo').textContent='按当前眶缘生成试戴件…';
  modeSet('live');requestGuides();present();update()
 }
@@ -272,7 +261,7 @@ function update(){
  $('edited').textContent=(!count?'已同步':(count-rimWidget.modified())+' 项'+(rimWidget.modified()?' + 睫片':'')+'待应用')
  $('todo').textContent=!ready?'请先载入基座。':isNative?'原生改动要重建基座。请应用后观察实际外形。':
  count?'当前为形体预演。应用后会校正面壳及眉眼、耳朵和口腔。':'当前显示已提交的几何。可继续调整或导出。'
- $('note').textContent=compare?'本次普通基座':count?(isNative?'原生改动待重建':'定型预演 · 附件近似'):mode==='paint'?'Blender 实拍':mode==='live'?'实际提交 · 快速着色':'实际提交 · 素面'
+ $('note').textContent=compare?'本次普通基座':count?(isNative?'原生改动待重建':'定型预演 · 附件近似'):mode==='live'?'实际提交 · 快速着色':'实际提交 · 素面'
  $all('.commit').forEach(b=>b.disabled=busy||!ready||count>0)
  $('lashFile').disabled=busy||!ready||count>0||!state?.recipe?.lashGuide;
  $('lashFile').title=count?'请先检查并应用':!state?.recipe?.lashGuide?'请选择一款片状睫毛并应用':'另存当前中立睫片和参考头模';
@@ -287,7 +276,7 @@ function update(){
    $('applyQuick').hidden=true;$('apply').hidden=true;
    const resetGroup=isBody()?(tab==='bodyColor'?colorBody:belongsBody):null;
    $('zero').textContent=resetGroup?(tab==='bodyColor'?'肤色默认':'体型默认'):'定型归零';
-   if(resetGroup)$('zero').disabled=busy||!ready||!state.nativeControls.some(c=>resetGroup(c)&&native[c.id]!==c.initial);
+   if(resetGroup)$('zero').disabled=busy||!ready||!state.nativeControls.some(c=>resetGroup(c)&&native[c.id]!==nativeDefault(c));
    $('modeIntro').textContent=locked?'已应用保眼修形，当前体型和基础五官只读。进入「修脸 → 保眼修脸」先保存配方，再整层归零并等待自动更新，方可重调。':
       isBody()?'调整身高、比例、四肢、胸型与肤色，滑动后即时预演，停手后自动精确更新。':'基础五官、面部定型、眼眶与睫片。最后可进入「保眼修脸」固定眉眼后精修。';
    for(const b of $all('#items input,#items button'))b.disabled=locked;
@@ -302,18 +291,17 @@ function update(){
    if($('newModel'))$('newModel').disabled=busy;
    for(const b of $all('#tabs [data-tab]'))b.disabled=busy;
    if(autoError)$('note').textContent='自动应用失败 · '+autoError;
-   else if(mode==='paint')$('note').textContent=isBody()?'Blender 全身材质实拍':'Blender 面部材质实拍';
    else if(previewError)$('note').textContent='预演未完成：'+previewError;
    else if(count)$('note').textContent=(nativeVisual?'实时形变':'正在计算形变…')+(autoPromise?' · 后台精确更新中':previewPending||previewRunning?' · 更新中':' · 待自动核对');
    else if(isBody())$('note').textContent=bodyError?'全身预览读取失败：'+bodyError:!ready||bodyData?.stamp!==state?.stamp?'正在读取全身…':mode==='live'?(orbit?'原生材质 · 全身实时着色':'正在读取原生材质…'):'已应用全身 · 几何预览';
-   $('hint').textContent=mode==='paint'?'实拍来自当前提交，点角度查看': '中键旋转 · Shift+中键平移 · 滚轮/Ctrl+中键缩放 · Home 重置';
+   $('hint').textContent='中键旋转 · Shift+中键平移 · 滚轮/Ctrl+中键缩放 · Home 重置';
    $('todo').textContent=locked?$('todo').textContent:!ready?'请先等待底模载入。':count?(autoError?'自动精确应用未通过。请修改参数或撤销，当前草稿保留。':autoPromise?'后台正在生成并验证精确网格，仍可继续拖动。':'模型已实时预演，停手后自动精确验证。'):'当前模型已验证，可继续修改或保存。';
    $('ready').textContent=busy?'正在处理':autoError?'待修正':autoPromise?'后台应用中':count?'自动更新中':'已同步';
    for(const id of ['save','export'])$(id).disabled=busy||!ready;
  }
  if(socketCam)$('note').textContent+=' · 眼眶开口'
- if(!isBody()&&guideEnabled&&(mode==='paint'||mode==='live'))$('note').textContent+=' · 眉眼试戴'
- for(const b of $all('#disp button,#angles button,#frames button'))b.disabled=busy||!ready
+ if(!isBody()&&guideEnabled&&mode==='live')$('note').textContent+=' · 眉眼试戴'
+ for(const b of $all('#disp button,#angles button'))b.disabled=busy||!ready
 }
 async function run(label,task){
  if(busy)return
@@ -323,14 +311,11 @@ async function run(label,task){
  finally{busy=false;$('wait').hidden=true;update();if(standalone&&state?.ready&&delta()&&!layerLocked())preview()}
 }
 function modeSet(tag){
- if(tag!=='paint'&&socketCam!==(tag==='socket')){socketCam=tag==='socket';shots.clear();frames()}
- if(isBody()&&!['live','gray','wire','paint'].includes(tag))tag='live';
+ socketCam=tag==='socket';
+ if(isBody()&&!['live','gray','wire'].includes(tag))tag='live';
  mode=tag;$all('#disp button').forEach(b=>b.classList.toggle('on',b.dataset.mode===tag))
- $('face').hidden=tag==='paint';$('photo').hidden=tag!=='paint'
- $('compare').style.visibility=tag==='paint'?'hidden':''
- $('hint').textContent=tag==='paint'?'点击角度查看已提交模型的材质实拍':tag==='heat'?'蓝灰为低响应　橙红为高响应　双击复位':'拖动旋转　滚轮缩放　Shift 拖动平移　双击复位'
- $('angle').hidden=tag==='paint'
- view.o.wire=tag==='wire'
+ $('hint').textContent=tag==='heat'?'蓝灰为低响应　橙红为高响应　双击复位':'拖动旋转　滚轮缩放　Shift 拖动平移　双击复位'
+ view.o.wire=tag==='wire';view.o.clay=tag==='gray'||tag==='wire'||tag==='socket';
  update()
 }
 function present(){
@@ -381,7 +366,7 @@ function dataList(){
    if(tab==='nativeFace')return n.filter(c=>c.tab==='脸部');
    if(tab==='faceColor')return n.filter(c=>c.tab==='色彩'&&!colorBody(c));
    if(tab==='edited'){
-     const edited=n.filter(c=>state.native[c.id]!==native[c.id]);
+     const edited=n.filter(c=>native[c.id]!==nativeDefault(c));
      return isBody()?edited.filter(c=>belongsBody(c)||colorBody(c)):
        [...state.controls.filter(c=>draft[c.id]||state.recipe.values[c.id]),...edited.filter(c=>!belongsBody(c)&&!colorBody(c))];
    }
@@ -392,13 +377,16 @@ function dataList(){
  if(tab==='edited')return [...state.controls.filter(c=>draft[c.id]||state.recipe.values[c.id]),...state.nativeControls.filter(c=>state.native[c.id]!==native[c.id]).map(c=>({...c,isNative:true,name:c.label,description:c.group}))]
  return state.controls
 }
-function selectTab(k){
- tab=k;$all('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('search').value=''
+function selectTab(k,background=false){
+ tab=k;$all('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(!background)$('search').value=''
  if(!state?.ready)return
  rimWidget.sync();if(tab==='rim')return
- const list=dataList()
- $('group').replaceChildren(new Option('所有部位',''),...[...new Set(list.map(c=>c.tab))].map(k=>new Option(k,k)))
- items();if(standalone)update()
+ const list=dataList(),group=$('group'),groups=[...new Set(list.map(c=>c.tab))],which=background?group.value:'';
+ if(JSON.stringify([...group.options].map(o=>o.value))!==JSON.stringify(['',...groups]))
+   group.replaceChildren(new Option('所有部位',''),...groups.map(k=>new Option(k,k)));
+ group.value=groups.includes(which)?which:'';
+ items(background,background);if(standalone)update()
 }
 function draftStep(){
  return {draft:{...draft},native:{...native},styling:JSON.parse(JSON.stringify(selectedStyles)),family:selectedFamily,eyeSettings:rimWidget.saved(),notice:[$('desc').textContent,$('focus').textContent]}
@@ -433,7 +421,6 @@ function editPair(multiplier){
 }
 function lookEyes(){
  if(busy||!state?.ready)return
- if(mode==='paint')modeSet(socketCam?'socket':'live')
  const m=state.mesh,face=$('face')
  const frame=HXView.frame([...m.Eye_L.v,...m.Eye_R.v])
  const unit=Math.min(face.clientWidth,face.clientHeight)
@@ -461,13 +448,23 @@ function removeGroup(key){
  }
  syncDesign()
 }
-function items(preserve=false){
+let railLayout='',railPaint=[];
+function items(preserve=false,background=false){
  if(tab==='rim'){rimWidget.sync();return}
  if(!state?.ready)return
  let list=dataList(),key=$('search').value.trim().toLowerCase(),grp=$('group').value
  if(key&&tab==='basic')list=state.controls
  list=list.filter(c=>(!grp||c.tab===grp)&&(!key||(c.name+' '+c.tab+' '+c.id).toLowerCase().includes(key)))
- const box=$('items'),was=box.scrollTop;box.replaceChildren()
+ const box=$('items'),was=box.scrollTop;
+ const layout=JSON.stringify([editor,tab,list.map(c=>[c.id,c.name,c.tab,c.min,c.max,c.initial,c.toggle])]);
+ if(preserve&&layout===railLayout){
+   for(const paint of railPaint)paint(background);
+   return;
+ }
+ const active=box.contains(document.activeElement)?document.activeElement:null;
+ const focusKey=active?.closest('[data-field]')?.dataset.field,role=active?.type,editText=active?.value;
+ box.replaceChildren();railLayout=layout;railPaint=[];
+
  $('count').textContent=list.length+' 项'
  if(!list.length)box.append(el('p',tab==='edited'?'尚无改动。':'此分区没有符合条件的控制。','muted'))
  if(tab==='native')box.append(el('p','在此调整身高、胸型、四肢、基础五官与颜色。点击「应用」后才会重建实际形体。联机模式可用「全身」查看。','muted'))
@@ -476,8 +473,8 @@ function items(preserve=false){
  for(const part of order){
   box.append(el('div',part,'cat'))
   for(const c of list.filter(v=>v.tab===part)){
-   let key=c.id,rawNative=!!c.isNative,values=rawNative?native:draft
-   const val=()=>values[key]??0
+   let key=c.id,rawNative=!!c.isNative,values=()=>rawNative?native:draft
+   const val=()=>values()[key]??0
    let init=rawNative?c.initial:0,lo=rawNative?c.min:-1,hi=rawNative?c.max:1
    let line=el('div',null,'control'),head=el('div',null,'t'),title=el('label',c.name)
    let slider=el('input'),num=el('input'),reset=el('button','↺')
@@ -487,15 +484,16 @@ function items(preserve=false){
    line.dataset.field=c.id;line.onpointerenter=line.onfocusin=()=>explain(c)
    if(c.toggle){
     slider.type='checkbox';slider.checked=!!val();head.append(slider,reset);line.append(head)
-    slider.onchange=()=>{explain(c);remember();values[key]=slider.checked;preview()}
+    railPaint.push(()=>{slider.checked=!!val()});
+    slider.onchange=()=>{explain(c);remember();values()[key]=slider.checked;preview()}
    }else{
     const minStep=rawNative?1:.001
     for(let v of [slider,num]){v.min=lo;v.max=hi;v.step=minStep;v.setAttribute('aria-label',c.name+(v===num?'数值':''))}
     let span=limits[key]
     if(span){slider.min=Math.min(val(),span[0]);slider.max=Math.max(val(),span[1]);num.title='数字框可输入完整范围，组合需复核。'}
     slider.type='range';num.type='number';num.className='number'
-    function paint(){
-      let n=Number(val());num.value=rawNative?n:Number(n.toFixed(4));slider.value=n
+    function paint(keepTyping=false){
+      let n=Number(val());if(!keepTyping||document.activeElement!==num)num.value=rawNative?n:Number(n.toFixed(4));slider.value=n
       if(span){slider.min=Math.min(+slider.min,n);slider.max=Math.max(+slider.max,n);slider.value=n}
       let a=100*(n-slider.min)/(slider.max-slider.min),b=100*(init-slider.min)/(slider.max-slider.min)
       slider.style.setProperty('--l',Math.min(a,b)+'%');slider.style.setProperty('--r',Math.max(a,b)+'%')
@@ -503,23 +501,27 @@ function items(preserve=false){
       num.style.color=limits[key]&&(n<limits[key][0]||n>limits[key][1])?'var(--rust)':''
     }
     slider.onpointerdown=()=>{remember();marker=key}
-    slider.oninput=()=>{explain(c);if(marker!==key){remember();marker=key}removeGroup(key);values[key]=Number(slider.value);paint();preview()}
+    slider.oninput=()=>{explain(c);if(marker!==key){remember();marker=key}removeGroup(key);values()[key]=Number(slider.value);paint();preview()}
     slider.onchange=()=>marker=null
-    num.onchange=()=>{explain(c);let n=num.valueAsNumber;if(!isFinite(n))return paint();remember();removeGroup(key);values[key]=Math.max(lo,Math.min(hi,rawNative?Math.round(n):n));paint();preview()}
-    paint();head.append(num,reset);line.append(head,slider)
+    num.onchange=()=>{explain(c);let n=num.valueAsNumber;if(!isFinite(n))return paint();remember();removeGroup(key);values()[key]=Math.max(lo,Math.min(hi,rawNative?Math.round(n):n));paint();preview()}
+    paint();railPaint.push(paint);head.append(num,reset);line.append(head,slider)
    }
-   reset.onclick=()=>{explain(c);remember();removeGroup(key);values[key]=c.toggle?!!init:init;refresh()}
+   reset.onclick=()=>{explain(c);remember();removeGroup(key);values()[key]=c.toggle?!!init:init;refresh()}
    if(tab==='pair')line.append(el('div',c.description,'pairHint'))
    box.append(line)
   }
  }
  if(layerLocked())for(const b of box.querySelectorAll('input,button'))b.disabled=true;
+ if(preserve&&focusKey){
+   const row=[...box.querySelectorAll('[data-field]')].find(r=>r.dataset.field===focusKey);
+   const target=row&&[...row.querySelectorAll('input,button')].find(e=>e.type===role);
+   if(target){if(background&&role==='number')target.value=editText;target.focus({preventScroll:true})}
+ }
  box.scrollTop=preserve?was:0
 }
 function preview(){
  if(layerLocked())return;
  clearTransientError()
- if(mode==='paint')modeSet(socketCam?'socket':'live')
  $('half').hidden=true;update()
  let id=++seq;clearTimeout(timer)
  if(standalone){editRevision++;autoError='';if(delta()){queueNative();scheduleAuto();return}cancelNative();current=null;holdVisual=false;waitForNewVisual=false;requestGuides();present();redrawSide();update();return}
@@ -539,55 +541,28 @@ function details(){
  $('passed').textContent=h.cold_read?'已重开核对':'等待核对'
  $('memo').textContent='对照本次普通基座。UV、骨权和网格索引已复核。'
 }
-function accept(r,reframe=false){
+function accept(r,reframe=false,background=null){
  if(!r.ready)return
  if(r.recipe?.lowerFace&&!standalone){draft={...raw};native={...(state?.native||{})};detailExit=true;location.replace('/lower?token='+encodeURIComponent(window.HXT));return}
  resetGuides()
  orbit=null
  if(standalone){cancelNative();HXManual.setCommitted(!!r.manualUnsaved);if(reframe||!state){bodyFrame=null;faceFrame=null;holdVisual=false;waitForNewVisual=false;}}
- rimWidget.load(r);
- seq++;state=r;if(!standalone||reframe||!bodyData)bodyData=null;bodyPending='';++bodyRequest;raw=r.recipe.values;native={...r.native};draft={...raw};undo=[];redo=[];compare=false;current=null;marker=null;shots.clear();bodyShots.clear()
+ rimWidget.load(r,background);
+ seq++;state=r;if(!standalone||reframe||!bodyData)bodyData=null;bodyPending='';++bodyRequest;raw=r.recipe.values;
+ if(!background?.newer){native={...r.native};draft={...raw}}
+ if(!background){undo=[];redo=[];marker=null}
+ compare=false;current=null;
  r.skin=[];r.roles.forEach((v,i)=>{if(v===10)r.skin.push(...r.mesh.Face.t.slice(i*3,i*3+3))})
  if(!standalone||!faceFrame)faceFrame=HXView.frame(r.baseline.Face.v)
- committedMaterial=materialKey(native)
+ committedMaterial=materialKey(r.native)
  $('name').textContent=({Base:'原始基座'})[r.label]||r.label
  $('hint2').textContent='身高参数 '+r.native.CustomizeHeight+'　·　定型 '+Object.keys(raw).length+' 项'+(r.recipe.lashGuide?' + 睫片':'')+'　·　'+('配方 '+r.recipe.version)
  $('half').hidden=true
- $('desc').textContent='选择一个控制查看作用范围。';$('focus').textContent='';
- if(mode==='paint')modeSet(socketCam?'socket':'live')
- selectTab(tab);details();if(isBody())loadBody();present();frames();update();message('');reloadDesign(r.stamp);requestGuides()
+ if(!background){$('desc').textContent='选择一个控制查看作用范围。';$('focus').textContent=''}
+ selectTab(tab,!!background);details();if(isBody())loadBody();present();update();message('');reloadDesign(r.stamp,!!background);requestGuides()
  api('surface',standalone?{stamp:r.stamp,known:HXOrbit.knownTextures()}:{stamp:r.stamp}).then(v=>HXOrbit.setup(r,v)).then(loaded=>{
     if(state?.stamp===r.stamp){orbit=loaded;maybePresent();update()}
  }).catch(error=>{if(state?.stamp===r.stamp){if(!standalone&&mode==='live')modeSet('gray');message('原生着色读取失败。'+error.message)}})
-}
-async function capture(yaw){
- const bank=shotBank();
- if(bank.has(yaw))return bank.get(yaw)
- const res=isBody()?await api('body_render',{stamp:state.stamp,yaw,size:896}):await api('render',{stamp:state.stamp,yaw,size:768,trial:guideEnabled,socket:socketCam})
- if(res.stamp!==state.stamp)throw Error('状态已变化。')
- bank.set(yaw,res.image);frames()
- return res.image
-}
-function showShot(yaw){
- $('photo').src=shotBank().get(yaw);modeSet('paint');view.yaw(yaw);$('note').textContent=(isBody()?'Blender 全身材质实拍　':socketCam?'Blender 裸眶实拍　':guideEnabled?'Blender 试戴实拍　':'Blender 实拍　')+angle(yaw)
-}
-async function shot(yaw){
- if(!state?.ready||busy)return
- if(delta()){
-   if(!standalone){tell('请先检查并应用草稿，再生成材质实拍。');return}
-   if(!await settleAuto())return;
- }
- if(shotBank().has(yaw))return showShot(yaw)
- await run('Blender 正在渲染 '+angle(yaw),async()=>{await capture(yaw);showShot(yaw)})
-}
-function frames(){
- $('frames').replaceChildren()
- for(const a of angles){
-   const b=el('button');b.title=angle(a)
-   if(shotBank().has(a)){let img=el('img');img.alt=angle(a);img.src=shotBank().get(a);b.append(img)}
-   else b.append(el('span',angle(a)))
-   b.onclick=()=>shot(a);$('frames').append(b)
- }
 }
 function guardReplace(){
  if(standalone)return HXManual.guardReplace()
@@ -651,7 +626,7 @@ $('zero').onclick=()=>{
  remember();
  if(isBody()){
   const scope=tab==='bodyColor'?colorBody:belongsBody;
-  for(const c of state.nativeControls.filter(scope))native[c.id]=c.initial;
+  for(const c of state.nativeControls.filter(scope))native[c.id]=nativeDefault(c);
   $('desc').textContent='已将本组原生控制恢复默认值，其他分区草稿保留。请检查后应用。';$('focus').textContent='';refresh();return;
  }
  $('desc').textContent='已复位定型控制和自定睫片。';$('focus').textContent='';resetDesignSelection();rimWidget.clear();draft={};refresh()
@@ -660,23 +635,15 @@ $('undo').onclick=()=>historyStep(undo,redo);$('redo').onclick=()=>historyStep(r
 $('group').onchange=()=>items();$('search').oninput=()=>items()
 $all('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab==='rim'?rimWidget.useTab():selectTab(b.dataset.tab))
 $all('[data-mode]').forEach(b=>b.onclick=()=>{
- if(b.dataset.mode==='paint')return shot(Math.round(view.o.yaw))
  modeSet(b.dataset.mode);present()
 })
 for(const a of angles){
  let b=el('button',angle(a));b.dataset.angle=a
- b.onclick=()=>mode==='paint'?shot(a):view.yaw(a)
+ b.onclick=()=>view.yaw(a)
  $('angles').append(b)
 }
 $('compare').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);compare=true;requestGuides();present();update()}
 $('compare').onpointerup=$('compare').onpointercancel=$('compare').onlostpointercapture=()=>{compare=false;requestGuides();present();update()}
-$('photos').onclick=async()=>run('生成七视角',async()=>{
- for(const a of [0,35,-35,60,-60,90,-90]){
-  $('what').textContent='生成材质实拍　'+angle(a)+'　·　已完成 '+angles.filter(a=>shotBank().has(a)).length+'/7'
-  await capture(a)
- }
- showShot(0);tell('已生成本次提交的七视角材质实拍。')
-})
 $('open').onclick=async()=>{
  let st=await run('读取本机配方',async()=>api('state'))
  if(!st)return
@@ -827,26 +794,30 @@ function shapeReport(r){
  }
  here.append(line,svg,el('div','已提交的原生眶缘 · 灰色为当前基座。外角倾斜 '+a.eyes.map(e=>e.tilt.toFixed(1)+'°').join(' / ')+'。','_sub'));
  const plot=el('div');plot.id='sideGraph';here.append(plot);redrawSide();
- $('eyeLooks').replaceChildren();$('profileLooks').replaceChildren();
+ const old=new Map($all('.lookSet button').map(b=>[b.dataset.kind,b]));
  for(const type of r.presets){
+   if(old.has(type.id)){old.delete(type.id);continue}
    const b=el('button');b.type='button';b.title=type.about;b.dataset.kind=type.id;
    if(type.family==='eye')b.append(quickIcon(type.id));
-   b.append(el('span',type.label));b.onclick=()=>applyGroup(type);
+   b.append(el('span',type.label));b.onclick=()=>applyGroup(eyeReport?.presets.find(v=>v.id===type.id));
    $(type.family==='eye'?'eyeLooks':'profileLooks').append(b)
  }
+ for(const b of old.values())b.remove();
  $('lookHelp').textContent='图标为示意，选择后可预演与撤销。实测值跟随检查通过的网格更新。';
  syncDesign();
 }
-function reloadDesign(stamp){
- eyeReport=null;selectedStyles={};selectedFamily=null;
- $('takeWeight').value='100';$('strengthValue').value='100%';
- $('eyeLooks').replaceChildren();$('profileLooks').replaceChildren();
- $('lookGuide').textContent='正在读取原生眶缘…';
+function reloadDesign(stamp,background=false){
+ if(!background){
+   eyeReport=null;selectedStyles={};selectedFamily=null;
+   $('takeWeight').value='100';$('strengthValue').value='100%';
+   $('eyeLooks').replaceChildren();$('profileLooks').replaceChildren();
+   $('lookGuide').textContent='正在读取原生眶缘…';
+ }
  const marker=state.recipe.ordinary.native_preset.huixiang_finish;
  $('fitStatus').textContent=marker?(marker.mode==='flat'?'平胸设计':'已调整一次'):state.pending_fit?'等待定稿':'原样保留';
  $('fitSummary').textContent=marker?'本配方已记录定稿。再次导出保留现有数值，调整明细可回查。':'定稿时胸型页数值 × 1.2。平胸设计保留原值。原样导出适合基座与旧配方。';
  api('review',{stamp}).then(answer=>{
-   if(state.stamp===stamp){eyeReport=answer;shapeReport(answer);rimWidget.init(answer)}
+   if(state.stamp===stamp){eyeReport=answer;shapeReport(answer);rimWidget.init(answer,background)}
  }).catch(e=>{if(state.stamp===stamp)$('lookGuide').textContent='该基座暂时不能测量。'+e.message})
 }
 $('profileSee').onclick=()=>{modeSet('live');view.reset();view.yaw(90);present()};

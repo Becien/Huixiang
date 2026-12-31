@@ -27,14 +27,14 @@
    </div>
    <div id="well">
     <canvas id="canvas" aria-label="当前已定型或正在调整的肖像"></canvas>
-    <img id="still" alt="当前提交的 Blender 单帧" hidden>
-    <div class="over top"><span id="pose">正视</span><span class="badge" id="live"></span></div>
-    <div class="over bottom"><button id="compare" title="暂时切换到本轮修形之前的已提交面部">按住看起点</button><button id="center">视图复位</button><button id="exitPhoto" hidden>返回三维</button></div>
+
+    <span class="metricKey" title="正交视平面标尺；正视时竖轴对应世界高度">标尺　10 cm 小格 · 100 cm 大格</span><div class="over top"><span id="pose">正视</span><span class="badge" id="live"></span></div>
+    <div class="over bottom"><button id="compare" title="暂时切换到本轮修形之前的已提交面部">按住看起点</button><button id="center">视图复位</button></div>
     <div id="wait"><i></i><b id="waitText">正在读取本机样本</b></div>
    </div>
    <div class="bottomBlock">
     <div class="angles" id="angleList"></div>
-    <div class="foot"><span id="hint">拖动旋转　滚轮缩放　Shift 拖动平移</span><button id="shoot" class="link">当前角度实拍 ↗</button></div>
+    <div class="foot"><span id="hint">拖动旋转　滚轮缩放　Shift 拖动平移</span></div>
    </div>
  </section>
  <aside>
@@ -45,9 +45,6 @@
   <table><thead><tr><th>距离 mm / 角度 °</th><th>起点</th><th>当前</th></tr></thead><tbody id="measures"></tbody></table>
   <div class="panelHead"><h2>锁定检查</h2><span id="proofTag">尚未调整</span></div>
   <div class="proof"><div class="evidence" id="evidence"></div><p id="proofHint"></p></div>
-  <div class="panelHead"><h2>实拍对照</h2><button class="link" id="seven">生成七视角</button></div>
-  <div id="thumbs"></div>
-  <p class="muted" id="cameraHelp">实拍采用本机 Blender 正交镜头。请先应用草稿。20° 看软颊，45° 看颧面，60° 看鼻颊交界，90° 看鼻、唇与颏。</p>
   <div id="output" hidden><span id="outText"></span><button class="link" id="copy">复制位置</button></div>
  </aside>
 </main>

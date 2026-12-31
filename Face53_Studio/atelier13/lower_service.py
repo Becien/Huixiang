@@ -72,7 +72,9 @@ def edit(session,stamp,values=None,*,width_mm=None,replace=False,commit=False,me
                 anchor_sha=base['report']['all_positions_sha']['Face'],width_range_mm=field.width_range(),
                 predicted_peak_mm=float(np.linalg.norm(field.q-face,axis=1).max()),
                 protected_vertices=int(field.lock.sum()),corner_limit=field.corner_limit(opts),correction_applied=False)
-            if mesh:result.update(face=face.round(5).ravel().tolist(),fangs=fangs.round(5).ravel().tolist())
+            if mesh:
+                from native53.neck_retopo import refit_face
+                result.update(face=refit_face(face).round(5).ravel().tolist(),fangs=fangs.round(5).ravel().tolist())
             return result
         session._check(base);session._check(stage)
         ceiling=field.corner_limit(opts)

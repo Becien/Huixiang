@@ -8,10 +8,27 @@ import numpy as np
 from types import SimpleNamespace
 from atelier13.session import Portrait
 from atelier13.native_preview import preview
+from native53.neck_retopo import refit_face,retile_face
 def main():
     with tempfile.TemporaryDirectory(prefix='hx-native-preview-') as tmp:
         p=Portrait(SimpleNamespace(work=Path(tmp),blender=os.getenv('BLENDER_BIN',r'D:\steam\steamapps\common\Blender\blender.exe')))
         p.start();status=p.status()
+        # Browser topology and both preview values are derived from the actual
+        # committed cage. The solver continues to use canonical source IDs.
+        import base64
+        atlas=json.loads((ROOT/'atelier13/viewport_uv.json').read_text(encoding='utf8'))
+        data=p.status(mesh=True)
+        stage=p.current['stage'];face=stage['mesh']['Face'];old=stage['mesh']['t_Face']
+        tri,_=retile_face(old)
+        assert np.array_equal(np.asarray(data['mesh']['Face']['t']).reshape(-1,3),tri)
+        assert np.array_equal(np.asarray(atlas['Face']['indices']).reshape(-1,3),tri)
+        assert np.max(abs(np.asarray(data['mesh']['Face']['v']).reshape(-1,3)-refit_face(face)))<1e-5
+        draft=p.draft(status['stamp'],{})
+        assert np.max(abs(np.asarray(draft['xyz']).reshape(-1,3)-refit_face(face)))<1e-5
+        from atelier13.lower_service import edit
+        protected=edit(p,status['stamp'],{},mesh=True)
+        assert np.max(abs(np.asarray(protected['face']).reshape(-1,3)-refit_face(face)))<1e-5
+        print('PASS cage preserved; Face status, atlas, draft and protected-face preview agree',flush=True)
         nums={'CustomizeHeight':169,'CustomizeShoulder':65,'CustomizeThighsLength':63,'CustomizeEyeSize':70,'Form.NoseDepth':58,'CustomizeBoobs':43}
         for n in nums:
             t=time.perf_counter()
@@ -25,7 +42,7 @@ def main():
         with np.load(f,allow_pickle=False) as z:
             for n,o in d['mesh'].items():
                 a=np.asarray(o['v']).reshape(-1,3)
-                delta=np.linalg.norm(a-z[n],axis=1)
+                delta=np.linalg.norm(a-(refit_face(z[n]) if n=='Face' else z[n]),axis=1)
                 print(n,'RMS',float(np.sqrt(np.mean(delta**2))),'peak mm',delta.max(),flush=True)
                 assert float(delta.max())<.002, (n,delta.max())
         t=time.perf_counter();s=p.status()

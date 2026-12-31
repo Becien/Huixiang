@@ -43,7 +43,7 @@ def main():
     scene['native53_preview_profile']='native_original_math'
     scene['native53_material_plan_json']=json.dumps(plan,ensure_ascii=False)
     measure=measure_geometry(ev)
-    identity={'source_fbx_sha256':scene['native53_source_sha256'],'native_preset':preset,'implementation':'native53-offline-source-v1'}
+    identity={'source_fbx_sha256':scene['native53_source_sha256'],'native_preset':preset,'surfaceRevision':ev['source']['surface_revision'],'implementation':'native53-offline-source-v1'}
     rig_profile=ev['source']['rig_profile']
     if rig_profile=='human89':identity.update(implementation='native89-offline-source-v1',rigProfile=rig_profile,rigData_sha256=ev['source']['rig_data_sha256'])
     fit=('N53PORT-' if rig_profile=='human53' else 'N89PORT-')+hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:32]

@@ -129,7 +129,7 @@ def fit_extra_joints(source,pose,body_world=None,basis=False):
             elif body_world is not None:
                 influence=np.where(body["bone_indices"]==i,body["bone_weights"],0.).sum(1)
                 if influence.sum()>1e-8:
-                    residual=body_world-(raw@T[:3,:3].T+T[:3,3])
+                    residual=body_world[:17497]-(raw[:17497]@T[:3,:3].T+T[:3,3]);influence=influence[:17497]
                     full[i,:3,3]+=np.average(residual,axis=0,weights=influence)
     local=np.array([full[i] if p<0 else np.linalg.solve(full[p],full[i]) for i,p in enumerate(P)])
     # Preserve native 53 local/model distinction (root).

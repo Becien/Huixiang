@@ -170,7 +170,7 @@ def _cleanup(before,owned_scenes):
                 if obj.as_pointer() not in before[k] and obj.users==0:collection.remove(obj)
 
 def render_native_preview(context,output_path,view='front',size=768,frame='face',shader_profile=None,
-                          *,basis=False,clay=False,parts=True,hide_parts=None,skin_overlay=None,setup_extras=None):
+                          *,basis=False,clay=False,parts=True,hide_parts=None,skin_overlay=None,setup_extras=None,geometry_transform=None):
     """Render truthful native preview-only modes without committing model edits.
     The same camera (derived BEFORE switching scene) is used to compare basis
     against the current customized original+extension model.
@@ -229,6 +229,7 @@ def render_native_preview(context,output_path,view='front',size=768,frame='face'
             render_scene,mapping=_copy_current(original);scenes.append(render_scene)
             win.scene=render_scene
             objs={o.get('native53_role') or o.name.split('.')[0]:o for o in mapping.values() if o.type=='MESH'}
+            if geometry_transform is not None:geometry_transform(objs)
             if clay:
                 plan=M.material_plan(p,clay=True)
                 M.bind_blender_materials(objs,plan,preview=True)

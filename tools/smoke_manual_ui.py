@@ -103,7 +103,7 @@ if __name__=='__main__':
     p,t,url,host=start(qa/'first',work)
     try:
         ready(t);spin(lambda:t.js("editor==='body' && mode==='live' && !!view.meshes.Body?.look"))
-        check(t.js("state.health.bones===89 && view.meshes.Body.v.length/3===17497 && document.getElementById('apply').hidden"),'default body')
+        check(t.js("state.health.bones===89 && view.meshes.Body.v.length/3===17515 && document.getElementById('apply').hidden"),'default body')
         log('PASS actual textured full-body default, hidden mandatory Apply, 89 bones')
         initial=t.js('[view.o.yaw,view.o.pitch,view.o.dx,view.o.dy,view.o.zoom]')
         drag_camera(t,'left');check(t.js('[view.o.yaw,view.o.pitch,view.o.dx,view.o.dy,view.o.zoom]')==initial,'left drag')

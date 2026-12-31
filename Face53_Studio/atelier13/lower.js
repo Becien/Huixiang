@@ -7,12 +7,11 @@ const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>v!==0))
 const labels={Base:'原始 Base'}
 const groups={cheek:['颊面与鼻形',['innerCheek','outerCheek','cheekWidth','noseLift','noseBase','nosePoint']],mouth:['口唇',['lipWidth','cornerDepth','lipLift','lipForward','chinFold']],jaw:['下颌与颏底',['chinLength','jawTurn','chinReach','chinRound','underChin']]}
 const active=['Eye_L','Eye_R','DarkCircle','Brows','Lashes']
-const angles=[-90,-60,-45,-35,-20,0,20,35,45,60,90],seven=[0,-35,35,-60,60,-90,90]
+const angles=[-90,-60,-45,-35,-20,0,20,35,45,60,90]
 const format=x=>(x>0?'+':'')+x+'°'
 let stage=null,desc={},tab='all',mode='trial',draft={},back=[],forward=[],pending=null,rebuild=null,tryOn=null,holding=false
-let timer=0,noticeTimer=0,busy=false,serial=0,stampTicket=0,picture=null,lastPath='',move=null,diagnostic=null,dirtyPreview=false
+let timer=0,noticeTimer=0,busy=false,serial=0,stampTicket=0,lastPath='',move=null,diagnostic=null,dirtyPreview=false
 let targetWidth='',controls=new Map(),lastFocus=null,limit=1
-const files=new Map()
 let autoTimer=0,autoPromise=null,autoError='',editRevision=0,autoPaused=false;
 let previewPending=null,previewBusy=false,previewVersion=0,previewShown=0,previewTimer=0;
 const sliderPointers=new Set();
@@ -77,7 +76,7 @@ async function replaceAfterAuto(){
  autoPaused=false;autoError='';
 }
 const view=new HXView.View($('canvas'),o=>{
- if(picture!==null)return
+
  $('pose').textContent=format(Math.round(o.yaw))+'　俯仰 '+Math.round(o.pitch)+'°　'+o.zoom.toFixed(2)+'×'
  mark('angleList','angle',Math.round(o.pitch)===0?Math.round(o.yaw):999)
 })
@@ -101,18 +100,17 @@ function loading(){
  $('sliders').inert=waiting;$('groups').inert=waiting
  $('undo').disabled=waiting||!back.length;$('redo').disabled=waiting||!forward.length
  $('reset').disabled=waiting||!Object.keys(draft).length
- $('discard').disabled=waiting||!activeDraft;$('compare').disabled=waiting||picture!==null
+ $('discard').disabled=waiting||!activeDraft;$('compare').disabled=waiting
  $('open').disabled=busy;$('commit').disabled=waiting||!activeDraft;if(manual)$('commit').hidden=true
- $('exactExport').disabled=waiting||(activeDraft&&!manual);$('save').disabled=waiting||(activeDraft&&!manual);if($('newModel'))$('newModel').disabled=busy;$('shoot').disabled=$('seven').disabled=waiting||activeDraft
- $('thumbs').inert=waiting;$('looks').inert=waiting;$('angleList').inert=waiting;$('center').disabled=waiting
+ $('exactExport').disabled=waiting||(activeDraft&&!manual);$('save').disabled=waiting||(activeDraft&&!manual);if($('newModel'))$('newModel').disabled=busy
+ $('looks').inert=waiting;$('angleList').inert=waiting;$('center').disabled=waiting
  $('modeHint').textContent=manual?(saved?'已应用保眼修形：体型与基础五官可查看但暂不可修改。需重调时，请先保存配方，再整层归零，等待自动更新完成。':'这里只精修脸型。可切换到体型或修脸；未应用的专项草稿会留待返回。'):(saved?'已应用保眼修形。请先保存配方、整层归零并应用，再返回综合定型。':'这里只精修脸型，体型请返回综合定型。');
  $('status').textContent=busy?'处理中':!stage?'载入底脸':manual&&autoError?'待修正':manual&&autoPromise?'后台应用中':activeDraft?(manual?'自动更新中':'草稿 '+altered().length+' 项'):saved?'已应用 · 复开通过':'已固定起点'
  $('status').style.color=activeDraft?'var(--rust)':''
- $('live').textContent=holding?'保护基准':picture!==null?'Blender 实拍':manual&&autoError?'自动应用未通过':!activeDraft?'实际提交':dirtyPreview?'正在预演…':manual?'实时精修 · 自动核对':'草稿 · 待校正'
+ $('live').textContent=holding?'保护基准':manual&&autoError?'自动应用未通过':!activeDraft?'实际提交':dirtyPreview?'正在预演…':manual?'实时精修 · 自动核对':'草稿 · 待校正'
  $('resultTitle').textContent=activeDraft?'未校正草稿':'实际提交'
  $('compare').classList.toggle('on',holding)
- $('compare').hidden=$('center').hidden=picture!==null;$('exitPhoto').hidden=picture===null
- $('hint').textContent=picture===null?(manual?'中键旋转 · Shift+中键平移 · 滚轮/Ctrl+中键缩放 · Home 重置':'拖动旋转　滚轮缩放　Shift 拖动平移'):'实拍来自已提交网格，点角度继续核对'
+ $('hint').textContent=manual?'中键旋转 · Shift+中键平移 · 滚轮/Ctrl+中键缩放 · Home 重置':'拖动旋转　滚轮缩放　Shift 拖动平移'
 }
 async function run(text,task){
  if(busy)return
@@ -209,7 +207,7 @@ async function applyTarget(){
  }else alertText('唇宽预演为 '+answer.measurements.lip_width_mm.toFixed(3)+' mm。请检查后应用。')
 }
 function requestDraft(){
- $('toast').hidden=true;exitPhoto(false);if(manual){queuePrediction();return}pending=null;diagnostic=null
+ $('toast').hidden=true;if(manual){queuePrediction();return}pending=null;diagnostic=null
  let id=++serial;clearTimeout(timer);dirtyPreview=dirty();loading()
  if(!dirtyPreview){limit=stage.corner_limit;showLimit();targetWidth='';if($('width')){$('width').value='';$('width').placeholder=stage.measurements.lip_width_mm.toFixed(3)}show();return}
  timer=setTimeout(async()=>{
@@ -221,7 +219,6 @@ function requestDraft(){
  },42)
 }
 function usePrediction(a){
- exitPhoto(false)
  dirtyPreview=false;limit=a.corner_limit;showLimit()
  pending=dirty()?{...stage.mesh,Face:{...stage.mesh.Face,v:a.face},Fangs:{...stage.mesh.Fangs,v:a.fangs}}:null
  diagnostic=pending?a.measurements:null
@@ -232,7 +229,7 @@ function show(){
  if(!stage)return
  const selected=holding?stage.baseline:pending||stage.mesh,q=selected.Face.v
  const obj={Face:{v:q,t:stage.skin,rgb:[247,219,202]},PointedEars:{...selected.PointedEars,double:true}}
- let draw=obj;view.o.wire=mode==='wire'
+ let draw=obj;view.o.wire=mode==='wire';view.o.clay=mode==='clay'||mode==='wire'
  if((mode==='native'||mode==='trial')&&rebuild){
     draw=rebuild(selected,null)
     if(mode==='trial'&&tryOn){for(const k of active)delete draw[k];Object.assign(draw,tryOn)}
@@ -308,50 +305,6 @@ function numbers(m){
  $('proofTag').textContent=dirty()?'上次提交':proof?'复开相同':'当前起点'
  $('proofHint').textContent=dirty()?'实测更新到当前草稿，锁定结果仍对应最后一次提交。':proof?'已核对眼缘及独立眼部件、颈口和身体。':'从已提交的底脸调整。归零本层会恢复到这个起点。'
 }
-function photoMode(){return mode==='trial'?'trial':mode==='clay'?'clay':'native'}
-function photoKey(yaw){return photoMode()+'_'+yaw}
-function thumbs(){
- const list=$('thumbs');list.replaceChildren()
- for(const a of seven){
-    const url=files.get(photoKey(a)),b=obj('button')
-    b.title=format(a)+' 实拍';b.setAttribute('aria-label',b.title)
-    if(url){const im=obj('img');im.alt=b.title;im.src=url;b.append(im)}
-    else b.textContent=format(a)
-    b.classList.toggle('on',picture===a)
-    b.onclick=()=>photo(a);list.append(b)
- }
-}
-function exitPhoto(doShow=true){
- if(picture!==null){
-   picture=null;$('canvas').hidden=false;$('still').hidden=true;thumbs();view.request()
-   if(doShow)show()
- }
-}
-function displayPhoto(yaw){
- picture=yaw;$('canvas').hidden=true;$('still').hidden=false;$('still').src=files.get(photoKey(yaw))
- $('pose').textContent=format(yaw)+'　·　'+({trial:'试戴眉眼',native:'原装',clay:'素面'})[photoMode()]
- mark('angleList','angle',yaw);thumbs();loading()
-}
-async function take(yaw){
- if(files.has(photoKey(yaw)))return
- const answer=await api('render',{stamp:stage.stamp,yaw,size:896,trial:photoMode()==='trial',clay:photoMode()==='clay'})
- if(answer.stamp===stage.stamp)files.set(photoKey(yaw),answer.image)
-}
-async function photo(yaw){
- if(dirty())return alertText('请先应用或放弃草稿，再拍摄实际面部。',true)
- if(busy||!stage)return
- if(files.has(photoKey(yaw)))return displayPhoto(yaw)
- await run('Blender 正在拍摄 '+format(yaw),async()=>{await take(yaw);displayPhoto(yaw)})
-}
-$('seven').onclick=()=>run('开始拍摄',async()=>{
- for(const [i,yaw] of seven.entries()){
-    $('waitText').textContent='七个机位　'+(i+1)+'/7　'+format(yaw)
-    await take(yaw);thumbs()
- }
- displayPhoto(0);alertText('七个角度已拍好。')
-})
-$('shoot').onclick=()=>photo(picture===null?Math.round(view.o.yaw):picture)
-$('exitPhoto').onclick=()=>{const a=picture;exitPhoto();view.yaw(a)}
 function redraw(){targetWidth='';if($('width'))$('width').value='';sync();requestDraft()}
 $('undo').onclick=()=>step(back,forward);$('redo').onclick=()=>step(forward,back)
 $('discard').onclick=()=>{remember();draft={...stage.detail_values};redraw()}
@@ -360,16 +313,16 @@ $('center').onclick=()=>view.reset()
 for(const b of $('groups').children)b.onclick=()=>{tab=b.dataset.group;makeFields();$('sliders').scrollTop=0}
 for(const b of $('looks').children)b.onclick=()=>{
  mode=b.dataset.look
- exitPhoto(false);thumbs();show()
- if(mode==='trial'&&(!rebuild||!tryOn))alertText('未取得试戴显示数据，请使用实拍或重新载入。',true)
+ show()
+ if(mode==='trial'&&(!rebuild||!tryOn))alertText('未取得试戴显示数据，请重新载入。',true)
 }
 for(const a of angles){
  const b=obj('button',a===0?'正面':format(a));b.dataset.angle=a
- b.onclick=()=>{if(picture===null)view.yaw(a);else photo(a)}
+ b.onclick=()=>{view.yaw(a)}
  $('angleList').append(b)
 }
 $('compare').onpointerdown=e=>{
- if(busy||picture!==null||!stage)return
+ if(busy||!stage)return
  e.currentTarget.setPointerCapture(e.pointerId);holding=true;show()
 }
 $('compare').onpointerup=$('compare').onpointercancel=$('compare').onlostpointercapture=()=>{holding=false;show()}
@@ -379,8 +332,8 @@ async function adopt(r,resetView=true,carry=null){
  const ticket=++stampTicket
  if(!r.ready)throw Error('本机没有可用的面部。')
  holding=false;draft=carry?.newer?carry.draft:{...r.detail_values};back=carry?.back||[];forward=carry?.forward||[];move=carry?.move||null;
- const previousPreview=carry?.newer?pending:null;pending=previousPreview;diagnostic=null;targetWidth=carry?.newer?carry.targetWidth:'';dirtyPreview=!!carry?.newer
- stage=r;if(manual)HXManual.setCommitted(!!r.manualUnsaved);limit=r.corner_limit;files.clear();desc=Object.fromEntries(r.detail_catalog.controls.map(c=>[c.id,c]))
+ const previousPreview=carry?.newer?pending:null;pending=previousPreview;diagnostic=null;targetWidth=carry?carry.targetWidth:'';dirtyPreview=!!carry?.newer
+ stage=r;if(manual)HXManual.setCommitted(!!r.manualUnsaved);limit=r.corner_limit;desc=Object.fromEntries(r.detail_catalog.controls.map(c=>[c.id,c]))
  r.skin=[];r.roles.forEach((v,i)=>{if(v===10)r.skin.push(...r.mesh.Face.t.slice(i*3,i*3+3))})
  r.frame=resetView||!view.o.frame?HXView.frame(r.baseline.Face.v):view.o.frame
  const known=new Set(Object.values(groups).flatMap(g=>g[1]))
@@ -390,8 +343,9 @@ async function adopt(r,resetView=true,carry=null){
  $('revision').textContent=r.recipe.version+'　/　'+Object.keys(r.detail_values).length+' 项修形'
  $('output').hidden=true;lastPath=''
  if(resetView)view.reset()
- rebuild=null;tryOn=null;exitPhoto(false)
- makeFields();thumbs();if(!carry?.newer)show();else queuePrediction(false)
+ rebuild=null;tryOn=null
+ if(carry&&controls.size){showLimit();sync()}else makeFields();
+ if(!carry?.newer)show();else queuePrediction(false)
  let [mesh,preview]=await Promise.allSettled([
     api('surface',{stamp:r.stamp}).then(x=>HXOrbit.setup(r,x)),
     api('trial',{stamp:r.stamp})
@@ -403,7 +357,7 @@ async function adopt(r,resetView=true,carry=null){
     for(const p of Object.values(tryOn))p.double=true
  }
  if(!rebuild||!tryOn){
-    mode='clay';alertText('材质预演未能加载，已显示素面。可拍摄真实结果。',true)
+    mode='clay';alertText('材质预演未能加载，已显示素面。请重新载入材质。',true)
  }
  if(!carry?.newer||!dirty())show()
 }
