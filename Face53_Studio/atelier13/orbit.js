@@ -3,8 +3,24 @@
 (()=>{
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 let shared,cache=new Map()
+const STATIC = new Set(['Art/Paint/BodyTone.png','Art/Paint/RibMask.png','Art/Paint/HeadTone.png','Art/Paint/Auricle.png','Art/Neutral/FaceBare.png','Art/ReferenceLocal/RefOption.png'])
+const bindingCache=new WeakMap()
+function knownTextures(){return [...cache.keys()].filter(k=>STATIC.has(k))}
+function from64(s,ctor){
+ const b=atob(s),buf=new ArrayBuffer(b.length),out=new Uint8Array(buf);
+ for(let i=0;i<b.length;i++)out[i]=b.charCodeAt(i)
+ return new ctor(buf)
+}
+function decodeAtlas(atlas){
+ const body=atlas.Body;
+ if(body?.encoding==='le-u16-f32/base64'){
+   body.indices=from64(body.indices,Uint16Array);body.uv=from64(body.uv,Float32Array);
+   body.encoding='decoded';
+ }
+ return atlas
+}
 function getAtlas(){
- return shared??=fetch('/viewport_uv.json?token='+window.HXT).then(r=>r.json())
+ return shared??=fetch('/viewport_uv.json?token='+window.HXT).then(r=>r.json()).then(decodeAtlas)
 }
 async function texture(url){
  const img=new Image()
@@ -14,7 +30,19 @@ async function texture(url){
  const data=ctx.getImageData(0,0,img.width,img.height).data
  return {data,w:img.width,h:img.height}
 }
-const sample=new Float32Array(4),lightmap=new Float32Array(4)
+const sample=new Float32Array(4),lightmap=new Float32Array(4),mask=new Float32Array(4)
+const srgbToLinear=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4
+const linearToSrgb=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055
+const smoothstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
+function bodyPigment(m,x,y,nz,s){
+ if(!m.mask||!m.fold_mix||!Number.isFinite(nz))return;
+ lookup(m.mask,x,y,mask)
+ if(!mask[0])return
+ const r=mask[0]/255,g=mask[1]/255,b=mask[2]/255
+ const w=r*smoothstep(.07-.12*b,.91-.11*b,-nz)*(.30+.70*g)*m.fold_mix
+ if(w<=0)return
+ for(let j=0;j<3;j++)s[j]=255*linearToSrgb(srgbToLinear(s[j]/255)*2**(-w*(j===0?.13:j===1?.39:.34)))
+}
 function lookup(t,u,v,rgba){
  const W=t.w,H=t.h,x=clamp(u*W-.5,0,W-1),y=clamp((1-v)*H-.5,0,H-1)
  const xx=x|0,yy=y|0,f=x-xx,g=y-yy,i=4*(xx+W*yy)
@@ -22,7 +50,7 @@ function lookup(t,u,v,rgba){
  const a0=(1-f)*(1-g),a1=f*(1-g),a2=(1-f)*g,a3=f*g
  for(let s=0;s<4;s++)rgba[s]=A[i+s]*a0+A[b+s]*a1+A[d+s]*a2+A[e+s]*a3
 }
-function paint(m,p,i,x,y,l,rim){
+function paint(m,p,i,x,y,l,rim,nz){
  const s=sample
  if(m.ref_eye){
    const a=(x-.3473)/.0932,b=(y-.6712)/.0932,g=clamp(1-a*a-b*b,0,1)
@@ -32,6 +60,7 @@ function paint(m,p,i,x,y,l,rim){
  if(m.src)lookup(m.src,x,y,s)
  else s.fill(255)
  const mode=m.mode
+ if(mode===0)bodyPigment(m,x,y,nz,s)
  if(mode===2){
    if(m.emit)lookup(m.emit,x,y,lightmap)
    for(let j=0;j<3;j++)p[i+j]=s[j]+(m.emit?.18*lightmap[j]:0)
@@ -78,13 +107,19 @@ function bind(base,atlas,parts,skin){
 async function setup(state,data){
  const atlas=await getAtlas()
  const maps={}
- for(const [path,src]of Object.entries(data.textures)){
-  if(!cache.has(path))cache.set(path,texture(src))
-  maps[path]=await cache.get(path)
- }
- while(cache.size>9)cache.delete(cache.keys().next().value)
  let mats=data.materials
- for(const v of Object.values(mats)){v.src=maps[v.texture];v.emit=maps[v.emission]}
+ const paths=new Set(Object.values(mats).flatMap(v=>[v.texture,v.emission,v.rib_mask]).filter(Boolean))
+ for(const path of paths){
+   const src=data.textures[path]
+   if(!cache.has(path)){
+     if(!src)throw Error('缺少原生材质缓存 '+path)
+     cache.set(path,texture(src).catch(e=>{cache.delete(path);throw e}))
+   }
+   maps[path]=await cache.get(path)
+ }
+ const dynamic=[...cache.keys()].filter(k=>!STATIC.has(k)&&!paths.has(k))
+ while(cache.size>18&&dynamic.length)cache.delete(dynamic.shift())
+ for(const v of Object.values(mats)){v.src=maps[v.texture];v.emit=maps[v.emission];v.mask=maps[v.rib_mask]}
  let views={}
  let parts=['Face','PointedEars','Eye_L','Eye_R','Brows','Lashes','Fangs','DarkCircle'].filter(k=>state.mesh[k]&&data.visible.includes(k))
  for(const name of parts){
@@ -92,9 +127,30 @@ async function setup(state,data){
   if(layout.indices.length!==geo.t.length||layout.indices.some((x,j)=>x!==geo.t[j]))throw Error('视图 UV 与实际部件三角形不一致 '+name)
   views[name]={faces:layout.material.map(k=>mats[k]),uv:layout.uv,paint}
  }
- const anchors=bind(state.baseline,atlas,parts,state.skin)
+ let anchors=null;
+ const body=atlas.Body,bodyMaterial=mats.AK_BodySkin;
+ let bodyLook=null,validatedBody=null;
+ if(body&&bodyMaterial)bodyLook={faces:new Array(body.indices.length/3).fill(bodyMaterial),uv:body.uv,paint};
+ function attachments(){
+   const key=parts.join(',');
+   let entries=bindingCache.get(state);
+   if(!entries){entries=new Map();bindingCache.set(state,entries)}
+   if(!entries.has(key))entries.set(key,bind(state.baseline,atlas,parts,state.skin))
+   return entries.get(key)
+ }
  return (input,current)=>{
    const obj={},p=state.baseline.Face.v
+   if(input.Body&&data.visible.includes('Body')){
+     const geo=input.Body;
+     if(!bodyLook)throw Error('缺少原生身体 UV');
+     if(validatedBody!==geo.t){
+       if(body.indices.length!==geo.t.length||body.indices.some((x,j)=>x!==geo.t[j])||body.uv.length!==geo.t.length*2)
+         throw Error('原生身体 UV 与当前三角形不一致');
+       validatedBody=geo.t;
+     }
+     obj.Body={v:geo.v,t:geo.t,n:geo.n,look:bodyLook,double:false};
+   }
+   if(current&&!anchors)anchors=attachments();
    for(const name of parts){
     const geo=input[name]
     let v=geo.v
@@ -116,5 +172,5 @@ async function setup(state,data){
    return obj
  }
 }
-window.HXOrbit={setup}
+window.HXOrbit={setup,knownTextures}
 })()

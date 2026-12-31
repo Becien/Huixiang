@@ -50,7 +50,7 @@ function draw(canvas,meshes,o={}){
    if(m.color){rgb[i]=m.color[i];rgb[i+1]=m.color[i+1];rgb[i+2]=m.color[i+2];continue}
    if(look){
     let ll=clamp((.388*n[i]-.661*n[i+1]+.646*n[i+2]+.55)/1.4,0,1)
-    rgb[i]=ll*ll*(3-2*ll);rgb[i+1]=(1-Math.abs(nz))**3
+    rgb[i]=ll*ll*(3-2*ll);rgb[i+1]=(1-Math.abs(nz))**3;rgb[i+2]=n[i+2]
     continue
    }
    let light=clamp(-.42*nx+.58*ny+.69*nz,-1.,1.)
@@ -89,7 +89,7 @@ function draw(canvas,meshes,o={}){
       const uv=look.uv,h=j*2
       const tx=uv[h]*w+uv[h+2]*u+uv[h+4]*v,ty=uv[h+1]*w+uv[h+3]*u+uv[h+5]*v
       const light=rgb[a]*w+rgb[b]*u+rgb[d]*v,edge=rgb[a+1]*w+rgb[b+1]*u+rgb[d+1]*v
-      look.paint(material,pix,i,tx,ty,light,edge)
+      look.paint(material,pix,i,tx,ty,light,edge,rgb[a+2]*w+rgb[b+2]*u+rgb[d+2]*v)
       continue
      }
      pix[i]=(rgb[a]*w+rgb[b]*u+rgb[d]*v)*opacity
@@ -131,28 +131,46 @@ function draw(canvas,meshes,o={}){
 class View{
  constructor(canvas,cb=()=>{}){
   this.canvas=canvas;this.meshes={};this.o={yaw:0,pitch:0,zoom:1,dx:0,dy:0,point:-1};this.cb=cb
-  let drag=null
+  const blender=!!window.HXManual;
+  let drag=null,click=null
+  if(blender){canvas.tabIndex=0;canvas.setAttribute('aria-keyshortcuts','Home')}
   canvas.addEventListener('pointerdown',e=>{
-   canvas.setPointerCapture(e.pointerId)
-   drag={x:e.clientX,y:e.clientY,o:{...this.o},pan:e.shiftKey||e.button!==0};e.preventDefault()
+   if(blender&&e.pointerType!=='touch'&&e.button!==1){
+    if(e.button===0)click={x:e.clientX,y:e.clientY};return;
+   }
+   canvas.setPointerCapture(e.pointerId);
+   if(blender)canvas.focus({preventScroll:true});
+   drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,o:{...this.o},kind:blender?(e.ctrlKey?'zoom':e.shiftKey?'pan':'orbit'):(e.shiftKey||e.button!==0?'pan':'orbit')};
+   e.preventDefault()
   })
   canvas.addEventListener('pointermove',e=>{
-   if(!drag)return
+   if(!drag||drag.pointer!==e.pointerId)return
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-   if(drag.pan){this.o.dx=drag.o.dx+dx;this.o.dy=drag.o.dy+dy}
-   else {this.o.yaw=((drag.o.yaw-dx*.46+540)%360)-180;this.o.pitch=clamp(drag.o.pitch+dy*.4,-83,83)}
+   if(drag.kind==='pan'){this.o.dx=drag.o.dx+dx;this.o.dy=drag.o.dy+dy}
+   else if(drag.kind==='zoom'){this.o.zoom=clamp(drag.o.zoom*Math.exp(-dy*.009),.16,12)}
+   else {this.o.yaw=((drag.o.yaw-dx*.46+540)%360)-180;this.o.pitch=clamp(drag.o.pitch+dy*.4,-89,89)}
    this.request()
   })
   canvas.addEventListener('pointerup',e=>{
-   if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4&&this.pick&&this.onpick){
+   const start=blender?click:drag;
+   if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<4&&this.pick&&this.onpick){
     let i=this.pick(e.offsetX,e.offsetY);this.o.point=i;this.onpick(i);this.request()
    }
-   drag=null
+   drag=null;click=null
   })
-  canvas.addEventListener('pointercancel',()=>drag=null)
+  canvas.addEventListener('pointercancel',()=>{drag=null;click=null})
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;click=null})
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
-  canvas.addEventListener('wheel',e=>{e.preventDefault();this.o.zoom=clamp(this.o.zoom*Math.exp(-e.deltaY*.0012),.4,6);this.request()},{passive:false})
-  canvas.addEventListener('dblclick',()=>this.reset())
+  if(blender){
+   canvas.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
+   canvas.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();this.onreset?this.onreset():this.reset()}})
+  }
+  canvas.addEventListener('wheel',e=>{
+   e.preventDefault();
+   const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1);
+   this.o.zoom=clamp(this.o.zoom*Math.exp(-d*.0015),blender ? .16 : .4,blender?12:6);this.request()
+  },{passive:false})
+  if(!blender)canvas.addEventListener('dblclick',()=>this.reset())
   this.observer=new ResizeObserver(()=>this.request());this.observer.observe(canvas)
  }
  reset(){Object.assign(this.o,{yaw:0,pitch:0,dx:0,dy:0,zoom:1,point:-1});this.request()}

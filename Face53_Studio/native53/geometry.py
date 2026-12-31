@@ -10,8 +10,13 @@ from pathlib import Path
 from collections import defaultdict
 import hashlib, math, json, copy, re
 import numpy as np
-import bpy
-from mathutils import Matrix, Vector
+# Pure position replay is also used by the non-Blender manual preview.
+try:
+    import bpy
+    from mathutils import Matrix, Vector
+except ModuleNotFoundError as e:
+    if e.name!='bpy':raise
+    bpy=Matrix=Vector=None
 
 ROOT=Path(__file__).resolve().parents[1]
 DEFAULT_FBX=ROOT/'assets/native_source/Art/Akagi_Customizable.fbx'

@@ -163,6 +163,9 @@ class Portrait(Workshop):
             common.atomic_json(file,c['stage']['recipe'])
             return dict(name=name,file=str(file),stamp=stamp)
     def import_recipe(self,recipe):
+        if isinstance(recipe,dict) and recipe.get("schema")=="huixiang.manual-file/1":
+            from .manual_recipe import unpack as unpack_file
+            recipe=unpack_file(recipe)
         with self.lock:
             ordinary,values=schema.unpack(recipe)
             self._prepare(ordinary,values,'导入配方',recipe.get('lashGuide'),recipe if 'lowerFace'in recipe else None)

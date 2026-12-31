@@ -163,6 +163,9 @@ dialog p{margin:14px 0;color:var(--slate);font-size:13px}dialog label{font-size:
 .specialFace p{margin-top:5px;font-size:12px;line-height:1.55;color:var(--slate)}
 body[data-editor=body] .faceGuide{display:none}
 body[data-editor=body] #compare,body[data-editor=body] [data-mode=heat]{display:none}
-body[data-editor=body] #disp [data-mode=live]{display:none}
+body[data-editor=body] #disp [data-mode=live]{display:block}
 #items:has(.control input:disabled) .control{opacity:.78}
 @media(max-width:730px){.pageTabs{width:min(420px,100%);justify-content:stretch}.pageTabs button{flex:1}}
+
+#resetView{white-space:nowrap;font-size:12px}body:has(#mainTabs:not([hidden])) #face{cursor:default}body:has(#mainTabs:not([hidden])) #face:active{cursor:default}
+@media(max-width:730px){header>button{white-space:nowrap;padding:6px 8px}header{gap:5px}}
