@@ -19,7 +19,7 @@ def source():
                 raise ValueError('原生实时预览资源已过期，需要重建预览缓存。')
         s={k:z[k] for k in ('bind_world','bind_local','bind_inv','parent_indices')}
         names=z['bone_names'].tolist()
-        s.update(bone_names=names,bone_index={n:i for i,n in enumerate(names)},profile=ns.PROFILE,rig_profile='human53')
+        s.update(bone_names=names,bone_index={n:i for i,n in enumerate(names)},profile=ns.PROFILE,rig_profile='human53',source_sha256=str(z['source_sha']))
         meshes={}
         for n in MESH_NAMES:
             prefix=n+'__'
@@ -29,23 +29,39 @@ def source():
             m['name']=n
             meshes[n]=m
         if sum(len(m['deltas']) for m in meshes.values())!=275:raise ValueError('预览形态库不完整。')
+        from native53.rig_profile import activate_source,selected
+        s['meshes']=meshes
+        s=activate_source(s,selected())
         from native53.body_topology import migrate
         meshes['Body']=migrate(meshes['Body'])
-        s['meshes']=meshes
         s['contact']=BrowContact({n:m['rest'] for n,m in meshes.items()},
           {n:[(m['materials'][i],m['triangles'][m['triangle_material']==i]) for i in np.unique(m['triangle_material'])] for n,m in meshes.items()},
           {n:m['deltas'] for n,m in meshes.items()})
     return s
 
-def evaluate(preset):
+def evaluate(preset,*,details=False):
+    preset=ns.validate_preset(preset)
     s=source()
-    shape=shape_driver.evaluate(preset)
+    shape=shape_driver.evaluate(preset,validated=True)
     apply_brow_contact(s['contact'],shape)
-    pose=bone_driver(s,preset)
-    # Production 89 preview locations are computed by the same legacy 53
-    # position replay. Added bones are real bind outputs, not separate sliders.
-    return {n:skin_points(s,m,blend_positions(m,shape['mesh_weights'][n]),pose)*1000.
-            for n,m in s['meshes'].items()},pose['height_scale']*pose['head_scale']
+    # Only the old 53 skeleton drives native shape replay; avoid fitting the
+    # 36 additional pivots during standard neutral-bone live edits.
+    base=s
+    if s['rig_profile']=='human89':
+        base={**s,'rig_profile':'human53','bone_names':s['bone_names'][:53]}
+        for key in ('bind_world','bind_local','bind_inv','parent_indices'):base[key]=s[key][:53]
+    pose=bone_driver(base,preset)
+    parts={n:skin_points(base,m,blend_positions(m,shape['mesh_weights'][n]),pose) for n,m in s['meshes'].items()}
+    from native53.chest_pose import compose,values,maximum_detail
+    if np.any(values(preset)):
+        detail=maximum_detail(s,preset,pose)
+        core=parts['Body']-detail*preset['values']['CustomizeNipple']/100.
+        if s['rig_profile']=='human89':
+            from native53.rig_profile import fit_extra_joints
+            pose=fit_extra_joints(s,pose,core)
+        pose,parts['Body']=compose(s,preset,pose,core,detail=detail)
+    out=({n:q*1000. for n,q in parts.items()},pose['height_scale']*pose['head_scale'])
+    return (*out,pose.get('chest_pose',{'gain':1.,'limited':False})) if details else out
 
 def _state(portrait,record,stamp):
     from .schema import solver
@@ -70,7 +86,7 @@ def preview(portrait,stamp,native,values=None):
     if native:st.set_controls(native)
     preset=st.preset
     applied,old_native,old_scale=_state(portrait,rec,stamp)
-    proposed,scale=evaluate(preset)
+    proposed,scale,chest=evaluate(preset,details=True)
     parts={}
     for n in MESH_NAMES:
         # Preserve validated current-stage corrections while changing original
@@ -109,4 +125,4 @@ def preview(portrait,stamp,native,values=None):
     parts['Face']=refit_face(parts['Face'])
     visible=[n for n in MESH_NAMES if n not in ('DarkCircle','Fangs') or preset['values']['CustomizeEyeDark' if n=='DarkCircle' else 'CustomizeYaeba']]
     return dict(stamp=stamp,mesh={n:{'v':np.round(x,4).ravel().tolist()} for n,x in parts.items()},
-                visible=visible,preview_only=True,quality={'body':'native exact positions','face':'native exact + existing stage residual + neck surface v2; draft attachments approximate; final Apply validated'})
+                visible=visible,preview_only=True,chestPose=chest,quality={'body':'native exact positions','face':'native exact + existing stage residual + neck surface v2; draft attachments approximate; final Apply validated'})

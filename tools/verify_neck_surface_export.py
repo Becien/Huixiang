@@ -98,7 +98,7 @@ old_recipe=json.loads(s['huixiang_recipe'])
 s,r,o,final=open_blend(folder/'Native53_Character.blend')
 assert identify(r,s)==expected_rig
 assert json.loads(s['huixiang_recipe'])==old_recipe
-assert o.data.get('huixiang_derived_surface')=='hx.neck.surface/2'
+assert o.data.get('huixiang_derived_surface')=='hx.neck.surface/3'
 assert json.loads(s['huixiang_final_surface'])['weights_unchanged']
 assert np.array_equal(final['xyz'][seam[:,1]],cage['xyz'][seam[:,1]])
 assert np.array_equal(xyz(s.objects['Body'])[seam[:,0]],old_body[seam[:,0]])

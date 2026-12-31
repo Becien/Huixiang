@@ -29,7 +29,7 @@ def main():
         protected=edit(p,status['stamp'],{},mesh=True)
         assert np.max(abs(np.asarray(protected['face']).reshape(-1,3)-refit_face(face)))<1e-5
         print('PASS cage preserved; Face status, atlas, draft and protected-face preview agree',flush=True)
-        nums={'CustomizeHeight':169,'CustomizeShoulder':65,'CustomizeThighsLength':63,'CustomizeEyeSize':70,'Form.NoseDepth':58,'CustomizeBoobs':43}
+        nums={'CustomizeHeight':169,'CustomizeShoulder':65,'CustomizeThighsLength':63,'CustomizeEyeSize':70,'Form.NoseDepth':58,'CustomizeBoobs':43,'ChestPose.Angle':75,'ChestPose.Spacing':20,'ChestPose.Horizontal':80,'ChestPose.Vertical':60,'CustomizeNipple':65}
         for n in nums:
             t=time.perf_counter()
             d=preview(p,status['stamp'],{n:nums[n]}, {})

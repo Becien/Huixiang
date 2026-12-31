@@ -2,24 +2,43 @@
 from copy import deepcopy
 from native53 import state
 ID='huixiang_finish'
-VERSION='hx.character-finish/1'
+VERSION='hx.character-finish/2'
+LEGACY_VERSION='hx.character-finish/1'
 VOLUME=('CustomizeBoobs','CustomizeSuperBoobs','CustomizeHyperBoobs')
 FIELDS=tuple(k for k,v in state.FIELDS.items() if v['tab']=='胸型' and not v['toggle'])
-def check_mapping(d):
-    return type(d)==dict and set(d)==set(FIELDS) and all(type(d[k])==int and state.FIELDS[k]['min']<=d[k]<=state.FIELDS[k]['max']for k in FIELDS)
-def raise20(name,raw):
-    spec=state.FIELDS[name]
+# The automatic size policy must not turn neutral bone sliders into moves,
+# or alter an explicitly specified physical local protrusion length.
+ADJUSTABLE=VOLUME+('Bust.Depth','Bust.Shade')
+OLD_FIELDS=tuple(k for k,v in state.SOURCE_FIELDS.items() if v['tab']=='胸型' and not v['toggle'])
+def check_mapping(d,legacy=False):
+    fields=OLD_FIELDS if legacy else FIELDS
+    specs=state.SOURCE_FIELDS if legacy else state.FIELDS
+    return type(d)==dict and set(d)==set(fields) and all(type(d[k])==int and specs[k]['min']<=d[k]<=specs[k]['max']for k in fields)
+def raise20(name,raw,legacy=False):
+    if not legacy and name not in ADJUSTABLE:return raw
+    spec=(state.SOURCE_FIELDS if legacy else state.FIELDS)[name]
     return max(spec['min'],min(spec['max'],(raw*6+2)//5))
-def adjusted(before):
-    return {k:raise20(k,x)for k,x in before.items()}
+def adjusted(before,legacy=False):
+    return {k:raise20(k,x,legacy)for k,x in before.items()}
 def trace(p):
     record=p.get(ID)
     if record is None:return None
-    if not isinstance(record,dict) or set(record)!={'schema','factor','before','after','mode'} or record['schema']!=VERSION or record['factor']!=1.2 or record['mode']not in ('auto','flat'):
+    if not isinstance(record,dict) or set(record)!={'schema','factor','before','after','mode'} or record['schema'] not in (VERSION,LEGACY_VERSION) or record['factor']!=1.2 or record['mode']not in ('auto','flat'):
         raise ValueError('定稿记录不明，请从未经定稿的配方重新制作。')
     s,t=record['before'],record['after']
-    if not check_mapping(s) or not check_mapping(t) or (adjusted(s) if record['mode']=='auto' else s)!=t:
+    legacy=record['schema']==LEGACY_VERSION
+    if not check_mapping(s,legacy) or not check_mapping(t,legacy) or (adjusted(s,legacy) if record['mode']=='auto' else s)!=t:
         raise ValueError('定稿前后记录不一致。')
+    if legacy:
+        # Keep historical record bytes in the preset; adapt its presentation and
+        # restoration to current active controls using the same migration.
+        def new(d):
+            out={k:d[k] if k in d else state.FIELDS[k]['initial'] for k in FIELDS}
+            total=d['CustomizeBoobs']+2*d['CustomizeSuperBoobs']+4*d['CustomizeHyperBoobs']
+            f=min(1,max(0,total/50));fraction=f*f*(2-f)
+            out['CustomizeNipple']=round(max(0,d['CustomizeNipple']-50)*.6*fraction*(p['values']['CustomizeHeight']/160.))
+            return out
+        return {**record,'before':new(s),'after':new(t)}
     return record
 def plan(preset,mode='auto'):
     if mode not in ('auto','flat','restore'):raise ValueError('定稿方式无效。')
@@ -45,7 +64,7 @@ def plan(preset,mode='auto'):
         p[ID]=dict(schema=VERSION,factor=1.2,mode=mode,before=deepcopy(here),after=deepcopy(result))
     for k,v in result.items():state._set(p,k,v)
     report=dict(schema=VERSION,mode=mode,reason=why,changed=p!=preset,flat=flat or (p.get(ID)or{}).get('mode')=='flat',
-                before=here,after=result,record=p.get(ID),capped=[k for k in FIELDS if why=='automatic' and (here[k]*6+2)//5>state.FIELDS[k]['max']])
+                before=here,after=result,record=p.get(ID),capped=[k for k in ADJUSTABLE if why=='automatic' and (here[k]*6+2)//5>state.FIELDS[k]['max']])
     return p,report
 def finish(session,stamp,mode='auto',commit=False,mesh=False):
     if type(commit)is not bool:raise ValueError('提交标记必须是布尔值。')

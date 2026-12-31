@@ -2,7 +2,7 @@
 
 Source: assets/native_source/profile.json, Runtime/CharacterCustomizationData.cs,
 CustomizationProfile.cs, PresetFiles.cs and CustomizePanel.cs. Does not run Unity.
-All original 72 supported controls take their IDs/ranges/defaults from profile.
+Raw source stays immutable; four obsolete controls are retired and four new bone controls replace them.
 The original inactive fields remain in the native preset payload, not new sliders.
 """
 from __future__ import annotations
@@ -13,12 +13,27 @@ from pathlib import Path
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / 'assets' / 'native_source'
 PROFILE = json.loads((SOURCE_ROOT / 'profile.json').read_text(encoding='utf-8-sig'))
-FIELDS = {f['id']: f for f in PROFILE['fields']}
+# Immutable source profile stays available for validating historical recipe data.
+SOURCE_FIELDS = {f['id']: f for f in PROFILE['fields']}
+RETIRED = ('Bust.Height', 'Bust.Spacing', 'Bust.Upper', 'Bust.Breadth')
+CHEST_REVISION = 'huixiang_chest_revision'
+CHEST_POSE_FIELDS = {
+    'ChestPose.Angle': ('胸部角度','向下','向上'),
+    'ChestPose.Spacing': ('胸部间距','靠拢','分开'),
+    'ChestPose.Horizontal': ('胸部水平位置','原位','向外'),
+    'ChestPose.Vertical': ('胸部垂直位置','原位','向上'),
+}
+FIELDS = {k:dict(f) for k,f in SOURCE_FIELDS.items() if k not in RETIRED}
+FIELDS['CustomizeNipple'].update(initial=0, target='Detail_Big', low='0 mm', high='10 mm')
+for k,(name,low,high) in CHEST_POSE_FIELDS.items():
+    FIELDS[k] = dict(id=k, label=name, low=low, high=high, tab='胸型',group='胸骨调整（89骨）',
+                     min=0,max=100,initial=50 if k in ('ChestPose.Angle','ChestPose.Spacing') else 0,toggle=False,target='Left/Right Inner/OuterBreast')
 IDS = tuple(FIELDS)
+
 FORMS = {f['name']: tuple(f['values']) for f in PROFILE['forms']}
 FORM_AXES = ('Bust.Height', 'Bust.Spacing', 'Bust.Upper', 'Bust.Breadth', 'Bust.Depth')
 _LABELS = {}
-for _f in PROFILE['fields']:
+for _f in FIELDS.values():
     _LABELS.setdefault(_f['label'], []).append(_f['id'])
 assert len(IDS) == len(PROFILE['fields']) == 72
 
@@ -53,14 +68,16 @@ def default_preset():
     """Complete native v2 preset of C# field initializer values."""
     p = {'version': 2, 'profile': PROFILE['id'], 'revision': PROFILE['revision'],
          'values': copy.deepcopy(_INACTIVE_DEFAULTS), 'form': {}, 'bust': {}, 'limb': {},
-         'originalIris': False}
+         'originalIris': False, 'chestpose':{}, CHEST_REVISION:2}
+    # Retain old v2 keys with neutral defaults as inert historical data.
+    for key in RETIRED: _set(p,key,SOURCE_FIELDS[key]['initial'])
     for pid, f in FIELDS.items():
         initial = bool(f['initial']) if f['toggle'] else int(f['initial'])
         _set(p, pid, initial)
     return p
 
 def _check_field(pid, raw, *, preset=False):
-    f = FIELDS[pid]
+    f = FIELDS.get(pid) or SOURCE_FIELDS[pid]
     if f['toggle']:
         if type(raw) is bool:
             return raw
@@ -96,12 +113,15 @@ def validate_preset(preset):
         raise ValueError('Original preset profile/revision mismatch')
     if not isinstance(doc.get('values'), dict):
         raise ValueError('Missing original preset values')
+    rev=doc.get(CHEST_REVISION)
+    if rev is not None and (type(rev) is not int or rev != 2):
+        raise ValueError('不支持此胸部滑块版本。')
     p = default_preset()
-    p.update({k: copy.deepcopy(v) for k, v in doc.items() if k not in ('values', 'form', 'bust', 'limb', 'version', 'profile', 'revision', 'originalIris')})
+    p.update({k: copy.deepcopy(v) for k, v in doc.items() if k not in ('values', 'form', 'bust', 'limb','chestpose', 'version', 'profile', 'revision', 'originalIris',CHEST_REVISION)})
     p['values'].update(doc['values'])
     if legacy and doc.get('form') is None:
         p['form'].update({'Round': 0, 'Width': 50, 'Height': 50, 'Jaw': 50, 'Back': 50})
-    for group in ('form', 'bust', 'limb'):
+    for group in ('form', 'bust', 'limb','chestpose'):
         raw = doc.get(group)
         if raw is not None and not isinstance(raw, dict):
             raise ValueError('Invalid preset ' + group)
@@ -111,8 +131,10 @@ def validate_preset(preset):
     if raw_iris is not None and type(raw_iris) is not bool:
         raise ValueError('originalIris must be boolean')
     p['originalIris'] = bool(raw_iris) if raw_iris is not None else False
-    for pid in IDS:
+    for pid in (*SOURCE_FIELDS,*CHEST_POSE_FIELDS):
         group, key = _slot(pid)
+        if pid in CHEST_POSE_FIELDS and rev is None:
+            continue
         raw = doc.get(group)
         if group == 'limb' and raw is None:
             continue
@@ -121,6 +143,16 @@ def validate_preset(preset):
         if not isinstance(raw, dict) or key not in raw:
             raise ValueError('Missing original preset field ' + pid)
         _set(p, pid, _check_field(pid, raw[key], preset=True))
+    if rev is None:
+        # Prior neutral=50; 100 was at most +3 mm, and <50 could recess.
+        # Preserve raw historical values, migrate closest nonnegative protrusion,
+        # and do not falsely map retired shape keys to bone rotations/translations.
+        old_local=p['values']['CustomizeNipple']
+        p['legacy_chest_controls']={**{k:_read(p,k) for k in RETIRED},'CustomizeNipple':old_local}
+        integrated=p['values']['CustomizeBoobs']+2*p['values']['CustomizeSuperBoobs']+4*p['values']['CustomizeHyperBoobs']
+        t=min(1,max(0,integrated/50));fraction=t*t*(2-t)
+        p['values']['CustomizeNipple']=round(max(0,old_local-50)*.6*fraction*(p['values']['CustomizeHeight']/160.))
+        for k in CHEST_POSE_FIELDS:_set(p,k,FIELDS[k]['initial'])
     return p
 
 def flat_values(preset, *, validate=False):
@@ -128,9 +160,16 @@ def flat_values(preset, *, validate=False):
     p = validate_preset(preset) if validate else preset
     return {pid: int(_read(p, pid)) for pid in IDS}
 
+def active_control_specs(profile=None):
+    from .rig_profile import selected
+    legacy=selected(profile)=='human53'
+    return [copy.deepcopy(f) for k,f in FIELDS.items() if not legacy or k not in CHEST_POSE_FIELDS]
+
 def disabled_fields(preset):
     v = flat_values(preset)
     disabled = set()
+    from .rig_profile import selected
+    if selected()=='human53':disabled.update(CHEST_POSE_FIELDS)
     if v['CustomizeAdjustHeight']:
         disabled.update(('CustomizeHead', 'CustomizeLoliFace'))
     if not v['CustomizeOddEye']:
@@ -145,7 +184,7 @@ def disabled_fields(preset):
 
 def active_form(preset):
     v = flat_values(preset)
-    shape = tuple(v[k] for k in FORM_AXES)
+    shape = tuple(50 if k in RETIRED else v[k] for k in FORM_AXES)
     return next((name for name, vals in FORMS.items() if vals == shape), None)
 
 def _resolve(pid):
@@ -206,6 +245,10 @@ class NativeState:
             if pid in resolved:
                 raise ValueError('Duplicate original control alias: ' + pid)
             resolved[pid] = _check_field(pid, value)
+            if pid in CHEST_POSE_FIELDS:
+                from .rig_profile import selected
+                if selected()=='human53' and value!=FIELDS[pid]['initial']:
+                    raise ValueError('胸骨调节仅适用于89骨；旧53骨没有胸骨。')
         p = self.preset
         for pid, value in resolved.items():
             # Gate controls are stored even disabled; source evaluation determines
@@ -237,7 +280,8 @@ class NativeState:
             raise ValueError('Unknown original named chest form')
         p = self.preset
         for pid, value in zip(FORM_AXES, FORMS[name]):
-            _set(p, pid, value)
+            if pid in RETIRED and value!=50:raise ValueError('此旧胸型模板依赖已停用形态；请使用当前胸骨控件。')
+            if pid not in RETIRED:_set(p, pid, value)
         return self._commit(p, force=True)
     def set_original_iris(self, enabled):
         if type(enabled) is not bool:
@@ -272,7 +316,7 @@ class NativeState:
         v = flat_values(self._preset)
         d = set(disabled_fields(self._preset))
         return [dict(copy.deepcopy(f), value=v[f['id']], disabled=f['id'] in d)
-                for f in PROFILE['fields'] if tab is None or f['tab']==tab]
+                for f in active_control_specs() if tab is None or f['tab']==tab]
     def get_state(self):
         # Import lazily to avoid module cycle; auxiliaries mathematically derived.
         from .shape_driver import evaluate

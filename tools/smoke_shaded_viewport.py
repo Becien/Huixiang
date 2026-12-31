@@ -53,10 +53,50 @@ def main():
                 m=re.search(r'http://127\.0\.0\.1:\d+/portrait\?token=\S+',log.read_text(encoding='utf8',errors='replace'))
                 if m:break
                 assert proc.poll() is None;time.sleep(.1)
-            assert m,'missing launch URL';p.goto(m.group(0),wait_until='domcontentloaded')
+            assert m,'missing launch URL';p.goto(m.group(0),wait_until='domcontentloaded');print('Opened actual editor; waiting for native shade data',flush=True)
             p.wait_for_function("typeof state!=='undefined'&&state?.ready&&!busy&&!!orbit&&!!view.meshes.Body?.look",polling=220)
             assert not p.locator('[data-mode=paint]').count()
-            assert '100 cm' in p.locator('.metricKey').text_content()
+            cube=p.locator('[data-reference-cube]')
+            assert cube.count()==1 and not cube.is_checked() and '1 m' in p.locator('.metricKey').text_content()
+            # Verify complete new 89-bone control set, not just labels in HTML.
+            p.locator('#group').select_option('胸型')
+            ctrls=p.evaluate("state.nativeControls.filter(c=>c.tab==='胸型').map(c=>({id:c.id,label:c.label,initial:c.initial,min:c.min,max:c.max,low:c.low,high:c.high}))")
+            expected={'ChestPose.Angle':('胸部角度',50),'ChestPose.Spacing':('胸部间距',50),'ChestPose.Horizontal':('胸部水平位置',0),'ChestPose.Vertical':('胸部垂直位置',0),'CustomizeNipple':('局部凸起',0)}
+            by_id={c['id']:c for c in ctrls}
+            for key,(label,initial) in expected.items():
+                c=by_id[key];assert (c['label'],c['initial'],c['min'],c['max'])==(label,initial,0,100),c
+                field=p.locator('[data-field="'+key+'"] input[type=range]');assert field.count()==1 and int(field.input_value())==initial
+            assert all(x not in by_id and p.locator('[data-field="'+x+'"]').count()==0 for x in ['Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth'])
+            assert by_id['CustomizeNipple']['low']=='0 mm' and by_id['CustomizeNipple']['high']=='10 mm'
+            print('PASS 89 controls:',json.dumps(ctrls,ensure_ascii=False),flush=True)
+            # Change a real control with a held pointer so live preview precedes precise commit.
+            p.locator('#search').fill('ChestPose');field=p.locator('[data-field="ChestPose.Angle"] input[type=range]');field.focus()
+            p.evaluate("window.qaField=document.activeElement;window.qaBefore={stamp:state.stamp,serial:previewShown,v:Array.from(view.meshes.Body.v),group:$('group').value,search:$('search').value,scroll:$('items').scrollTop};")
+            field.evaluate("el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:77}));el.value=65;el.dispatchEvent(new Event('input',{bubbles:true}));}")
+            p.wait_for_function("previewShown>qaBefore.serial&&nativeVisual?.mesh.Body&&state.stamp===qaBefore.stamp",polling=150)
+            live=p.evaluate("({delta:delta(),max:Math.max(...view.meshes.Body.v.map((v,i)=>Math.abs(v-qaBefore.v[i]))),value:native['ChestPose.Angle'],previewError})")
+            assert live['delta']>0 and live['max']>.1 and live['value']==65 and not live['previewError'],live
+            field.evaluate("el=>el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:77}))")
+            p.wait_for_function("!autoPromise&&!delta()&&!autoError&&!busy&&state.stamp!==qaBefore.stamp&&!!view.meshes.Body.look",polling=180)
+            committed=p.evaluate("({value:state.native['ChestPose.Angle'],same:document.activeElement===qaField,group:$('group').value,search:$('search').value,scroll:$('items').scrollTop,prior:{group:qaBefore.group,search:qaBefore.search,scroll:qaBefore.scroll}})")
+            assert committed['value']==65 and committed['same'] and all(committed[k]==v for k,v in committed['prior'].items()),committed
+            print('PASS live slider preview and auto-commit:',live,committed,flush=True)
+            # The optional cube must preserve the *current* model framing and rail.
+            p.evaluate("view.yaw(0);view.o.zoom=.50;view.request()")
+            p.wait_for_function("!view.ra",polling=80)
+            before=p.evaluate("JSON.stringify([view.o.frame,view.o.yaw,view.o.pitch,view.o.zoom,view.o.dx,view.o.dy,state.stamp,editor,tab,$('group').value,$('search').value,$('items').scrollTop,Object.keys(view.meshes)])")
+            cube.evaluate('(el)=>el.click()');p.wait_for_function("view.o.referenceCube&&!view.ra",polling=80)
+            after=p.evaluate("JSON.stringify([view.o.frame,view.o.yaw,view.o.pitch,view.o.zoom,view.o.dx,view.o.dy,state.stamp,editor,tab,$('group').value,$('search').value,$('items').scrollTop,Object.keys(view.meshes)])")
+            assert before==after and p.evaluate("$('items').contains(qaField)"),after
+            def canvas_snapshot(name):
+                png=p.evaluate("""()=>{const C=view.canvas, m=document.createElement('canvas');m.width=C.width;m.height=C.height;const ctx=m.getContext('2d');ctx.drawImage(C,0,0);const layer=C.parentElement.querySelector('.hxShadeLayer');if(layer&&!layer.hidden)ctx.drawImage(layer,0,0);return m.toDataURL().split(',')[1]}""")
+                (out/name).write_bytes(base64.b64decode(png))
+            canvas_snapshot('cube-front.png')
+            p.evaluate("view.o.yaw=30;view.o.pitch=20;view.request()")
+            p.wait_for_function("!view.ra",polling=80);canvas_snapshot('cube-orbit.png')
+            cube.evaluate('(el)=>el.click()');p.wait_for_function("!view.o.referenceCube&&!view.ra",polling=80)
+            p.evaluate("view.reset();document.querySelector('#search').value='';document.querySelector('#search').dispatchEvent(new Event('input'));document.querySelector('#group').value='';document.querySelector('#group').dispatchEvent(new Event('change'))")
+            print('PASS optional cube toggle preserved camera, mesh, stamp and sidebar',flush=True)
             info=p.evaluate("({vertices:view.meshes.Body.v.length/3,triangles:view.meshes.Body.t.length/3,parts:Object.keys(view.meshes),frame:view.o.frame})")
             if args.baseline_viewport:
                 p.evaluate("window.qaNew=HXView");p.add_script_tag(content=args.baseline_viewport.read_text(encoding='utf8'));p.evaluate("window.qaOld=HXView;window.HXView=qaNew")
@@ -68,7 +108,7 @@ def main():
             results={k:[] for k in modes+['moving']};img={}
             for k in modes:
                 frame(k,snapshot=k);img[k]=np.asarray(Image.open(out/(k+'.png')).convert('RGBA')).astype(int)
-            region=img['old'][:,:,3]>200 if 'old' in img else (img['fallback'][:,:,:3].max(2)-img['fallback'][:,:,:3].min(2)>8)
+            region=img['fallback'][:,:,:3].max(2)-img['fallback'][:,:,:3].min(2)>8
             assert region.sum()>1000
             diff=np.abs(img['fallback'][:,:,:3]-img['forcedGL'][:,:,:3])[region]
             info.update(model_pixels=int(region.sum()),model_rgb_mae=float(diff.mean()),model_rgb_p99=float(np.percentile(diff,99)))
@@ -93,13 +133,17 @@ def main():
             p.evaluate("document.querySelector('#specialDetail').click()")
             p.wait_for_url('**/lower?**',wait_until='domcontentloaded')
             p.wait_for_function("document.querySelector('#status')?.textContent==='已固定起点'&&!document.querySelector('#open').disabled",polling=180)
-            assert not p.locator('[data-look=paint]').count() and '10 cm' in p.locator('.metricKey').text_content()
+            assert not p.locator('[data-look=paint]').count() and '1 m' in p.locator('.metricKey').text_content() and not p.locator('[data-reference-cube]').is_checked()
             p.locator('[data-look=native]').evaluate('(b)=>b.click()')
             p.wait_for_function("!!document.querySelector('#canvas').dataset.renderer",polling=120)
             (out/'protected-window.png').write_bytes(base64.b64decode(q.send('Page.captureScreenshot',{'format':'png','fromSurface':True})['data']))
             summary={k:dict(backend=r[-1]['backend'],width=r[-1]['width'],height=r[-1]['height'],p50_ms=float(np.median([x['complete_ms'] for x in r[4:]])),p90_ms=float(np.percentile([x['complete_ms'] for x in r[4:]],90))) for k,r in results.items()}
-            assert not errs,errs;(out/'receipt.json').write_text(json.dumps(dict(info=info,summary=summary,samples=results),indent=2))
+            assert not errs,errs;(out/'receipt.json').write_text(json.dumps(dict(info=info,summary=summary,samples=results,controls=ctrls,live_preview=live,committed=committed,cube_unchanged=before==after),indent=2))
             print(json.dumps(dict(info=info,summary=summary),ensure_ascii=False))
+        except Exception:
+            print('UI diagnostics:',p.locator('#ready,#status,#message,#toast').all_text_contents(),flush=True)
+            print(p.evaluate("({ready:typeof state==='undefined'?null:state?.ready,body:typeof bodyData==='undefined'?null:!!bodyData?.v,look:typeof view==='undefined'?null:!!view.meshes.Body?.look,autoError:typeof autoError==='undefined'?null:autoError,previewError:typeof previewError==='undefined'?null:previewError,bodyError:typeof bodyError==='undefined'?null:bodyError})"),flush=True)
+            raise
         finally:
             b.close();proc.terminate();proc.wait(timeout=30)
 if __name__=='__main__':main()

@@ -48,6 +48,12 @@ try:
     # verification script additionally exercises combined slider min/max.
     q=m53.tool('huixiang_start',{'source':'Base'})
     print('old recipe ready',flush=True)
+    if '--chest' in sys.argv[3:]:
+        cat=m53.tool('huixiang_catalog',{})
+        assert len(cat['nativeControls'])==68 and not any(c['id'].startswith('ChestPose.') for c in cat['nativeControls'])
+        try:m53.tool('huixiang_apply',{'stamp':q['stamp'],'values':{},'native':{'ChestPose.Angle':100}});raise AssertionError('53 accepted chest bone control')
+        except RuntimeError as e:assert '旧53骨' in str(e)
+
     (out/'legacy_fixture.hx.json').write_text(json.dumps(q['recipe'],ensure_ascii=False,indent=2),encoding='utf8')
     def newer():
         m=MCP('human89')
@@ -59,6 +65,18 @@ try:
             assert r['bones']==89 and r['verified']
             (out/'human89_receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
             print('PASS human89',r['folder'],flush=True)
+            if '--chest' in sys.argv[3:]:
+                axes={'ChestPose.Angle':77,'ChestPose.Spacing':83,'ChestPose.Horizontal':63,'ChestPose.Vertical':55}
+                catalog=m.tool('huixiang_catalog',{});keys={c['id']:c for c in catalog['nativeControls']}
+                assert all(k in keys for k in axes) and not any(k in keys for k in ('Bust.Height','Bust.Spacing','Bust.Upper','Bust.Breadth'))
+                s=m.tool('huixiang_apply',{'stamp':s['stamp'],'values':{},'native':axes})
+                assert all(s['native'][k]==v for k,v in axes.items())
+                assert s['health']['chestPose']['gain']>0
+                posed=m.tool('huixiang_export',{'stamp':s['stamp'],'purpose':'exact','name':'PoseFixture'})
+                assert posed['bones']==89 and posed['verified']
+                (out/'human89_chest_receipt.json').write_text(json.dumps(posed,ensure_ascii=False,indent=2),encoding='utf8')
+                print('PASS human89 new pose',posed['folder'],flush=True)
+
         finally:m.close()
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         f=pool.submit(newer)

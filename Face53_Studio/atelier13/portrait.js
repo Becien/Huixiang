@@ -300,6 +300,8 @@ function update(){
    for(const id of ['save','export'])$(id).disabled=busy||!ready;
  }
  if(socketCam)$('note').textContent+=' · 眼眶开口'
+ const chestPose=(count&&nativeVisual?.stamp===state?.stamp)?nativeVisual.chestPose:state?.health?.chestPose;
+ if(isBody()&&chestPose?.limited)$('note').textContent+=' · 极端组合保护：实际胸骨幅度 '+Math.round(chestPose.gain*100)+'%';
  if(!isBody()&&guideEnabled&&mode==='live')$('note').textContent+=' · 眉眼试戴'
  for(const b of $all('#disp button,#angles button'))b.disabled=busy||!ready
 }
@@ -596,7 +598,9 @@ async function manualLoad(file){
  if(busy||!guardReplace())return;
  await replaceAfterAuto();await run('正在载入完整配方',async()=>{
    if(file.size>500000)throw Error('请选择不超过 500 KB 的完整绘相 JSON。');
-   const r=await api('manual_import',{text:await file.text()});accept(r,true);view.reset();tell('完整体型、五官、颜色和精修配方已载入。');
+   const text=await file.text(),raw=JSON.parse(text.replace(/^\uFEFF/,'')),recipe=raw.recipe||raw;
+   const legacy=recipe?.ordinary?.native_preset?.huixiang_chest_revision!==2;
+   const r=await api('manual_import',{text});accept(r,true);view.reset();tell(legacy?'旧配方已迁移：四个已删除胸型参数仅归档，胸骨从中立开始；旧局部凸起按实长转换。':'完整体型、五官、颜色和精修配方已载入。');
  });
 }
 async function manualNew(){
@@ -815,7 +819,7 @@ function reloadDesign(stamp,background=false){
  }
  const marker=state.recipe.ordinary.native_preset.huixiang_finish;
  $('fitStatus').textContent=marker?(marker.mode==='flat'?'平胸设计':'已调整一次'):state.pending_fit?'等待定稿':'原样保留';
- $('fitSummary').textContent=marker?'本配方已记录定稿。再次导出保留现有数值，调整明细可回查。':'定稿时胸型页数值 × 1.2。平胸设计保留原值。原样导出适合基座与旧配方。';
+ $('fitSummary').textContent=marker?'本配方已记录定稿。再次导出保留现有数值，调整明细可回查。':'定稿时体积、前突程度及下缘阴影数值 × 1.2；胸骨和局部凸起原样保留。平胸设计保留原值。原样导出适合基座与旧配方。';
  api('review',{stamp}).then(answer=>{
    if(state.stamp===stamp){eyeReport=answer;shapeReport(answer);rimWidget.init(answer,background)}
  }).catch(e=>{if(state.stamp===stamp)$('lookGuide').textContent='该基座暂时不能测量。'+e.message})
@@ -838,7 +842,7 @@ function resetDesignSelection(){selectedStyles={};selectedFamily=null;groupDrag=
 const finishInfo={
  'flat':'三个体积控制均为零，保持当前所有值。',
  'flat-by-design':'标记为平胸设计，保留原值，随配方保存。',
- 'automatic':'胸型页的数值乘 1.2，四舍五入到整数，最大 100。胸廓、身高和头脸不变。',
+ 'automatic':'仅体积、前突程度和下缘阴影乘 1.2，四舍五入到整数，最大 100。胸骨位置与局部凸起不变。',
  'finalized':'此配方已完成定稿，不会再次放大。下表显示记录中的调整。',
  'manual-after-finish':'定稿后有手动调整。优先保留现在的数值，不会重复放大。',
  'restored':'恢复为上次定稿前的胸型。其他控制保持不变。',
@@ -933,7 +937,19 @@ run('载入本机 Base，首次启动会生成权重',async()=>{
  if(saved){
    const previous=saved.draft?.editor||(saved.draft&&(changed(saved.base.values,saved.draft.values).length||state.nativeControls.some(c=>!belongsBody(c)&&!colorBody(c)&&state.native[c.id]!==saved.draft.native?.[c.id]))?'face':'body');
    if(['body','face'].includes(previous)&&previous!==editor){busy=false;setEditor(previous);busy=true}
-   if(saved.draft){draft={...saved.draft.values};native={...saved.draft.native};rimWidget.restore(saved.draft.eye);refresh()}
-   HXManual.restored();tell(saved.draft?'已恢复未应用草稿，请检查后应用。':'已恢复上次提交。')
+   const migrated=saved.base?.ordinary?.native_preset?.huixiang_chest_revision!==2;
+   if(saved.draft){
+     draft={...saved.draft.values};native={...state.native};
+     const old=saved.draft.native||{};
+     for(const c of state.nativeControls)if(Object.hasOwn(old,c.id))native[c.id]=old[c.id];
+     if(migrated){
+       const total=native.CustomizeBoobs+2*native.CustomizeSuperBoobs+4*native.CustomizeHyperBoobs;
+       const f=Math.min(1,Math.max(0,total/50));
+       const amount=Math.max(0,(old.CustomizeNipple??50)-50)*.6*f*f*(2-f)*native.CustomizeHeight/160;
+       const n=Math.floor(amount);native.CustomizeNipple=amount-n===.5?n+(n%2):Math.round(amount);
+     }
+     rimWidget.restore(saved.draft.eye);refresh()
+   }
+   HXManual.restored();tell(migrated?'恢复了旧版配方与草稿；已废弃胸型参数不再驱动，局部凸起按实长迁移。':saved.draft?'已恢复未应用草稿，请检查后应用。':'已恢复上次提交。')
  }
 })

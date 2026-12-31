@@ -286,58 +286,6 @@
     "high": "4倍"
   },
   {
-    "id": "Bust.Height",
-    "initial": 50,
-    "min": 0,
-    "max": 100,
-    "toggle": false,
-    "target": "BustHeight",
-    "label": "胸位高度",
-    "low": "低",
-    "high": "高",
-    "tab": "胸型",
-    "group": "形态"
-  },
-  {
-    "id": "Bust.Spacing",
-    "initial": 50,
-    "min": 0,
-    "max": 100,
-    "toggle": false,
-    "target": "BustSpacing",
-    "label": "左右间距",
-    "low": "聚拢",
-    "high": "外展",
-    "tab": "胸型",
-    "group": "形态"
-  },
-  {
-    "id": "Bust.Upper",
-    "initial": 50,
-    "min": 0,
-    "max": 100,
-    "toggle": false,
-    "target": "BustUpper",
-    "label": "上缘饱满度",
-    "low": "下重",
-    "high": "上丰",
-    "tab": "胸型",
-    "group": "形态"
-  },
-  {
-    "id": "Bust.Breadth",
-    "initial": 50,
-    "min": 0,
-    "max": 100,
-    "toggle": false,
-    "target": "BustBreadth",
-    "label": "胸底宽度",
-    "low": "窄",
-    "high": "宽",
-    "tab": "胸型",
-    "group": "形态"
-  },
-  {
     "id": "Bust.Depth",
     "initial": 50,
     "min": 0,
@@ -370,11 +318,11 @@
     "group": "细节",
     "min": 0,
     "max": 100,
-    "initial": 50,
+    "initial": 0,
     "toggle": false,
-    "target": "Detail_Big Detail_Small",
-    "low": "小",
-    "high": "大"
+    "target": "Detail_Big",
+    "low": "0 mm",
+    "high": "10 mm"
   },
   {
     "id": "Form.FaceRound",
@@ -934,5 +882,57 @@
     "target": "Lashes",
     "low": "0",
     "high": "255"
+  },
+  {
+    "id": "ChestPose.Angle",
+    "label": "胸部角度",
+    "low": "向下",
+    "high": "向上",
+    "tab": "胸型",
+    "group": "胸骨调整（89骨）",
+    "min": 0,
+    "max": 100,
+    "initial": 50,
+    "toggle": false,
+    "target": "Left/Right Inner/OuterBreast"
+  },
+  {
+    "id": "ChestPose.Spacing",
+    "label": "胸部间距",
+    "low": "靠拢",
+    "high": "分开",
+    "tab": "胸型",
+    "group": "胸骨调整（89骨）",
+    "min": 0,
+    "max": 100,
+    "initial": 50,
+    "toggle": false,
+    "target": "Left/Right Inner/OuterBreast"
+  },
+  {
+    "id": "ChestPose.Horizontal",
+    "label": "胸部水平位置",
+    "low": "原位",
+    "high": "向外",
+    "tab": "胸型",
+    "group": "胸骨调整（89骨）",
+    "min": 0,
+    "max": 100,
+    "initial": 0,
+    "toggle": false,
+    "target": "Left/Right Inner/OuterBreast"
+  },
+  {
+    "id": "ChestPose.Vertical",
+    "label": "胸部垂直位置",
+    "low": "原位",
+    "high": "向上",
+    "tab": "胸型",
+    "group": "胸骨调整（89骨）",
+    "min": 0,
+    "max": 100,
+    "initial": 0,
+    "toggle": false,
+    "target": "Left/Right Inner/OuterBreast"
   }
 ]

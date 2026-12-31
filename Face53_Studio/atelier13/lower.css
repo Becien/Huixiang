@@ -76,4 +76,6 @@ dialog::backdrop{background:#0b201e59}
 
 @media(max-width:560px){.actions{flex-wrap:wrap;justify-content:flex-start;gap:6px}.actions #status{width:100%}nav{flex-wrap:wrap;gap:9px}}
 
-.metricKey{position:absolute;bottom:52px;right:12px;pointer-events:none;color:#404040;background:#eeeeeedc;border:1px solid #bababa;border-radius:4px;padding:3px 6px;font:11px/1.2 system-ui,sans-serif;}
+.metricKey{position:absolute;bottom:52px;right:12px;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:4px;color:#404040;background:#eeeeeedc;border:1px solid #bababa;border-radius:4px;padding:3px 6px;font:11px/1.2 system-ui,sans-serif;}
+
+.metricKey input{margin:0;accent-color:#526d80;width:13px;height:13px;cursor:pointer;}

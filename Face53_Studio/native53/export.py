@@ -185,6 +185,7 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
                   'boneNames':list(ev['bone_names']),'bones':len(ev['bone_names']),'sourceKeys':275,
                   'bodyMin':bmin,'bodyMax':bmax,'faceMin':fmin,'faceMax':fmax,'anchors':anchors,
                   'measurements':G.measure_geometry(actual),
+                  'chestPose':ev.get('chest_pose',{'gain':1.,'limited':False}),
                   'surfaceRevision':ev['source'].get('surface_revision','v1'),'sourceFBX_sha256':ev['source']['source_sha256'],
                   'manifestCoordinates':'Unity native X mirrored from Blender, +Y up, +Z front; FBX has ordinary axes',
                   **side}

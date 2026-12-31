@@ -50,9 +50,14 @@ def activate_source(source,profile):
     import numpy as np
     m=manifest();c=contract(profile)
     if source["bone_names"]!=m["names"][:53]:raise ValueError("Native source logical 53 order changed")
-    source.update(rig_profile=profile,legacy_count=53,
-                  bone_lengths=np.array([b.length for b in source["rig"].data.bones],float),
-                  bone_deform=[b.use_deform for b in source["rig"].data.bones])
+    source.update(rig_profile=profile,legacy_count=53)
+    if 'rig' in source:
+        source.update(bone_lengths=np.array([b.length for b in source["rig"].data.bones],float),
+                      bone_deform=[b.use_deform for b in source["rig"].data.bones])
+    else:
+        # Browser uses the identical audited indexed cache and rig manifest;
+        # rest bone lengths are irrelevant to CPU preview skinning.
+        source.update(bone_lengths=np.asarray(m["boneLengths"][:53],float),bone_deform=[True]*53)
     if profile=="human53":return source
     if source["source_sha256"]!=m["sourceFBX_sha256"]:raise ValueError("Rig89 requires the verified source FBX")
     body=source["meshes"]["Body"]

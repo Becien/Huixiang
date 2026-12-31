@@ -6,9 +6,9 @@ been validated; a recipe always regenerates its original cage first. Do not
 rebind a Face53 morph chart to the generated output.
 """
 import numpy as np
-from .neck_retopo import AFFECTED_FACE_IDS,refit_face,retile_face
+from .neck_retopo import AFFECTED_FACE_IDS,refit_face,retile_face,STRIP_START,STRIP_END
 
-VERSION='hx.neck.surface/2'
+VERSION='hx.neck.surface/3'
 
 
 def _coords(rows,prop,n=3,dtype=np.float32):
@@ -33,7 +33,7 @@ def materialize(face):
 
     Preserve vertex IDs/weights, material and both source UV layers, and keep
     every old polygon unless its diagonal requires explicit triangulation.
-    The two changed collar quads become four actual triangles. If moving the
+    The whole narrow collar strip becomes explicit triangles. If moving the
     local vertices would incidentally change any additional implicit Blender
     quad diagonal, explicitly retain that quad's original source triangles.
     Thus all 2618 output triangles match the browser, independent of geometry.
@@ -53,14 +53,26 @@ def materialize(face):
     new_xyz[changed]=(fitted[changed]-matrix[:3,3])@np.linalg.inv(matrix[:3,:3]).T
     old_t,old_l,owner=_triangles(m)
     new_t,take=retile_face(old_t)
-    # The re-tile swaps diagonals inside EXACTLY the same old quad. Never
-    # interpolate across UV islands, material boundaries or split-normal edges.
-    if not np.array_equal(owner[take//3],np.repeat(owner[:,None],3,axis=1)):
-        raise ValueError('Neck: triangle corner crossed an original polygon')
+    strip=np.arange(STRIP_START,STRIP_END)
+    # Reconnect across original quad boundaries only within this continuous
+    # annulus, with identical corner UVs per vertex/half and materials.
+    # Outside the strip the old exact polygon/loop provenance is untouched.
     changed_rows=np.flatnonzero(np.any(old_t!=new_t,axis=1))
-    split=set(map(int,owner[changed_rows]))
-    if len(changed_rows)!=4 or len(split)!=2:
-        raise ValueError('Neck: unexpected face repair scope')
+    split=set(map(int,owner[strip]))
+    if not set(changed_rows)<=set(strip) or set(np.flatnonzero(np.isin(owner,list(split))))!=set(strip):
+        raise ValueError('Neck: unexpected annulus scope')
+    for start in (STRIP_START,STRIP_START+18):
+        rows=np.arange(start,start+18)
+        if not np.all(np.isin(take[rows]//3,rows)):
+            raise ValueError('Neck: annulus corner crossed a UV half')
+        owners=np.unique(owner[rows])
+        if len({(m.polygons[j].material_index,m.polygons[j].use_smooth) for j in owners})!=1:
+            raise ValueError('Neck: annulus crosses a material or smoothing boundary')
+        for layer in m.uv_layers:
+            uv=_coords(layer.data,'uv',2)[old_l[rows]].reshape(-1,2)
+            ids=old_t[rows].ravel()
+            if any(not np.all(uv[ids==i]==uv[ids==i][0]) for i in np.unique(ids)):
+                raise ValueError('Neck: annulus crosses a UV boundary: '+layer.name)
     triangles_by_poly=[[] for _ in m.polygons]
     for j,i in enumerate(owner):
         triangles_by_poly[i].append(j)
@@ -93,7 +105,7 @@ def materialize(face):
                     parents.append(p.index)
             else:
                 faces.append(p.vertices[:]);provenance.extend(p.loop_indices[:]);parents.append(p.index)
-        obj=bpy.data.meshes.new(m.name+'_neck_v2')
+        obj=bpy.data.meshes.new(m.name+'_neck_v3')
         try:
             obj.from_pydata(new_xyz.tolist(),[],faces)
             obj.update()
@@ -135,6 +147,7 @@ def materialize(face):
         # Keep authored split normals across the entire unaffected head.
         n=normals[loops].copy()
         affected=np.isin(old_t,AFFECTED_FACE_IDS).any(1)|np.isin(new_t,AFFECTED_FACE_IDS).any(1)
+        affected[strip]=True
         near=np.unique(np.concatenate([old_t[affected].ravel(),new_t[affected].ravel()]))
         loop_vertices=np.asarray([l.vertex_index for l in derived.loops],int)
         n[np.isin(loop_vertices,near)]=0.
@@ -156,11 +169,14 @@ def materialize(face):
         orig_n=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])
         final_n=np.cross(b[:,1]-b[:,0],b[:,2]-b[:,0])
         moved=np.isin(new_t,AFFECTED_FACE_IDS).any(1)
-        # A changed diagonal produces DIFFERENT triangular areas in its
-        # original quad; comparing rows directly is meaningless. Use the
-        # *oriented area normal of that quad* as its shared reference instead.
+        moved[strip]=True
+        # Reconnection changes row ordinals; compare against incident source
+        # oriented area normals rather than unrelated former triangle rows.
         reference=orig_n.copy()
-        for j in changed_rows:reference[j]=orig_n[owner==owner[j]].sum(0)
+        for j in changed_rows:
+            # New rows may cross old quad boundaries; compare with actual
+            # incident source triangles around the new triangle's vertices.
+            reference[j]=orig_n[np.isin(old_t,new_t[j]).any(1)].sum(0)
         if np.any(np.linalg.norm(final_n[moved],axis=1)<1e-10) or np.any(np.sum(reference[moved]*final_n[moved],axis=1)<=0):
             raise ValueError('Neck: impossible degenerate/inverted collar surface in current preset')
         # Weights and group order are part of the original indexed rig

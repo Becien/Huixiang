@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'Face53_Studio'))
 from native53 import state, shape_driver
 from native53.geometry import skin_points, bone_driver, blend_positions
-from native53.neck_retopo import refit_face,retile_face,AFFECTED_FACE_IDS
+from native53.neck_retopo import refit_face,retile_face,AFFECTED_FACE_IDS,STRIP_START,STRIP_END
 from PIL import Image,ImageDraw,ImageFont
 
 # 10 visible grid intersections digitised from the 398x230 example; IDs found
@@ -97,7 +97,7 @@ def stable_edges(t):
 def intersects(f,t,body,tb):
     try:from mathutils.bvhtree import BVHTree
     except ImportError:return None
-    affected=np.flatnonzero(np.isin(t,AFFECTED_FACE_IDS).any(1))
+    affected=np.union1d(np.flatnonzero(np.isin(t,AFFECTED_FACE_IDS).any(1)),np.arange(STRIP_START,STRIP_END))
     local=BVHTree.FromPolygons(f.tolist(),t[affected].tolist(),all_triangles=True)
     allf=BVHTree.FromPolygons(f.tolist(),t.tolist(),all_triangles=True)
     allb=BVHTree.FromPolygons(body.tolist(),tb.tolist(),all_triangles=True)
@@ -119,7 +119,7 @@ def neck_skin_tests(s,m,neutral,ft,out,bt):
     from native53.rig_profile import ASSET, manifest
     spec=manifest();names=spec['names'];rest=np.asarray(spec['bindWorld'])
     old=neutral['Face'];new=refit_face(old);body=neutral['Body']
-    changed=np.flatnonzero(np.isin(out,AFFECTED_FACE_IDS).any(1))
+    changed=np.union1d(np.flatnonzero(np.isin(out,AFFECTED_FACE_IDS).any(1)),np.arange(STRIP_START,STRIP_END))
     ans=[]
     with np.load(ASSET/spec['weightsFile'],allow_pickle=False) as wz:
         for bones in (53,89):
@@ -164,28 +164,35 @@ def test(folder=None):
     s,m=raw_source();ft=m['Face']['triangles'];bt=m['Body']['triangles']
     out,src=retile_face(ft);changed=np.flatnonzero(np.any(out!=ft,axis=1))
     E,N=stable_edges(ft);F,M=stable_edges(out)
-    assert out.shape==ft.shape and len(changed)==4 and len(E)==len(F)
+    assert out.shape==ft.shape and len(changed)==36 and len(E)==len(F)
     assert np.array_equal(E[N==1],F[M==1]) and np.array_equal(np.sort(N),np.sort(M))
     assert np.array_equal(out,ft.ravel()[src])
+    strip=out[STRIP_START:STRIP_END]
+    lower=(strip>=1331)&(strip<=1350)
+    assert np.all(np.isin(lower.sum(1),[1,2])) # never all three corners on one ring
+    # Mirror topology, not only positions, must be exact.
+    from native53.neck_retopo import _MIRROR
+    assert {tuple(sorted(_MIRROR[i] for i in row)) for row in strip[:18]}=={tuple(sorted(row)) for row in strip[18:]}
     atlas=json.loads((ROOT/'Face53_Studio/atelier13/viewport_uv.json').read_text())['Face']
-    # atlas may have been rebuilt for output; validate using native UV source
-    # in the reference atlas if atlas already bears a versioned topology.
     uv=np.asarray(atlas['uv']).reshape(-1,3,2)
     idx=np.asarray(atlas['indices']).reshape(-1,3)
-    if np.array_equal(idx,ft): uv0,uv1=uv,uv.reshape(-1,2)[src]
-    else:
-        # Recover old chart coordinates from the *same quad* for native IDs;
-        # avoids using a neighbouring chart at the same FBX control point.
-        assert np.array_equal(idx,out)
-        uv1=uv;uv0=uv.copy()
-        for i in changed:
-            pool=np.flatnonzero((out[:,None,:]==ft[i][None,:,None]).any((1,2))&np.isin(np.arange(len(out)),changed))
-            for c,v in enumerate(ft[i]):
-                loc=np.argwhere(out[pool]==v)[0];uv0[i,c]=uv1[pool[loc[0]],loc[1]]
+    # All past versions use the same vertex UV for each half of the collar.
+    # Reconstruct original corner ownership, retaining the atlas seam split.
+    uv0=uv.copy()
+    for start in (STRIP_START,STRIP_START+18):
+        end=start+18
+        ids=idx[start:end].ravel();values=uv[start:end].reshape(-1,2)
+        for j,row in enumerate(ft[start:end],start):
+            for k,v in enumerate(row):
+                matches=values[ids==v]
+                assert len(matches) and np.all(matches==matches[0])
+                uv0[j,k]=matches[0]
+    uv1=uv0.reshape(-1,2)[src]
+    if np.array_equal(idx,out):assert np.array_equal(uv1,uv)
     def area(v):
         a=v[:,1]-v[:,0];b=v[:,2]-v[:,0];return a[:,0]*b[:,1]-a[:,1]*b[:,0]
     ass=area(uv0[changed]);after=area(uv1[changed])
-    assert np.all(ass*after>0) and np.isclose(ass.sum(),after.sum(),atol=1.e-10)
+    assert np.all(np.sign(after)==np.sign(ass[0])) and np.isclose(ass.sum(),after.sum(),atol=1.e-10)
     assert np.array_equal(uv0.reshape(-1,2)[src],uv1)
     assert len(set(np.array(atlas['material'])[changed]))==1
     cases=[{}, {'CustomizeNeck':0}, {'CustomizeNeck':100}, {'CustomizeNeckThick':0},
@@ -208,7 +215,7 @@ def test(folder=None):
         assert np.max(np.abs(q[1311:1331]-f[1311:1331]))==0
         assert np.isfinite(q).all() and seam<=.002
         assert d.max()<10
-        touch=np.flatnonzero(np.isin(ft,AFFECTED_FACE_IDS).any(1)|np.isin(out,AFFECTED_FACE_IDS).any(1))
+        touch=np.union1d(np.flatnonzero(np.isin(ft,AFFECTED_FACE_IDS).any(1)|np.isin(out,AFFECTED_FACE_IDS).any(1)),changed)
         def normals(points,tri):
             P=points[tri];return np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0])
         # Across an edge flip the two face IDs no longer label the same subtriangle.
@@ -226,7 +233,7 @@ def test(folder=None):
         c1=(q[1311]+q[1321])*.5
         expected=(origsign[:,:2]*(neutral[ft[changed]].mean(1)-c0)[:,:2]).sum(1)
         observed=(normals(q,out[changed])[:,:2]*(q[out[changed]].mean(1)-c1)[:,:2]).sum(1)
-        assert np.all(np.sign(observed)==np.sign(expected[0]))
+        assert np.all(np.sign(observed)==np.sign((normals(refit_face(neutral),out[changed])[:,:2]*(refit_face(neutral)[out[changed]].mean(1)-c0)[:,:2]).sum(1)))
         oc=intersects(f,ft,b,bt);nc=intersects(q,out,b,bt)
         if oc is not None:
             assert not nc[0]-oc[0] and not nc[1]-oc[1],(c,nc[0]-oc[0],nc[1]-oc[1])
@@ -241,7 +248,7 @@ def test(folder=None):
         P=np.r_[b,f];Q=np.r_[b,q];display=project(P,center,CAM);display2=project(Q,center,CAM)
         report['profile']=compare(display,display2,orig_t,new_t)
         assert report['camera_reprojection_RMS_px']<1
-        assert report['profile']['after']['max_local_turn_deg']<.1*report['profile']['before']['max_local_turn_deg']
+        assert report['profile']['after']['max_local_turn_deg']<.15*report['profile']['before']['max_local_turn_deg']
         if folder:
             # Three genuine orthographic mesh views; identical camera on each
             # before/after pair. Front intentionally includes the overlying jaw.

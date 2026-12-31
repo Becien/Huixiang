@@ -171,6 +171,7 @@ class Head:
         self.restore()
         raise ValueError(' / '.join(dict.fromkeys(errors)))
 def save(head,doc,report,dest,*,include_fields=False):
+    report['chestPose']=json.loads(bpy.context.scene.get('native53_chest_pose_json','{\"gain\":1,\"limited\":false}'))
     scene=bpy.context.scene
     scene['huixiang_recipe']=json.dumps(doc,ensure_ascii=False,sort_keys=True)
     scene['huixiang_positions']=json.dumps(report['all_positions_sha'],sort_keys=True)

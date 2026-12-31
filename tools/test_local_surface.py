@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,json,base64,hashlib
 import numpy as np
 R=Path(__file__).resolve().parents[1]/'Face53_Studio';sys.path.insert(0,str(R))
-from native53.body_topology import plan,directions,V1_COUNT as N,CENTERS,AMPLITUDES,INSET_M,A
+from native53.body_topology import plan,directions,V1_COUNT as N,CENTERS,AMPLITUDES,INSET_M,A,weight_rings
 from native53.state import NativeState,default_preset
 from atelier13.native_preview import source,evaluate
 def unit(v):return v/np.linalg.norm(v,axis=-1,keepdims=True)
@@ -18,7 +18,7 @@ def test():
   if k in AMPLITUDES:continue
   assert np.array_equal(d[:N],z['Body__'+k]) and np.array_equal(d[N:],pl.points(d[:N])[N:])
  for k in ('bone_indices','bone_weights'):
-  assert np.array_equal(q[k][:N],z['Body__'+k])
+  assert np.array_equal(q.get('legacy_'+k,q[k])[:N],z['Body__'+k])
  assert np.max(abs(q['bone_weights'].sum(1)-1))<2e-6
  assert np.array_equal(q['triangles'][~pl.affected[pl.parent]],t[~pl.affected])
  m=pl.spokes;dirs=directions(p,t)
@@ -28,29 +28,64 @@ def test():
   start=set(np.flatnonzero(m[:,0]==c)+N);ff=pl.tri[(pl.tri==c).any(1)]
   assert len(ff)==9 and len(set(ff.ravel())-{c})==9 and set(ff.ravel())-{c}==start
  assert len(np.unique(np.sort(pl.tri,axis=1),axis=0))==len(np.unique(np.sort(t,axis=1),axis=0))+36
- sel=np.isin(pl.tri,list(CENTERS)+m[:,1].tolist()+list(range(N,N+18))).any(1)
- # Per-triangle normal compared with its reference normal; no local turnover at rest or extremes.
+ rings=weight_rings(t,pl)
+ affected=sorted(set(sum((list((c,*sum(rr,()))) for c,rr in rings.items()),[])))
+ sel=np.isin(pl.tri,affected).any(1)
+ # Compare surface normals in the same pose at slider 0, not an unrelated body
+ # shape. Cross products must retain positive orientation and nonzero area.
  def normals(pos,tr):pp=pos[tr];return unit(np.cross(pp[:,1]-pp[:,0],pp[:,2]-pp[:,0]))
- proof={}
- for key,amp in AMPLITUDES.items():
-  old=z['Body__'+key]
-  mask=np.linalg.norm(q['deltas'][key],axis=1)/abs(amp)
-  assert np.count_nonzero(mask)==38 and np.allclose(mask[list(CENTERS)],1) and np.allclose(mask[N:],.8) and np.allclose(mask[m[:,1]],.3)
-  assert np.all((unit(q['deltas'][key][N:])*np.sign(amp)*[dirs[c] for c,b in m]).sum(1)>.999999)
-  proof[key]={'oldCenterMm':float(1000*np.linalg.norm(old[CENTERS[0]])),'fullMagnitudeMm':[round(abs(amp)*1000*x,3) for x in [1,.8,.3]]}
- refnorm=normals(p,t)[pl.parent][sel]
- cosmin=1
- for s in [0,30,50,70,100]:
-  st=NativeState(default_preset());st.set_controls({'CustomizeNipple':s})
-  positions,_=evaluate(st.preset);xyz=positions['Body']/1000
-  dot=np.sum(normals(xyz,pl.tri[sel])*refnorm,axis=1)
-  cosmin=min(cosmin,dot.min());assert dot.min()>.01,(s,dot.min())
+ proof={};expected=np.zeros(N+18)
+ for c,(inner,second,third) in rings.items():
+  expected[[c,*inner]]=1.;expected[list(second)]=.9;expected[list(third)]=.2
+ assert len(affected)==72 and np.count_nonzero(expected)==72
+ key='CK_Detail_Big';amp=AMPLITUDES[key]
+ mask=np.linalg.norm(q['deltas'][key],axis=1)/amp
+ assert np.allclose(mask,expected) and np.all(q['deltas']['CK_Detail_Small']==0)
+ for c,rr in rings.items():
+  ids=np.array([c,*sum(rr,())]);assert np.allclose(q['deltas'][key][ids],amp*expected[ids,None]*dirs[c],atol=1e-8)
+ # Verify bilateral mirror of every supported coordinate and its displacement.
+ left=np.array([CENTERS[0],*sum(rings[CENTERS[0]],())]);right=np.array([CENTERS[1],*sum(rings[CENTERS[1]],())]);mirror=np.array([-1,1,1])
+ distances=np.linalg.norm(q['rest'][left,None,:]*mirror-q['rest'][right,:],axis=-1)
+ matched=right[np.argmin(distances,axis=1)]
+ assert len(np.unique(matched))==len(right) and distances.min(1).max()<5e-6
+ assert np.allclose(expected[left],expected[matched])
+ assert np.allclose(q['deltas'][key][left]*mirror,q['deltas'][key][matched],atol=1e-8)
+ # In the local tangent-plane projection the region remains a single sheet.
+ # Strictly interior crossings of independent edges are an additional failure,
+ # beyond positive face-normal and area checks. Adjacent edge endpoints allowed.
+ def patch_projection(xyz,c,rr):
+  n=dirs[c];u=unit(np.cross([0,0,1],n));v=np.cross(n,u);xy=xyz@np.column_stack((u,v))
+  tt=pl.tri[np.isin(pl.tri,[c,*sum(rr,())]).any(1)]
+  a=xy[tt[:,1]]-xy[tt[:,0]];b=xy[tt[:,2]]-xy[tt[:,0]]
+  cross=lambda a,b:a[...,0]*b[...,1]-a[...,1]*b[...,0]
+  assert np.min(cross(a,b))>0
+  edges=np.unique(np.sort(tt[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0)
+  i,j=np.triu_indices(len(edges),1);i,j=i[np.all(edges[i,:,None]!=edges[j,None,:],axis=(1,2))],j[np.all(edges[i,:,None]!=edges[j,None,:],axis=(1,2))]
+  a,b=xy[edges[i,0]],xy[edges[i,1]];c,d=xy[edges[j,0]],xy[edges[j,1]]
+  assert not np.any((cross(b-a,c-a)*cross(b-a,d-a)<-1e-9)&(cross(d-c,a-c)*cross(d-c,b-c)<-1e-9))
+ cosmin=1.;area_min=float('inf');max_err=0.;cases=[]
+ for height in (120,160,200):
+  for boob in (0,50,100):
+   st=NativeState(default_preset());st.set_controls({'CustomizeHeight':height,'CustomizeBoobs':boob,'CustomizeNipple':0})
+   positions,_=evaluate(st.preset);rest=positions['Body'];refnorm=normals(rest,pl.tri[sel])
+   for val in (0,25,50,100):
+    st.set_controls({'CustomizeNipple':val});positions,_=evaluate(st.preset);xyz=positions['Body'];offset=xyz-rest
+    diff=np.linalg.norm(offset,axis=1);err=float(np.max(abs(diff-expected*val*.1)))
+    max_err=max(max_err,err)
+    assert err<.001,(boob,val,err)
+    pp=xyz[pl.tri[sel]];area=np.linalg.norm(np.cross(pp[:,1]-pp[:,0],pp[:,2]-pp[:,0]),axis=1)*.5
+    dot=np.sum(normals(xyz,pl.tri[sel])*refnorm,axis=1)
+    cosmin=min(cosmin,float(dot.min()));area_min=min(area_min,float(area.min()))
+    assert area.min()>.01 and dot.min()>0,(boob,val,dot.min(),area.min())
+    for c,rr in rings.items():patch_projection(xyz,c,rr)
+    cases.append({'heightCm':height,'size':boob,'value':val,'centerMm':float(diff[CENTERS[0]]),'minNormalDot':float(dot.min()),'minAreaMm2':float(area.min())})
+ proof.update(weights=[1,1,.9,.2],projectionEdgeCrossings=0,maxDisplacementErrorMm=max_err,actualCases=cases,localMinimumTriangleAreaMm2=area_min)
  # The *active* atlas is built from the actual render path, not the untouched raw UV list.
  atlas=json.loads((R/'atelier13/viewport_uv.json').read_text('utf8'))['Body']
  i=np.frombuffer(base64.b64decode(atlas['indices']),'<u2').reshape(-1,3)
  assert np.array_equal(i,q['triangles'])
  uv=np.frombuffer(base64.b64decode(atlas['uv']),'<f4');assert uv.size==6*len(i)
- proof.update(originalVertices=N,vertices=len(q['rest']),triangles=len(t),newTriangles=len(i),newLoop=[9,9],support=38,insetMm=INSET_M*1000,
+ proof.update(originalVertices=N,vertices=len(q['rest']),triangles=len(t),newTriangles=len(i),newLoop=[9,9],support=72,insetMm=INSET_M*1000,
   originalBodyMorphs=len(q['deltas']),avatarOriginalMorphs=275,localWorstNormalDot=float(cosmin))
  print(json.dumps(proof,ensure_ascii=False,indent=2))
 if __name__=='__main__':test()

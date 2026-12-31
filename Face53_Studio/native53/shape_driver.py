@@ -124,8 +124,9 @@ def evaluate(preset, expression_small_iris=0.0, basis=False, *, validated=False,
     fraction=t*t*(2.-t)
     base_weight=100.*fraction
     parameter=50.*fraction if integrated<50 else integrated
-    write('Detail_Big',pos(v['CustomizeNipple'])*fraction)
-    write('Detail_Small',neg(v['CustomizeNipple'])*fraction)
+    # Absolute length of the localized edit in the evaluated character's metres.
+    write('Detail_Big',v['CustomizeNipple']*160./v['CustomizeHeight'])
+    write('Detail_Small',0.)
     growth=clamp(2*integrated-100,0.,2000.)
     write('Breast_Rest',100.-base_weight)
     write('Breast_Base',base_weight)
@@ -140,7 +141,8 @@ def evaluate(preset, expression_small_iris=0.0, basis=False, *, validated=False,
     between('WaistFollow_',PROFILE['follow'],parameter,waist*.01)
     between('TorsoFollow_',PROFILE['follow'],parameter,(torso-.5*neg(v['CustomizeUpperBody']))*.01)
     between('ChestFollow_',PROFILE['follow'],parameter,(pos(v['CustomizeUpperBody2'])-.5*neg(v['CustomizeUpperBody2']))*.01)
-    h,s,u,b,d=((v['Bust.'+k]-50)*.02 for k in ('Height','Spacing','Upper','Breadth','Depth'))
+    h=s=u=b=0. # Four retired source shape keys are always zero.
+    d=(v['Bust.Depth']-50)*.02
     power=h*h+s*s+u*u+b*b+d*d
     scale=base_weight*(1.+.58*smooth01(inverse_lerp(50,330,integrated)))/math.sqrt(1.+1.25*max(0.,power-1))
     scale*=1.-.28*(.01*neg(v['CustomizeUpperBody2']))*smooth01(inverse_lerp(2.5,5.,power))*smooth01(inverse_lerp(42,94,integrated))

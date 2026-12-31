@@ -38,31 +38,39 @@ function scratch(canvas,ctx,W,H){
  }
  return b
 }
-// Input geometry is in millimetres. A camera-facing orthographic measuring plane
-// through world origin; when pitched the labels are screen-plane distances, not heights.
-function gridSpec(center,s,px,py,c,r,p,k){
- const d=-center[0]*r+center[1]*c;
- return {ox:px+s*(-center[0]*c-center[1]*r),oy:py-s*(-center[2]*p-d*k),step:s*100}
+// Reference geometry lives only in the view; world units are millimetres.
+// Its eight vertices are fixed in world space: a 1000 mm cube resting at z=0.
+const referenceVertices=Object.freeze([[450,-500,0],[1450,-500,0],[1450,500,0],[450,500,0],
+ [450,-500,1000],[1450,-500,1000],[1450,500,1000],[450,500,1000]].map(Object.freeze));
+const referenceFaces=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+const referenceColors=['#9ba5ad','#e2e8ec','#b8c4cc','#a0adb8','#aebbc5','#9aa8b3'];
+function cubeProjection(center,s,px,py,c,r,p,k){
+ const vertices=referenceVertices.map(a=>{
+  const x=a[0]-center[0],y=a[1]-center[1],z=a[2]-center[2],d=x*r-y*c;
+  return [px+s*(x*c+y*r),py-s*(z*p-d*k),d*p+z*k];
+ });
+ const faces=referenceFaces.map((indices,i)=>({indices,i,depth:indices.reduce((sum,j)=>sum+vertices[j][2],0)/4}));
+ // Orthographic convex cube: visible faces have negative screen-area winding.
+ return {vertices,faces:faces.filter(({indices:f})=>{
+  const a=vertices[f[0]],b=vertices[f[1]],d=vertices[f[2]];
+  return (b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]) < -1e-6;
+ }).sort((a,b)=>a.depth-b.depth)};
 }
-function backdrop(ctx,W,H,rate,q,behind=false){
- const {ox,oy,step}=q;
+function backdrop(ctx,W,H,rate,cube,behind=false){
  ctx.save();
  if(behind)ctx.globalCompositeOperation='destination-over';
- const left=Math.ceil(-ox/step),right=Math.floor((W-ox)/step),top=Math.ceil((oy-H)/step),bottom=Math.floor(oy/step);
- if(!Number.isFinite(step)||step<=0||right-left>2500||bottom-top>2500){ctx.fillStyle='#d9d9d9';ctx.fillRect(0,0,W,H);ctx.restore();return}
- function layer(major){
-   ctx.lineWidth=(major?1.35:.65)*rate;ctx.strokeStyle=major?'#929292':'#bcbcbc';ctx.beginPath();
-   for(let i=left;i<=right;i++){if((i%10===0)!==major)continue;const x=ox+i*step;ctx.moveTo(x,0);ctx.lineTo(x,H)}
-   for(let i=top;i<=bottom;i++){if((i%10===0)!==major)continue;const y=oy-i*step;ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+ function reference(){
+  if(!cube)return;
+  ctx.lineWidth=1.15*rate;ctx.strokeStyle='#64717d';
+  // Draw only visible 3D faces. In CPU destination-over mode paint in reverse order.
+  const faces=behind?[...cube.faces].reverse():cube.faces;
+  for(const f of faces){
+    ctx.beginPath();f.indices.forEach((j,i)=>{const a=cube.vertices[j];if(i===0)ctx.moveTo(a[0],a[1]);else ctx.lineTo(a[0],a[1])});ctx.closePath();
+    ctx.fillStyle=referenceColors[f.i];if(behind){ctx.stroke();ctx.fill()}else{ctx.fill();ctx.stroke()}
+  }
  }
- function labels(){
-   ctx.font=(11.5*rate)+'px system-ui,sans-serif';ctx.fillStyle='#4b4b4b';ctx.textAlign='left';ctx.textBaseline='bottom';
-   for(let i=Math.ceil(top/10)*10;i<=bottom;i+=10){const y=oy-i*step;if(y>18*rate&&y<H-20*rate)ctx.fillText((i*10)+' cm',7*rate,y-2*rate)}
-   ctx.textBaseline='top';ctx.textAlign='center';
-   for(let i=Math.ceil(left/10)*10;i<=right;i+=10){const x=ox+i*step;if(x>32*rate&&x<W-34*rate)ctx.fillText((i*10)+' cm',x,5*rate)}
- }
- if(behind){labels();layer(true);layer(false);ctx.fillStyle='#d9d9d9';ctx.fillRect(0,0,W,H)}
- else {ctx.fillStyle='#d9d9d9';ctx.fillRect(0,0,W,H);layer(false);layer(true);labels()}
+ if(behind){reference();ctx.fillStyle='#d9d9d9';ctx.fillRect(0,0,W,H)}
+ else{ctx.fillStyle='#d9d9d9';ctx.fillRect(0,0,W,H);reference()}
  ctx.restore()
 }
 /* Shaded pass uses native per-corner UVs and native image slots. The 2-D renderer
@@ -231,7 +239,7 @@ function draw(canvas,meshes,o={}){
  const {center,extent}=o.frame||frame(meshes.Face.v)
  const s=Math.min(W,H)*(o.zoom||1)/extent, px=W*.5+(o.dx||0)*rate,py=H*.5+(o.dy||0)*rate
  const c=Math.cos((o.yaw||0)*DEG),r=Math.sin((o.yaw||0)*DEG),p=Math.cos((o.pitch||0)*DEG),k=Math.sin((o.pitch||0)*DEG)
- const spec=gridSpec(center,s,px,py,c,r,p,k);
+ const cube=o.referenceCube?cubeProjection(center,s,px,py,c,r,p,k):null;
  const entries=Object.entries(meshes).filter(([_,m])=>m&&!m.hidden&&m.v&&m.t);
 // Standalone draw() originally returned a CPU vertex picker; keep that contract
  // unless the caller (e.g. View) explicitly opts out of picking.
@@ -242,7 +250,7 @@ function draw(canvas,meshes,o={}){
    if(pass===undefined){try{pass=new ShadedPass()}catch(e){pass=null}shaders.set(canvas,pass)}
    if(pass&&(!pass.software||o.forceGL)){
      try{
-       backdrop(ctx,W,H,rate,spec);pass.render(ctx,W,H,entries,center,s,px,py,c,r,p,k,!!o.layered&&canvas.isConnected);canvas.dataset.renderer='webgl2';canvas.dataset.shading=pass.software?'software-webgl-test':'native-webgl';return ()=>-1
+       backdrop(ctx,W,H,rate,cube);pass.render(ctx,W,H,entries,center,s,px,py,c,r,p,k,!!o.layered&&canvas.isConnected);canvas.dataset.renderer='webgl2';canvas.dataset.shading=pass.software?'software-webgl-test':'native-webgl';return ()=>-1
      }catch(e){pass.canvas.remove();shaders.set(canvas,null)}
    }
  }
@@ -329,7 +337,7 @@ function draw(canvas,meshes,o={}){
    let idx=j*4;pix[idx]*=1-shadow;pix[idx+1]*=1-shadow;pix[idx+2]*=1-shadow
   }
  }
- ctx.putImageData(im,0,0);backdrop(ctx,W,H,rate,spec,true)
+ ctx.putImageData(im,0,0);backdrop(ctx,W,H,rate,cube,true)
  if(Number.isInteger(o.point)&&o.point>=0&&cache.Face){
   const v=cache.Face,i=o.point*3
   ctx.beginPath();ctx.arc(v[i],v[i+1],rate*4,0,Math.PI*2);ctx.fillStyle='#f05835';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=rate*1.5;ctx.stroke()
@@ -347,6 +355,11 @@ function draw(canvas,meshes,o={}){
 class View{
  constructor(canvas,cb=()=>{}){
   this.canvas=canvas;this.meshes={};this.o={yaw:0,pitch:0,zoom:1,dx:0,dy:0,point:-1,layered:true};this.cb=cb
+  const cubeToggle=canvas.parentElement?.querySelector('[data-reference-cube]');
+  if(cubeToggle){
+   const sync=()=>{this.o.referenceCube=cubeToggle.checked;this.request()};
+   cubeToggle.addEventListener('change',sync);sync();
+  }
   const blender=!!window.HXManual;
   let drag=null,click=null
   if(blender){canvas.tabIndex=0;canvas.setAttribute('aria-keyshortcuts','Home')}
@@ -405,5 +418,5 @@ class View{
    this.ra=requestAnimationFrame(()=>{this.ra=0;if(this.meshes.Face){this.o.pick=!!this.onpick;this.pick=draw(this.canvas,this.meshes,this.o);this.cb(this.o)}})
  }
 }
-window.HXView={View,draw,frame,normals,heat,gridSpec}
+window.HXView={View,draw,frame,normals,heat,cubeProjection,referenceVertices}
 })()

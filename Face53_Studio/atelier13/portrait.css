@@ -169,4 +169,6 @@ body[data-editor=body] #disp [data-mode=live]{display:block}
 #resetView{white-space:nowrap;font-size:12px}body:has(#mainTabs:not([hidden])) #face{cursor:default}body:has(#mainTabs:not([hidden])) #face:active{cursor:default}
 @media(max-width:730px){header>button{white-space:nowrap;padding:6px 8px}header{gap:5px}}
 
-.metricKey{position:absolute;top:28px;right:12px;pointer-events:none;color:#404040;background:#eeeeeedc;border:1px solid #bababa;border-radius:4px;padding:3px 6px;font:11px/1.2 system-ui,sans-serif;}
+.metricKey{position:absolute;top:28px;right:12px;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:4px;color:#404040;background:#eeeeeedc;border:1px solid #bababa;border-radius:4px;padding:3px 6px;font:11px/1.2 system-ui,sans-serif;}
+
+.metricKey input{margin:0;accent-color:#526d80;width:13px;height:13px;cursor:pointer;}

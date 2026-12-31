@@ -8,12 +8,12 @@ Slider support below is a MORPH mask; it is unrelated to armature skinning.
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-VERSION='hx.body.surface/2'
+VERSION='hx.body.surface/3'
 V1_COUNT=17497
 CENTERS=(11295,13209)
 A=.5                 # fraction from spoke root to outer ring
 INSET_M=.00022        # slight physical recess at the new ring, at rest
-AMPLITUDES={'CK_Detail_Big':.003,'CK_Detail_Small':-.0015}
+AMPLITUDES={'CK_Detail_Big':.010,'CK_Detail_Small':0.}
 EXPECTED=({11291,11292,11293,11294,11296,11298,11303,11310,11368},
           {13171,13172,13208,13210,13211,13212,13214,13217,13218})
 
@@ -64,6 +64,29 @@ def plan(original):
         alpha[j:j+3]=[[0,A,A],[A,0,0],[A,0,A]]
     return Plan(nt,parent,ca,cb,alpha,np.array(spokes,np.int32),changed)
 
+def weight_rings(original,pl):
+    """Three material rings: inserted spoke midpoints, original pole neighbours,
+    then the exact second hop in the canonical triangulation (17 vertices).
+    The ring classification is topological, never a proximity-based selection.
+    """
+    rings={}
+    for c,expected in zip(CENTERS,EXPECTED):
+        inner=tuple(map(int,np.flatnonzero(pl.spokes[:,0]==c)+V1_COUNT))
+        second=tuple(sorted(expected))
+        third=tuple(sorted(set(map(int,original[np.isin(original,second).any(1)].ravel()))-set(second)-{c}))
+        if len(inner)!=9 or len(second)!=9 or len(third)!=17:
+            raise ValueError('Canonical body three-ring neighbourhood mismatch')
+        for ring in (inner,second,third):
+            # Count induced graph edges; each ring must be a closed simple loop.
+            e=pl.tri[:,[[0,1],[1,2],[2,0]]].reshape(-1,2)
+            e=np.unique(np.sort(e[np.isin(e,ring).all(1)],axis=1),axis=0)
+            if len(e)!=len(ring) or any(np.count_nonzero(e==v)!=2 for v in ring):
+                raise ValueError('Body ring connectivity is not a simple closed loop')
+        rings[c]=(inner,second,third)
+    if set([CENTERS[0], *sum(rings[CENTERS[0]],())]) & set([CENTERS[1], *sum(rings[CENTERS[1]],())]):
+        raise ValueError('Local left/right support overlaps')
+    return rings
+
 def directions(rest,tri):
     """Average oriented area normal of the material pole, enforce exact pair symmetry."""
     ns=[]
@@ -98,10 +121,13 @@ def migrate(body):
     for j,(c,b) in enumerate(pl.spokes):rest[V1_COUNT+j]-=INSET_M*dirs[c]
     out={**body,'rest':rest,'triangles':pl.tri,'triangle_material':body['triangle_material'][pl.parent],
          'deltas':{k:pl.points(d) for k,d in body['deltas'].items()},'body_topology':VERSION}
+    rings=weight_rings(ot,pl)
     for name,amp in AMPLITUDES.items():
-        original=out['deltas'][name];d=np.zeros_like(original)
-        for j,(c,b) in enumerate(pl.spokes):
-            d[c]=amp*dirs[c];d[V1_COUNT+j]=.8*amp*dirs[c];d[b]=.3*amp*dirs[c]
+        d=np.zeros_like(out['deltas'][name])
+        for c,(inner,second,third) in rings.items():
+            d[[c,*inner]]=amp*dirs[c]
+            d[list(second)]=.9*amp*dirs[c]
+            d[list(third)]=.2*amp*dirs[c]
         out['deltas'][name]=d
     for prefix in ('','legacy_'):
         a,b=prefix+'bone_indices',prefix+'bone_weights'
@@ -152,7 +178,7 @@ def baked_mesh(m):
     """Rebuild only the Body object; original FBX asset and unrelated objects stay immutable."""
     import bpy
     orig=m['object'].data
-    me=bpy.data.meshes.new(orig.name+' Surface2')
+    me=bpy.data.meshes.new(orig.name+' Surface3')
     me.from_pydata(m['world'].tolist(),[],m['polygons'])
     for material in orig.materials:me.materials.append(material)
     def polygon_field(key,dtype):

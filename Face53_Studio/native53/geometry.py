@@ -302,6 +302,8 @@ def evaluate_geometry(source,preset,*,basis=False,expression_small_iris=0.,shape
     brow_weights accepts optional logical name->percentage overrides from the
     native BrowContact solver; it is not silently fabricated here.
     """
+    from .state import validate_preset
+    preset=validate_preset(preset)
     if shape_result is None:
         from .shape_driver import evaluate
         shape_result=evaluate(preset,expression_small_iris=expression_small_iris,basis=basis)
@@ -331,9 +333,13 @@ def evaluate_geometry(source,preset,*,basis=False,expression_small_iris=0.,shape
         if n=='DarkCircle':enabled=bool(preset['values']['CustomizeEyeDark']) and not basis
         if n=='Fangs':enabled=bool(preset['values']['CustomizeYaeba']) and not basis
         result[n]={**d,'pre_skin':pre,'world':q,'weights_percent':ws,'visible':enabled}
+    from .chest_pose import compose,maximum_detail
+    detail=np.zeros_like(result['Body']['world']) if basis else maximum_detail(source,preset,pose)
+    core=result['Body']['world']-detail*(0. if basis else preset['values']['CustomizeNipple']/100.)
     if source.get('rig_profile')=='human89':
         from .rig_profile import fit_extra_joints
-        pose=fit_extra_joints(source,pose,result['Body']['world'],basis)
+        pose=fit_extra_joints(source,pose,core,basis)
+    pose,result['Body']['world']=compose(source,preset,pose,core,basis,detail=detail)
     from .contact import SurfaceNormals
     if 'body_surface_normals' not in source:
         d=source['meshes']['Body']
@@ -393,6 +399,7 @@ def build_baked_scene(evaluation,scene_name='Native53 Evaluated',normal_override
     scene['native53_source_sha256']=source['source_sha256']
     scene['native53_native_preset_json']=json.dumps(evaluation['preset'],ensure_ascii=False,sort_keys=True)
     scene['native53_native_baked']=True
+    scene['native53_chest_pose_json']=json.dumps(evaluation.get('chest_pose',{'gain':1.,'limited':False}),sort_keys=True)
     scene['native53_rig_profile']=source['rig_profile']
     scene['HX_BaseBones']=json.dumps(source['bone_names'],separators=(',',':'))
     if source['rig_profile']=='human89':scene['native53_rig_data_sha256']=source['rig_data_sha256']

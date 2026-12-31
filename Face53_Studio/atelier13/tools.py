@@ -7,7 +7,7 @@ def install(server,session):
     portrait=Portrait(session)
     @server.tool()
     def huixiang_catalog()->dict:
-        """All 72 native control specs with native units and all normalized face fields. Chinese labels, section and positive directions. Valid range [-1,1]."""
+        """All active native specs (72 on 89-bone, 68 on 53-bone) with native units and all normalized face fields. Chinese labels, section and positive directions. Valid range [-1,1]."""
         from .design_review import catalog as styles
         from .rim_design import catalog as quad_catalog
         from .lower_core import catalog as detail_catalog
@@ -19,7 +19,7 @@ def install(server,session):
         return inspect(portrait,stamp)
     @server.tool()
     def huixiang_state(include_mesh:bool=False)->dict:
-        """Get current stage stamp, recipe, geometry health, 72 native values and available user names. Optional real parts in world millimeters."""
+        """Get current stage stamp, recipe, geometry health, active native values and available user names. Optional real parts in world millimeters."""
         return portrait.status(mesh=include_mesh)
     @server.tool()
     def huixiang_start(source:Literal['Base']='Base',native:dict[str,Any]|None=None)->dict:
@@ -60,7 +60,7 @@ def install(server,session):
         return portrait.import_recipe(recipe)
     @server.tool()
     def huixiang_finish(stamp:str,mode:Literal['auto','flat','restore']='auto',commit:bool=False)->dict:
-        """Final fitting after sculpt, before character accessories. Auto raises the ten native chest-tab values 20% once, rounds and clamps. Zero-volume bodies are preserved. Use flat for intentionally flat designs. Preview first. Commit returns the new stamp and exact recipe. Restore reverses an untouched adjustment."""
+        """Final fitting after sculpt, before character accessories. Auto raises volume, depth and shade only by 20% once, rounds and clamps. Bone-pose positions and localized length remain exact. Zero-volume bodies are preserved. Use flat for intentionally flat designs. Preview first. Commit returns the new stamp and exact recipe. Restore reverses an untouched adjustment."""
         from .finish import finish
         return finish(portrait,stamp,mode,commit)
     @server.tool()
