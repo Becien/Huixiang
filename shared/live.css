@@ -1,0 +1,32 @@
+#hx-live{height:42px;padding:0 22px;background:#193b37;display:flex;align-items:center;gap:18px;color:#effaf5;font-size:13px;position:relative;font-family:"Microsoft YaHei UI",sans-serif;white-space:nowrap;z-index:4}
+#hx-live strong{font-size:13px;letter-spacing:.04em;color:#bdf2d5}
+#hx-live strong:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#8fecc0;margin-right:9px}
+#hx-live.hx-manual{background:#253d58}
+#hx-live.hx-manual strong{color:#c4e2ff}
+#hx-live.hx-manual strong:before{background:#a5cffc}
+.hx-message{overflow:hidden;text-overflow:ellipsis;flex:1}
+.hx-rev{font:12px Consolas,monospace;color:#cedfdd}
+.hx-track{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden}
+.hx-wait .hx-track-fill{background:#f5ca7c;height:100%;width:24%;animation:hx-run 1.5s infinite ease-in-out}
+@keyframes hx-run{0%{transform:translateX(-100%)}100%{transform:translateX(420%)}}
+body>header{height:62px}
+@media(min-width:956px){body>main{height:calc(100dvh - 104px)}}
+.hx-trace{position:fixed;right:16px;bottom:16px;width:clamp(219px,19vw,309px);padding:12px 15px;background:rgba(22,56,51,.96);border-radius:12px;color:#f0fffa;font:13px/1.62 "Microsoft YaHei UI",sans-serif;box-shadow:0 8px 30px #11262225;z-index:9;pointer-events:none}
+.hx-trace[hidden]{display:none!important}
+.hx-top{color:#b9edce;font-weight:600;font-size:12px;margin-bottom:4px}
+.hx-step{display:flex;justify-content:space-between;gap:8px}
+.hx-step span{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.hx-step b{font:600 14px/1.66 Consolas,monospace;color:#ffe1a4;white-space:nowrap}
+.hx-pulse{background:#e1f3e9!important;box-shadow:inset 3px 0 #218663;border-radius:6px}
+#liveBody{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:none;background:radial-gradient(ellipse at center,#fffef9,#ebefe9)}
+#liveBody[hidden]{display:none}
+#liveBodyNote{position:absolute;bottom:12px;left:12px;right:auto;z-index:2;background:#fffdf3e6;padding:5px 10px;border-radius:7px;font-size:12px}
+#liveBodyMode{font-size:12px;padding:6px 11px;white-space:nowrap}
+#liveBodyMode.selected{background:#21574e;color:#fff}
+body.hx-locked button{cursor:default}
+@media(max-width:970px){#hx-live{gap:11px;padding:0 12px}.hx-rev{display:none}.hx-trace{width:198px;bottom:10px;right:10px}}
+@media(max-width:680px){.hx-trace{display:none}.hx-message{font-size:11px}}
+#hx-live .hx-end{color:#fff;font:inherit;background:#ffffff12;border:1px solid #b8cfed88;border-radius:6px;padding:4px 10px;cursor:pointer}
+#hx-live .hx-end[hidden]{display:none}
+#hx-live .hx-end:disabled{opacity:.55;cursor:default}
+#hx-live .hx-end:not(:disabled):hover{background:#ffffff30}

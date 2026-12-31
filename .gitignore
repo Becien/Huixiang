@@ -1,0 +1,8 @@
+# Machine-local dependencies, runtime workspace and editor receipts.
+local-packages/
+workspace/
+**/__pycache__/
+*.py[cod]
+*.blend1
+*.tmp
+*.log

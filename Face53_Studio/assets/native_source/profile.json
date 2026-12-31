@@ -1,0 +1,2158 @@
+{
+  "id": "akagi-manaka-v2",
+  "neckPerUnit": 0.0005,
+  "shoulderPerUnit": 0.001,
+  "legGapPerUnit": 0.0004,
+  "support": [
+    80,
+    100,
+    125,
+    150,
+    200,
+    275,
+    350,
+    450,
+    550,
+    625,
+    700
+  ],
+  "follow": [
+    0,
+    24,
+    50,
+    80,
+    100,
+    150,
+    200,
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650,
+    700
+  ],
+  "fields": [
+    {
+      "id": "CustomizeHeight",
+      "label": "身高基准",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 120,
+      "max": 200,
+      "initial": 160,
+      "toggle": false,
+      "target": "root",
+      "low": "120",
+      "high": "200"
+    },
+    {
+      "id": "CustomizeAdjustHeight",
+      "label": "头部随身高联动",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "toggle": true,
+      "target": "Head Face_Mature Face_Soft",
+      "low": "关",
+      "high": "开"
+    },
+    {
+      "id": "CustomizeHead",
+      "label": "头部比例",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Head",
+      "low": "小",
+      "high": "大"
+    },
+    {
+      "id": "CustomizeNeck",
+      "label": "颈部长度",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Neck",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "CustomizeNeckThick",
+      "label": "颈部粗细",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "NeckThick NeckSlim",
+      "low": "细",
+      "high": "粗"
+    },
+    {
+      "id": "CustomizeShoulder",
+      "label": "肩膀宽度",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "LeftArm RightArm FitShoulder",
+      "low": "窄",
+      "high": "宽"
+    },
+    {
+      "id": "CustomizeLegInterval",
+      "label": "双腿间距",
+      "tab": "体型",
+      "group": "整体比例",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "LeftUpLeg RightUpLeg",
+      "low": "窄",
+      "high": "宽"
+    },
+    {
+      "id": "CustomizeUpperBody",
+      "label": "腰背围度",
+      "tab": "体型",
+      "group": "躯干与骨盆",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Torso_Wide Torso_Slim",
+      "low": "细",
+      "high": "粗"
+    },
+    {
+      "id": "CustomizeUpperBody2",
+      "label": "胸廓宽厚",
+      "tab": "体型",
+      "group": "躯干与骨盆",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Chest_Wide Chest_Slim",
+      "low": "窄",
+      "high": "宽"
+    },
+    {
+      "id": "CustomizeUpperBodyLength",
+      "label": "腰段长度",
+      "tab": "体型",
+      "group": "躯干与骨盆",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Spine1",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "CustomizeUpperBodyLength2",
+      "label": "胸段长度",
+      "tab": "体型",
+      "group": "躯干与骨盆",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Neck Spine2",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "CustomizeWaist",
+      "label": "腰围增量",
+      "tab": "体型",
+      "group": "躯干与骨盆",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "Waist_Wide",
+      "low": "原宽",
+      "high": "加宽"
+    },
+    {
+      "id": "CustomizeButt",
+      "label": "臀部体积",
+      "tab": "体型",
+      "group": "躯干与骨盆",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Butt_Big Butt_Small Butt_Flatten",
+      "low": "小",
+      "high": "大"
+    },
+    {
+      "id": "CustomizeArm",
+      "label": "手臂围度",
+      "tab": "体型",
+      "group": "四肢",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Arm_Big Arm_Slim",
+      "low": "细",
+      "high": "粗"
+    },
+    {
+      "id": "Limb.ArmLength",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "LeftForeArm RightForeArm LeftHand RightHand FitArmLength",
+      "label": "手臂长度",
+      "low": "短",
+      "high": "长",
+      "tab": "体型",
+      "group": "四肢"
+    },
+    {
+      "id": "CustomizeThighs",
+      "label": "大腿围度",
+      "tab": "体型",
+      "group": "四肢",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Thigh_Big Thigh_Slim",
+      "low": "细",
+      "high": "粗"
+    },
+    {
+      "id": "CustomizeThighsLength",
+      "label": "大腿长度",
+      "tab": "体型",
+      "group": "四肢",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "LeftLeg RightLeg",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "CustomizeLowerLeg",
+      "label": "小腿围度",
+      "tab": "体型",
+      "group": "四肢",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Calf_Big Calf_Slim",
+      "low": "细",
+      "high": "粗"
+    },
+    {
+      "id": "CustomizeLowerLegLength",
+      "label": "小腿长度",
+      "tab": "体型",
+      "group": "四肢",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "LeftFoot RightFoot",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "CustomizeBoobs",
+      "label": "基础体积",
+      "tab": "胸型",
+      "group": "尺寸",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Breast_* Support_*",
+      "low": "贴合胸廓",
+      "high": "丰满"
+    },
+    {
+      "id": "CustomizeSuperBoobs",
+      "label": "额外增量",
+      "tab": "胸型",
+      "group": "尺寸",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "Breast_* Support_*",
+      "low": "无",
+      "high": "2倍"
+    },
+    {
+      "id": "CustomizeHyperBoobs",
+      "label": "大幅增量",
+      "tab": "胸型",
+      "group": "尺寸",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "Breast_* Support_*",
+      "low": "无",
+      "high": "4倍"
+    },
+    {
+      "id": "Bust.Height",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BustHeight",
+      "label": "胸位高度",
+      "low": "低",
+      "high": "高",
+      "tab": "胸型",
+      "group": "形态"
+    },
+    {
+      "id": "Bust.Spacing",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BustSpacing",
+      "label": "左右间距",
+      "low": "聚拢",
+      "high": "外展",
+      "tab": "胸型",
+      "group": "形态"
+    },
+    {
+      "id": "Bust.Upper",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BustUpper",
+      "label": "上缘饱满度",
+      "low": "下重",
+      "high": "上丰",
+      "tab": "胸型",
+      "group": "形态"
+    },
+    {
+      "id": "Bust.Breadth",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BustBreadth",
+      "label": "胸底宽度",
+      "low": "窄",
+      "high": "宽",
+      "tab": "胸型",
+      "group": "形态"
+    },
+    {
+      "id": "Bust.Depth",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BustDepth",
+      "label": "前突程度",
+      "low": "收压",
+      "high": "前突",
+      "tab": "胸型",
+      "group": "形态"
+    },
+    {
+      "id": "Bust.Shade",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BustShade",
+      "label": "下缘阴影强度",
+      "low": "无",
+      "high": "加深",
+      "tab": "胸型",
+      "group": "细节"
+    },
+    {
+      "id": "CustomizeNipple",
+      "label": "局部凸起",
+      "tab": "胸型",
+      "group": "细节",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Detail_Big Detail_Small",
+      "low": "小",
+      "high": "大"
+    },
+    {
+      "id": "Form.FaceRound",
+      "initial": 0,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "FaceRound",
+      "label": "整脸圆润度",
+      "low": "原轮廓",
+      "high": "饱满",
+      "tab": "脸部",
+      "group": "颊部与下巴"
+    },
+    {
+      "id": "Form.ChinRound",
+      "initial": 0,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "ChinRound",
+      "label": "下巴圆钝度",
+      "low": "原尖度",
+      "high": "圆钝",
+      "tab": "脸部",
+      "group": "颊部与下巴"
+    },
+    {
+      "id": "Form.ChinWidth",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "ChinWidth",
+      "label": "下巴宽度",
+      "low": "窄",
+      "high": "宽",
+      "tab": "脸部",
+      "group": "颊部与下巴"
+    },
+    {
+      "id": "CustomizeChinLength",
+      "label": "下巴长度",
+      "tab": "脸部",
+      "group": "颊部与下巴",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "ChinLong ChinShort",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "Form.Jaw",
+      "label": "下颌角宽度",
+      "tab": "脸部",
+      "group": "颊部与下巴",
+      "min": 0,
+      "max": 100,
+      "initial": 61,
+      "toggle": false,
+      "target": "Jaw_Wide Jaw_Narrow",
+      "low": "窄",
+      "high": "宽"
+    },
+    {
+      "id": "CustomizeCheekFat",
+      "label": "脸颊丰瘦",
+      "tab": "脸部",
+      "group": "颊部与下巴",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "CheekRound CheekSharp",
+      "low": "清瘦",
+      "high": "丰盈"
+    },
+    {
+      "id": "CustomizeLoliFace",
+      "label": "下半脸比例",
+      "tab": "脸部",
+      "group": "颊部与下巴",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "Face_Mature Face_Soft",
+      "low": "长窄",
+      "high": "短圆"
+    },
+    {
+      "id": "Form.Round",
+      "label": "颅顶圆顺",
+      "tab": "脸部",
+      "group": "颅骨",
+      "min": 0,
+      "max": 100,
+      "initial": 85,
+      "toggle": false,
+      "target": "Skull_Round",
+      "low": "原轮廓",
+      "high": "圆顺"
+    },
+    {
+      "id": "Form.Height",
+      "label": "颅顶高度",
+      "tab": "脸部",
+      "group": "颅骨",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Crown_High Crown_Low",
+      "low": "低",
+      "high": "高"
+    },
+    {
+      "id": "Form.Width",
+      "label": "头侧宽度",
+      "tab": "脸部",
+      "group": "颅骨",
+      "min": 0,
+      "max": 100,
+      "initial": 61,
+      "toggle": false,
+      "target": "Cranium_Wide Cranium_Narrow",
+      "low": "窄",
+      "high": "宽"
+    },
+    {
+      "id": "Form.Back",
+      "label": "后脑深度",
+      "tab": "脸部",
+      "group": "颅骨",
+      "min": 0,
+      "max": 100,
+      "initial": 39,
+      "toggle": false,
+      "target": "Occiput_Deep Occiput_Flat",
+      "low": "浅",
+      "high": "深"
+    },
+    {
+      "id": "CustomizeEarElf",
+      "label": "耳尖延伸",
+      "tab": "脸部",
+      "group": "颅骨",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "EarElf",
+      "low": "常规",
+      "high": "尖长"
+    },
+    {
+      "id": "Form.NoseDepth",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "NoseDepth",
+      "label": "鼻尖前突",
+      "low": "后收",
+      "high": "前伸",
+      "tab": "脸部",
+      "group": "口鼻"
+    },
+    {
+      "id": "Form.MouthWidth",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "MouthWidth",
+      "label": "嘴唇宽度",
+      "low": "窄",
+      "high": "宽",
+      "tab": "脸部",
+      "group": "口鼻"
+    },
+    {
+      "id": "Form.MouthHeight",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "MouthHeight",
+      "label": "嘴部位置",
+      "low": "低",
+      "high": "高",
+      "tab": "脸部",
+      "group": "口鼻"
+    },
+    {
+      "id": "Form.MouthArc",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "MouthArc",
+      "label": "嘴角弧度",
+      "low": "下垂",
+      "high": "上扬",
+      "tab": "脸部",
+      "group": "口鼻"
+    },
+    {
+      "id": "CustomizeYaeba",
+      "label": "虎牙",
+      "tab": "脸部",
+      "group": "口鼻",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "toggle": true,
+      "target": "Yaeba_L Yaeba_R",
+      "low": "关",
+      "high": "开"
+    },
+    {
+      "id": "CustomizeEyeSize",
+      "label": "眼眶大小",
+      "tab": "脸部",
+      "group": "眼睛",
+      "min": 0,
+      "max": 100,
+      "initial": 30,
+      "toggle": false,
+      "target": "EyeSize_Big EyeSize_Small",
+      "low": "小",
+      "high": "大"
+    },
+    {
+      "id": "CustomizeHitomiSize",
+      "label": "虹膜大小",
+      "tab": "脸部",
+      "group": "眼睛",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Pupil_Big Pupil_Small",
+      "low": "小",
+      "high": "大"
+    },
+    {
+      "id": "CustomizeTareme",
+      "label": "眼尾倾斜",
+      "tab": "脸部",
+      "group": "眼睛",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "Tareme_Up Tareme_Down",
+      "low": "下垂",
+      "high": "上挑"
+    },
+    {
+      "id": "CustomizeEyeDist",
+      "label": "两眼距离",
+      "tab": "脸部",
+      "group": "眼睛",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "EyeDist_Wide EyeDist_Narrow",
+      "low": "近",
+      "high": "远"
+    },
+    {
+      "id": "CustomizeEyeHeight",
+      "label": "眼睛位置",
+      "tab": "脸部",
+      "group": "眼睛",
+      "min": 0,
+      "max": 100,
+      "initial": 100,
+      "toggle": false,
+      "target": "EyeHeight_Up EyeHeight_Down",
+      "low": "低",
+      "high": "高"
+    },
+    {
+      "id": "CustomizeEyeDark",
+      "label": "眼下阴影",
+      "tab": "脸部",
+      "group": "眼睛",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "toggle": true,
+      "target": "EyeDark",
+      "low": "关",
+      "high": "开"
+    },
+    {
+      "id": "Form.BrowHeight",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BrowHeight",
+      "label": "眉毛高度",
+      "low": "低",
+      "high": "高",
+      "tab": "脸部",
+      "group": "眉毛与睫毛"
+    },
+    {
+      "id": "Form.BrowTilt",
+      "initial": 50,
+      "min": 0,
+      "max": 100,
+      "toggle": false,
+      "target": "BrowTilt",
+      "label": "眉尾倾斜",
+      "low": "下垂",
+      "high": "上扬",
+      "tab": "脸部",
+      "group": "眉毛与睫毛"
+    },
+    {
+      "id": "CustomizeMayuThick",
+      "label": "眉毛粗细",
+      "tab": "脸部",
+      "group": "眉毛与睫毛",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "BrowThick BrowThin",
+      "low": "细",
+      "high": "粗"
+    },
+    {
+      "id": "CustomizeMayuDog",
+      "label": "八字眉程度",
+      "tab": "脸部",
+      "group": "眉毛与睫毛",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "toggle": false,
+      "target": "BrowDog",
+      "low": "平缓",
+      "high": "加深"
+    },
+    {
+      "id": "CustomizeMatsugeThick",
+      "label": "睫毛厚度",
+      "tab": "脸部",
+      "group": "眉毛与睫毛",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "LashThick LashThin",
+      "low": "薄",
+      "high": "厚"
+    },
+    {
+      "id": "CustomizeMatsugeLength",
+      "label": "睫毛长度",
+      "tab": "脸部",
+      "group": "眉毛与睫毛",
+      "min": 0,
+      "max": 100,
+      "initial": 50,
+      "toggle": false,
+      "target": "LashLong LashShort",
+      "low": "短",
+      "high": "长"
+    },
+    {
+      "id": "CustomizeEyePattern",
+      "label": "双眼纹样",
+      "tab": "色彩",
+      "group": "眼纹",
+      "min": 0,
+      "max": 49,
+      "initial": 23,
+      "toggle": false,
+      "target": "IrisL IrisR",
+      "low": "0",
+      "high": "49"
+    },
+    {
+      "id": "CustomizeOddEye",
+      "label": "左右眼分开调整",
+      "tab": "色彩",
+      "group": "眼纹",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "toggle": true,
+      "target": "IrisL IrisR",
+      "low": "关",
+      "high": "开"
+    },
+    {
+      "id": "CustomizeEyeLeftPattern",
+      "label": "左眼纹样",
+      "tab": "色彩",
+      "group": "眼纹",
+      "min": 0,
+      "max": 49,
+      "initial": 23,
+      "toggle": false,
+      "target": "IrisL IrisR",
+      "low": "0",
+      "high": "49"
+    },
+    {
+      "id": "CustomizeSkinColor",
+      "label": "肤色编号",
+      "tab": "色彩",
+      "group": "肌肤",
+      "min": 0,
+      "max": 18,
+      "initial": 0,
+      "toggle": false,
+      "target": "Skin Complexion EarSkin",
+      "low": "0",
+      "high": "18"
+    },
+    {
+      "id": "CustomIsSkinColorFree",
+      "label": "自定义肤色",
+      "tab": "色彩",
+      "group": "肌肤",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "toggle": true,
+      "target": "Skin Complexion EarSkin",
+      "low": "关",
+      "high": "开"
+    },
+    {
+      "id": "CustomizeSkinColorR",
+      "label": "肤色红通道",
+      "tab": "色彩",
+      "group": "肌肤",
+      "min": 0,
+      "max": 255,
+      "initial": 255,
+      "toggle": false,
+      "target": "Skin Complexion EarSkin",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeSkinColorG",
+      "label": "肤色绿通道",
+      "tab": "色彩",
+      "group": "肌肤",
+      "min": 0,
+      "max": 255,
+      "initial": 255,
+      "toggle": false,
+      "target": "Skin Complexion EarSkin",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeSkinColorB",
+      "label": "肤色蓝通道",
+      "tab": "色彩",
+      "group": "肌肤",
+      "min": 0,
+      "max": 255,
+      "initial": 255,
+      "toggle": false,
+      "target": "Skin Complexion EarSkin",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeEyeBlowColorR",
+      "label": "眉毛红通道",
+      "tab": "色彩",
+      "group": "眉色",
+      "min": 0,
+      "max": 255,
+      "initial": 183,
+      "toggle": false,
+      "target": "Brow",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeEyeBlowColorG",
+      "label": "眉毛绿通道",
+      "tab": "色彩",
+      "group": "眉色",
+      "min": 0,
+      "max": 255,
+      "initial": 163,
+      "toggle": false,
+      "target": "Brow",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeEyeBlowColorB",
+      "label": "眉毛蓝通道",
+      "tab": "色彩",
+      "group": "眉色",
+      "min": 0,
+      "max": 255,
+      "initial": 163,
+      "toggle": false,
+      "target": "Brow",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeEyeLashColorR",
+      "label": "睫毛红通道",
+      "tab": "色彩",
+      "group": "睫毛色",
+      "min": 0,
+      "max": 255,
+      "initial": 183,
+      "toggle": false,
+      "target": "Lashes",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeEyeLashColorG",
+      "label": "睫毛绿通道",
+      "tab": "色彩",
+      "group": "睫毛色",
+      "min": 0,
+      "max": 255,
+      "initial": 163,
+      "toggle": false,
+      "target": "Lashes",
+      "low": "0",
+      "high": "255"
+    },
+    {
+      "id": "CustomizeEyeLashColorB",
+      "label": "睫毛蓝通道",
+      "tab": "色彩",
+      "group": "睫毛色",
+      "min": 0,
+      "max": 255,
+      "initial": 163,
+      "toggle": false,
+      "target": "Lashes",
+      "low": "0",
+      "high": "255"
+    }
+  ],
+  "shapes": [
+    {
+      "mesh": "Body",
+      "key": "CK_NeckThick"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_NeckSlim"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Arm_Big"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Arm_Slim"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Thigh_Big"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Thigh_Slim"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Calf_Big"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Calf_Slim"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Waist_Wide"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Butt_Big"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Butt_Small"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Butt_Flatten"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Torso_Wide"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Torso_Slim"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Chest_Wide"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Chest_Slim"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_Rest"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_Base"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_Big"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_BaseSwing"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_BaseArc"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_GrowthSwing"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Breast_GrowthArc"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_100"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_125"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_150"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_200"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_275"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_350"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_450"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_550"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_625"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Support_700"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_0"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_0"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_0"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_50"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_50"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_50"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_80"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_80"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_80"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_100"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_100"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_100"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_150"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_150"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_150"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_200"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_200"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_200"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_250"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_250"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_250"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_300"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_300"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_300"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_350"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_350"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_350"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_400"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_400"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_400"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_450"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_450"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_450"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_500"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_500"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_500"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_550"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_550"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_550"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_600"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_600"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_600"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_650"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_650"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_650"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_700"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_700"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_700"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Detail_Big"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_Detail_Small"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_WaistFollow_24"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_TorsoFollow_24"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ChestFollow_24"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_BustHeight"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_BustSpacing"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_BustUpper"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_BustBreadth"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_BustDepth"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_ToeClearance"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitHipFold"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitShin"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitThigh"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitLumbar"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitRibs"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitNeck"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitShoulder"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitArmLength"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitLegClose"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitCloseThigh"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitCloseCalf"
+    },
+    {
+      "mesh": "Body",
+      "key": "CK_FitLegOpen"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeSize_Big"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeSize_Small"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeDist_Wide"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeDist_Narrow"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeHeight_Up"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeHeight_Down"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Tareme_Up"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Tareme_Down"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_LashThick"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_LashThin"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_LashLong"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_LashShort"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_ChinLong"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_ChinShort"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_CheekRound"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_CheekSharp"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_EyeDark"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Yaeba_L"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Yaeba_R"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_NeckThick"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_NeckSlim"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Skull_Round"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Crown_High"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Crown_Low"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Occiput_Deep"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Occiput_Flat"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Cranium_Wide"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Cranium_Narrow"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Jaw_Wide"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_Jaw_Narrow"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_ChinRound"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_FaceRound"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_ChinWidth"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_MouthWidth"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_MouthHeight"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_MouthArc"
+    },
+    {
+      "mesh": "Face",
+      "key": "CK_NoseDepth"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_ChinLong"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_ChinShort"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_CheekRound"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_CheekSharp"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_Yaeba_L"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_Yaeba_R"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_ChinRound"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_FaceRound"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_ChinWidth"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_MouthWidth"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_MouthHeight"
+    },
+    {
+      "mesh": "Fangs",
+      "key": "CK_MouthArc"
+    },
+    {
+      "mesh": "PointedEars",
+      "key": "CK_EarElf"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeSize_Big"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeSize_Small"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeDist_Wide"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeDist_Narrow"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeHeight_Up"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeHeight_Down"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_Tareme_Up"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_Tareme_Down"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_CheekRound"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_CheekSharp"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_EyeDark"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_FaceRound"
+    },
+    {
+      "mesh": "DarkCircle",
+      "key": "CK_NoseDepth"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_EyeSize_Big"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_EyeSize_Small"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_EyeDist_Wide"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_EyeDist_Narrow"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_EyeHeight_Up"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_EyeHeight_Down"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_Tareme_Up"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_Tareme_Down"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowThick"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowThin"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowDog"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_Skull_Round"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowHeight"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowTilt"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat00"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat01"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat02"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat03"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat04"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat05"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat06"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat07"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat08"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat09"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat10"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat11"
+    },
+    {
+      "mesh": "Brows",
+      "key": "CK_BrowSeat12"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_EyeSize_Big"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_EyeSize_Small"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_EyeDist_Wide"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_EyeDist_Narrow"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_EyeHeight_Up"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_EyeHeight_Down"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_Tareme_Up"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_Tareme_Down"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_LashThick"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_LashThin"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_LashLong"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_LashShort"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_CheekRound"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_CheekSharp"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "Lashes",
+      "key": "CK_FaceRound"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeSize_Big"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeSize_Small"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeDist_Wide"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeDist_Narrow"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeHeight_Up"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeHeight_Down"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Tareme_Up"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Tareme_Down"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Pupil_Big"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Pupil_Small"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_LashThick"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_LashThin"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_LashLong"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_LashShort"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_CheekRound"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_CheekSharp"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_EyeDark"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Skull_Round"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Crown_High"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Crown_Low"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Cranium_Wide"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Cranium_Narrow"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Jaw_Wide"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_Jaw_Narrow"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_FaceRound"
+    },
+    {
+      "mesh": "Eye_L",
+      "key": "CK_NoseDepth"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeSize_Big"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeSize_Small"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeDist_Wide"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeDist_Narrow"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeHeight_Up"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeHeight_Down"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Tareme_Up"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Tareme_Down"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Pupil_Big"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Pupil_Small"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_LashThick"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_LashThin"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_LashLong"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_LashShort"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_CheekRound"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_CheekSharp"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Face_Mature"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Face_Soft"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_EyeDark"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Skull_Round"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Crown_High"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Crown_Low"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Cranium_Wide"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Cranium_Narrow"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Jaw_Wide"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_Jaw_Narrow"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_FaceRound"
+    },
+    {
+      "mesh": "Eye_R",
+      "key": "CK_NoseDepth"
+    }
+  ],
+  "inactive": [
+    "CustomizeInmou1",
+    "CustomizeInmou2",
+    "CustomizeInmouColorR",
+    "CustomizeInmouColorG",
+    "CustomizeInmouColorB",
+    "CustomizeFutanariSaoSize",
+    "CustomizeFutanariTamaSize",
+    "CustomizeFutanariStraight",
+    "CustomizeFutanariKitouSize",
+    "CustomizeFutanariWidth",
+    "CustomizeFutanariTamaVisible",
+    "CustomizeEyeOpenness",
+    "CurrentHair",
+    "BodyPaintTypeDict",
+    "HairCustomizeDataDict"
+  ],
+  "revision": "Atelier.2.1",
+  "forms": [
+    {
+      "name": "自然",
+      "values": [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "name": "承托",
+      "values": [
+        80,
+        34,
+        67,
+        51,
+        34
+      ]
+    },
+    {
+      "name": "水滴",
+      "values": [
+        34,
+        53,
+        24,
+        46,
+        59
+      ]
+    },
+    {
+      "name": "圆润",
+      "values": [
+        57,
+        48,
+        80,
+        66,
+        57
+      ]
+    },
+    {
+      "name": "收束",
+      "values": [
+        64,
+        34,
+        62,
+        52,
+        15
+      ]
+    },
+    {
+      "name": "外展",
+      "values": [
+        50,
+        79,
+        46,
+        57,
+        51
+      ]
+    }
+  ]
+}

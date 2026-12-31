@@ -1,0 +1,4082 @@
+[
+  {
+    "id": "skull.breadth",
+    "name_zh": "颅侧宽",
+    "priority": "P0",
+    "region": "头颅与额颞",
+    "stage": 1,
+    "mask_profile": "R1",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±6%W",
+    "positive_effect": "左右顶骨外移；最大宽截面变宽，颊与颏不直接动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 6,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "Form.Width",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.11524677019014737,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 4.554328816659847,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.11458873492653529,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 4.554328816659854,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "face.midLowerSplit",
+    "name_zh": "中庭对下庭比例",
+    "priority": "P0",
+    "region": "整体布局",
+    "stage": 1,
+    "mask_profile": "R2",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±3.5%H",
+    "positive_effect": "固定眉线及颏点，鼻底向下；嘴部在鼻底至颏段保留原相对位置",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3.5,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeLoliFace",
+    "legacy_relationship": "partial_overlap_not_alias",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 7.355193927395497,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 7.355193927395497,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "cheek.zygWidth",
+    "name_zh": "颧部横宽",
+    "priority": "P0",
+    "region": "颧颊",
+    "stage": 2,
+    "mask_profile": "R3",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±3.5%W",
+    "positive_effect": "双侧颧峰向外，不改变下颌角宽",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3.5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.240543315398469,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.240543315398469,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "cheek.buccalWidth",
+    "name_zh": "口侧脸颊宽",
+    "priority": "P0",
+    "region": "颧颊",
+    "stage": 2,
+    "mask_profile": "R3",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±3.5%W",
+    "positive_effect": "在口角高侧向扩，保持颧与颏极点；解决窄V脸",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3.5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeCheekFat",
+    "legacy_relationship": "partial_overlap_not_alias",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.6548909547576827,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.6548909547576827,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "cheek.buccalDepth",
+    "name_zh": "颊肉前后饱满",
+    "priority": "P0",
+    "region": "颧颊",
+    "stage": 2,
+    "mask_profile": "R3",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±2.5%W",
+    "positive_effect": "在45度视角的颊体前外增厚，正视宽度尽量不变",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 2.5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeCheekFat",
+    "legacy_relationship": "partial_overlap_not_alias",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.6501263756276816,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.6501263756276816,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "cheek.lowerSweep",
+    "name_zh": "下颊到下颌曲率",
+    "priority": "P0",
+    "region": "颧颊",
+    "stage": 2,
+    "mask_profile": "R3",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±2.5%W",
+    "positive_effect": "在颧、颌、颏端点不动时向外填中段；从直削到圆弧",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 2.5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "Form.FaceRound",
+    "legacy_relationship": "partial_overlap_not_alias",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 1.8872379834822262,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 1.8872379834822262,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.angleWidth",
+    "name_zh": "下颌角宽",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±4%W",
+    "positive_effect": "下颌左右角外移，颏宽独立",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 4,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "Form.Jaw",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.680377900293962,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.680377900293962,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.chinLength",
+    "name_zh": "颏的垂直长度",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±3%H",
+    "positive_effect": "在唇下到颏底的区域向下延伸；口线不动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeChinLength",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 6.304473736037171,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 6.304473736037171,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.chinRadius",
+    "name_zh": "颏尖圆钝",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "独立正/负截线标定端点（不是旧1.8%宽度）",
+    "positive_effect": "真实三维下颏曲率：正向变圆，负向独立尖化；口鼻眼和颈环固定；保留点序和权重。非相似E底座须重新标定。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "unit": "calibrated_indexed_displacements",
+      "reference": "E_lower_jaw_3D_section",
+      "status": "verified_both_branches"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "Form.ChinRound",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.7311245031159253,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 5.1322935864561865,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "orbit.width",
+    "name_zh": "眼裂弦宽",
+    "priority": "P0",
+    "region": "眼眶整体",
+    "stage": 3,
+    "mask_profile": "R5",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±20%E",
+    "positive_effect": "内外眼角围绕该眼中心对称拉开",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 20,
+      "unit": "percent_of_rest",
+      "reference": "E",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeEyeSize",
+    "legacy_relationship": "partial_overlap_not_alias",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 3.192373397776219,
+        "Eye_L": 4.929170378259441,
+        "Eye_R": 4.928876450909353,
+        "Face": 4.908994086114198,
+        "Lashes": 4.898782299568437
+      },
+      "1.0": {
+        "Brows": 3.208347688211235,
+        "Eye_L": 4.929170378259444,
+        "Eye_R": 4.928876450909349,
+        "Face": 4.908994086114203,
+        "Lashes": 4.898783162227892
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "orbit.aperture",
+    "name_zh": "中段眼裂开度",
+    "priority": "P0",
+    "region": "眼眶整体",
+    "stage": 3,
+    "mask_profile": "R5",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±18%A",
+    "positive_effect": "中段上下缘等量分开，两端眼角固定；中性开度非眨眼",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 18,
+      "unit": "percent_of_rest",
+      "reference": "A",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeEyeSize",
+    "legacy_relationship": "partial_overlap_not_alias",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.9466070102811718,
+        "Eye_L": 1.8298339434750324,
+        "Eye_R": 1.8298339434750324,
+        "Face": 1.8298339434750284,
+        "Lashes": 1.8298339434750324
+      },
+      "1.0": {
+        "Brows": 0.9468683235034813,
+        "Eye_L": 1.8298339434750324,
+        "Eye_R": 1.8298339434750324,
+        "Face": 1.8298339434750284,
+        "Lashes": 1.8298339434750324
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "orbit.tilt",
+    "name_zh": "眼角连线倾角",
+    "priority": "P0",
+    "region": "眼眶整体",
+    "stage": 3,
+    "mask_profile": "R5",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±10deg",
+    "positive_effect": "围绕眼中心，外角高内角低；镜像侧转角符号相反",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 10,
+      "unit": "degree",
+      "reference": "neutral_local_frame",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "CustomizeTareme",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 3.614455125732991,
+        "Eye_L": 4.984657056896165,
+        "Eye_R": 4.985045198568793,
+        "Face": 5.407925956231939,
+        "Lashes": 4.403866894472575
+      },
+      "1.0": {
+        "Brows": 3.6171304169975858,
+        "Eye_L": 4.984671753778357,
+        "Eye_R": 4.985085058924938,
+        "Face": 5.408043982784243,
+        "Lashes": 4.403818858903809
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "lid.upperPeakU",
+    "name_zh": "上缘弧峰水平位置",
+    "priority": "P0",
+    "region": "睑缘的中性形状",
+    "stage": 4,
+    "mask_profile": "R6",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±15%E",
+    "positive_effect": "弧峰由鼻侧向颞侧迁移；峰高和两端固定",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 15,
+      "unit": "percent_of_rest",
+      "reference": "E",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 3.0203842179527625,
+        "Eye_L": 5.839966389046384,
+        "Eye_R": 5.8397271000735405,
+        "Face": 5.839966389046415,
+        "Lashes": 5.841279636246754
+      },
+      "1.0": {
+        "Brows": 3.0203842179527625,
+        "Eye_L": 5.839966389046386,
+        "Eye_R": 5.839724877334739,
+        "Face": 5.839966389046415,
+        "Lashes": 5.841279636246754
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "lid.innerOpen",
+    "name_zh": "内侧局部开度",
+    "priority": "P0",
+    "region": "睑缘的中性形状",
+    "stage": 4,
+    "mask_profile": "R6",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±18%A",
+    "positive_effect": "在u=0.20的上下缘拉开，两端和弧峰受约束",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 18,
+      "unit": "percent_of_rest",
+      "reference": "A",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 1.057705697904128,
+        "Eye_L": 1.832122761783248,
+        "Eye_R": 1.832122761783248,
+        "Face": 1.8321227617832443,
+        "Lashes": 1.832122761783248
+      },
+      "1.0": {
+        "Brows": 1.0594680478140635,
+        "Eye_L": 1.832122761783248,
+        "Eye_R": 1.832122761783248,
+        "Face": 1.8321227617832443,
+        "Lashes": 1.832122761783248
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "lid.outerOpen",
+    "name_zh": "外侧局部开度",
+    "priority": "P0",
+    "region": "睑缘的中性形状",
+    "stage": 4,
+    "mask_profile": "R6",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±20%A",
+    "positive_effect": "在u=0.80拉开；能使内外宽窄不同而不改变整体倾角",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 20,
+      "unit": "percent_of_rest",
+      "reference": "A",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 1.07888557831318,
+        "Eye_L": 1.9851684126592872,
+        "Eye_R": 1.9851684126592872,
+        "Face": 2.0275878453048852,
+        "Lashes": 1.995544388989866
+      },
+      "1.0": {
+        "Brows": 1.0836363190906424,
+        "Eye_L": 1.9851684126592872,
+        "Eye_R": 1.9851684126592872,
+        "Face": 2.0275878453048852,
+        "Lashes": 1.995544388989866
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "nose.tipDepth",
+    "name_zh": "鼻尖前后",
+    "priority": "P0",
+    "region": "鼻根、鼻梁、鼻尖、鼻翼",
+    "stage": 3,
+    "mask_profile": "R9",
+    "guard_profile": "G6",
+    "range_at_abs_one": "±2.5%W",
+    "positive_effect": "尖点向前；根、翼与人中设边界",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 2.5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": true,
+    "legacy_candidate_id": "Form.NoseDepth",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.795275603340375,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.795275603340375,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "skull.height",
+    "name_zh": "颅顶高",
+    "priority": "P0",
+    "region": "头颅与额颞",
+    "stage": 1,
+    "mask_profile": "R1",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±5%H",
+    "positive_effect": "抬冠顶，保持眉心、颈圈",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 5,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.Height",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.007061958155141225,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 10.507354501470452,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.006942748868254979,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 10.507354501470676,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "skull.backDepth",
+    "name_zh": "枕部后深",
+    "priority": "P0",
+    "region": "头颅与额颞",
+    "stage": 1,
+    "mask_profile": "R1",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±6%W",
+    "positive_effect": "枕点后移；侧视后脑更深，脸前不动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 6,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.Back",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 9.108657633319728,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 9.108657633319721,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "skull.foreheadBulge",
+    "name_zh": "额头前凸",
+    "priority": "P0",
+    "region": "头颅与额颞",
+    "stage": 1,
+    "mask_profile": "R1",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±3%W",
+    "positive_effect": "额部前隆，眉弓与发冠为过渡",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.027446746212689326,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 4.282283687242495,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.027418135983836626,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 4.282283687242495,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "face.breadth",
+    "name_zh": "面罩总体宽窄",
+    "priority": "P0",
+    "region": "整体布局",
+    "stage": 1,
+    "mask_profile": "R2",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±7%W",
+    "positive_effect": "前侧五官与面颊按面中线横扩；不改后脑与颈圈",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 7,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 5.417202830649782,
+        "Eye_L": 4.712037934838877,
+        "Eye_R": 4.711122407515591,
+        "Face": 5.647845142010333,
+        "Lashes": 5.026159174155618
+      },
+      "1.0": {
+        "Brows": 5.417167739553862,
+        "Eye_L": 4.712037934838877,
+        "Eye_R": 4.711122407515591,
+        "Face": 5.647845142010333,
+        "Lashes": 5.026159174155611
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "face.height",
+    "name_zh": "面罩总长",
+    "priority": "P0",
+    "region": "整体布局",
+    "stage": 1,
+    "mask_profile": "R2",
+    "guard_profile": "G1",
+    "range_at_abs_one": "±6%H",
+    "positive_effect": "以眉心为轴拉长至下巴；五官段同比，头顶不动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 6,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.14931003717225766,
+        "Eye_L": 5.507964964778038,
+        "Eye_R": 5.508270140552467,
+        "Face": 12.608794884187127,
+        "Lashes": 3.773651038699218
+      },
+      "1.0": {
+        "Brows": 0.14928431494385058,
+        "Eye_L": 5.507964964778038,
+        "Eye_R": 5.508270140552467,
+        "Face": 12.608794884187127,
+        "Lashes": 3.773651038699218
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.angleHeight",
+    "name_zh": "下颌角高度",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±3%H",
+    "positive_effect": "下颌转折点上移，不提下巴",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 5.565490598257855,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 5.565490598257855,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.cornerRound",
+    "name_zh": "下颌角圆钝度",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±2%W",
+    "positive_effect": "固定角点邻域主尺度，增加两段连接的圆角半径",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 2,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.6379808172668944,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.6379808172667216,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.chinWidth",
+    "name_zh": "颏部宽",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±2.5%W",
+    "positive_effect": "下巴左右支撑点展开，尖端高度固定",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 2.5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.ChinWidth",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 1.6907310107932005,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 1.6907310107932005,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "jaw.chinProjection",
+    "name_zh": "颏尖前后",
+    "priority": "P0",
+    "region": "下颌至颏",
+    "stage": 2,
+    "mask_profile": "R4",
+    "guard_profile": "G2",
+    "range_at_abs_one": "±3%W",
+    "positive_effect": "侧视颏尖向前；唇线不动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 4.554328816659861,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 4.554328816659861,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "orbit.spacing",
+    "name_zh": "双眼中心间距",
+    "priority": "P0",
+    "region": "眼眶整体",
+    "stage": 3,
+    "mask_profile": "R5",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±5%W",
+    "positive_effect": "两侧眼眶中心间距合计增加该量；每侧各移一半，眼片和眉区锚点随动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 5,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "CustomizeEyeDist",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "mirrored_pair_total_span",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 3.7954085472659913,
+        "Eye_L": 3.7952756033403663,
+        "Eye_R": 3.7952756033403734,
+        "Face": 3.7952756033403716,
+        "Lashes": 3.7952756033403734
+      },
+      "1.0": {
+        "Brows": 3.7954494846277247,
+        "Eye_L": 3.7952756033403734,
+        "Eye_R": 3.7952756033403734,
+        "Face": 3.7952756033403716,
+        "Lashes": 3.7952756033403734
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "orbit.height",
+    "name_zh": "眶中心高度",
+    "priority": "P0",
+    "region": "眼眶整体",
+    "stage": 3,
+    "mask_profile": "R5",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±3%H",
+    "positive_effect": "眼眶整体上移，鼻底/眉弓控制架不被平移；眉毛按附着规则跟随",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "CustomizeEyeHeight",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 6.304485461261435,
+        "Eye_L": 6.304473736037184,
+        "Eye_R": 6.304473736037184,
+        "Face": 6.304473736037171,
+        "Lashes": 6.304473736037184
+      },
+      "1.0": {
+        "Brows": 6.304485232476672,
+        "Eye_L": 6.304473736037184,
+        "Eye_R": 6.304473736037184,
+        "Face": 6.304473736037171,
+        "Lashes": 6.304473736037184
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "orbit.depth",
+    "name_zh": "眼窝嵌入深度",
+    "priority": "P0",
+    "region": "眼眶整体",
+    "stage": 3,
+    "mask_profile": "R5",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±1.8%W",
+    "positive_effect": "眶周骨面与眼组相对额颊后收，避免浮出脸",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 1.8,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 2.7325963363216244,
+        "Eye_L": 2.732598720507356,
+        "Eye_R": 2.7325963363216177,
+        "Face": 2.732598720507359,
+        "Lashes": 2.732598720507356
+      },
+      "1.0": {
+        "Brows": 2.7325963363216177,
+        "Eye_L": 2.7325963363216177,
+        "Eye_R": 2.7325963363216177,
+        "Face": 2.732596336321628,
+        "Lashes": 2.7325963363216177
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "lid.openBias",
+    "name_zh": "开度的上下分配",
+    "priority": "P0",
+    "region": "睑缘的中性形状",
+    "stage": 4,
+    "mask_profile": "R6",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±18%A",
+    "positive_effect": "固定总开度，中央上下缘同向上移，使上侧贡献更大",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 18,
+      "unit": "percent_of_rest",
+      "reference": "A",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.5069398766694997,
+        "Eye_L": 3.659820474837279,
+        "Eye_R": 3.659820474837279,
+        "Face": 3.659820474837271,
+        "Lashes": 3.6634825841304246
+      },
+      "1.0": {
+        "Brows": 0.7146882851118986,
+        "Eye_L": 3.659820474837279,
+        "Eye_R": 3.659820474837279,
+        "Face": 3.659820474837271,
+        "Lashes": 3.6634825841304246
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "lid.upperFlat",
+    "name_zh": "上缘中央平直长度",
+    "priority": "P0",
+    "region": "睑缘的中性形状",
+    "stage": 4,
+    "mask_profile": "R6",
+    "guard_profile": "G3",
+    "range_at_abs_one": "±12%E",
+    "positive_effect": "平顶区变宽，向内外角圆滑转折；不是拉平整条线",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 12,
+      "unit": "percent_of_rest",
+      "reference": "E",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.34692763506782914,
+        "Eye_L": 2.5260924728343195,
+        "Eye_R": 2.5260924728343195,
+        "Face": 2.9051207846748723,
+        "Lashes": 2.8974913903141584
+      },
+      "1.0": {
+        "Brows": 0.5081319695383621,
+        "Eye_L": 2.5260924728343195,
+        "Eye_R": 2.5260924728343195,
+        "Face": 2.9051207846748723,
+        "Lashes": 2.8974913903141584
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "eyePart.irisScale",
+    "name_zh": "虹膜基准直径",
+    "priority": "P0",
+    "region": "眼片及虹膜外观",
+    "stage": 5,
+    "mask_profile": "R7",
+    "guard_profile": "G4",
+    "range_at_abs_one": "±20%I",
+    "positive_effect": "围绕虹膜纹理中心缩放圆盘，白眼边缘不动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 20,
+      "unit": "percent_of_rest",
+      "reference": "I",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "CustomizeHitomiSize",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 3.065447633107041,
+        "Eye_R": 2.9430474146990346,
+        "Face": 0.0,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 3.065447633107044,
+        "Eye_R": 2.9430474146989907,
+        "Face": 0.0,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "brow.clearance",
+    "name_zh": "眉眼间距",
+    "priority": "P0",
+    "region": "眉形及静态附着",
+    "stage": 5,
+    "mask_profile": "R8",
+    "guard_profile": "G5",
+    "range_at_abs_one": "±25%A",
+    "positive_effect": "基于上眶锚点抬整条眉；不抬眉弓骨面",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 25,
+      "unit": "percent_of_rest",
+      "reference": "A",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.BrowHeight",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 5.38918248790358,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 0.0,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 5.94529622977754,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 0.0,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "brow.tilt",
+    "name_zh": "眉轴倾斜",
+    "priority": "P0",
+    "region": "眉形及静态附着",
+    "stage": 5,
+    "mask_profile": "R8",
+    "guard_profile": "G5",
+    "range_at_abs_one": "±12deg",
+    "positive_effect": "中性形态外端抬高，整体高度不变",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 12,
+      "unit": "degree",
+      "reference": "neutral_local_frame",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.BrowTilt",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 5.212942757714063,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 0.0,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 5.090127051846263,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 0.0,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "nose.length",
+    "name_zh": "鼻长",
+    "priority": "P0",
+    "region": "鼻根、鼻梁、鼻尖、鼻翼",
+    "stage": 3,
+    "mask_profile": "R9",
+    "guard_profile": "G6",
+    "range_at_abs_one": "±3%H",
+    "positive_effect": "鼻根固定，鼻底向下；保持闭口线",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 3,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 6.304473736037171,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 6.304473736037171,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "nose.rootDepth",
+    "name_zh": "山根高低",
+    "priority": "P0",
+    "region": "鼻根、鼻梁、鼻尖、鼻翼",
+    "stage": 3,
+    "mask_profile": "R9",
+    "guard_profile": "G6",
+    "range_at_abs_one": "±1.7%W",
+    "positive_effect": "山根向前；避免加深两眼之间的硬沟",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 1.7,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.5807856936577243,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.580785693657731,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "nose.tipLift",
+    "name_zh": "鼻尖仰俯",
+    "priority": "P0",
+    "region": "鼻根、鼻梁、鼻尖、鼻翼",
+    "stage": 3,
+    "mask_profile": "R9",
+    "guard_profile": "G6",
+    "range_at_abs_one": "±10deg",
+    "positive_effect": "绕鼻尖根支撑点上转，鼻长基本不动",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 10,
+      "unit": "degree",
+      "reference": "neutral_local_frame",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.584781909221774,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.584820047537516,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "mouth.width",
+    "name_zh": "闭合口裂宽",
+    "priority": "P0",
+    "region": "中性口线与唇部",
+    "stage": 3,
+    "mask_profile": "R10",
+    "guard_profile": "G7",
+    "range_at_abs_one": "±22%M",
+    "positive_effect": "两角以中线对称外展，唇厚不随比例放大",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 22,
+      "unit": "percent_of_rest",
+      "reference": "M",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.MouthWidth",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.3092927193054678,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.3092927193054678,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "mouth.height",
+    "name_zh": "整个口组高低",
+    "priority": "P0",
+    "region": "中性口线与唇部",
+    "stage": 3,
+    "mask_profile": "R10",
+    "guard_profile": "G7",
+    "range_at_abs_one": "±1.6%H（E: ±3.362mm）",
+    "positive_effect": "口线、唇缘及口内锚点上移；不改变下巴长",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 1.6,
+      "unit": "percent_of_rest",
+      "reference": "H",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.MouthHeight",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.3624266826564146,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.3624266826564146,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "mouth.projection",
+    "name_zh": "口周整体前突",
+    "priority": "P0",
+    "region": "中性口线与唇部",
+    "stage": 3,
+    "mask_profile": "R10",
+    "guard_profile": "G7",
+    "range_at_abs_one": "±2%W",
+    "positive_effect": "上颌前方/唇区前移，整口投影变化而非只推唇皮",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 2,
+      "unit": "percent_of_rest",
+      "reference": "W",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.036217621649415,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 3.036217621649422,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "mouth.cornerY",
+    "name_zh": "静态嘴角高度",
+    "priority": "P0",
+    "region": "中性口线与唇部",
+    "stage": 3,
+    "mask_profile": "R10",
+    "guard_profile": "G7",
+    "range_at_abs_one": "±7%M",
+    "positive_effect": "两角相对中线口缝抬高；不是微笑表情",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "magnitude": 7,
+      "unit": "percent_of_rest",
+      "reference": "M",
+      "status": "proposed_calibrate_on_canonical"
+    },
+    "wave1": false,
+    "legacy_candidate_id": "Form.MouthArc",
+    "legacy_relationship": "semantic_overlap_verify_geometry",
+    "design_symmetry": "paired_lr_linkable",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 1.3420104680506069,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 1.3420104680506069,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration."
+  },
+  {
+    "id": "nose.vertical",
+    "name_zh": "鼻部整体位置",
+    "priority": "P1",
+    "region": "鼻根、鼻梁、鼻尖、鼻翼",
+    "stage": 3,
+    "mask_profile": "R9",
+    "guard_profile": "G6",
+    "range_at_abs_one": "E鼻组竖直 −2.897 / +5.254mm（非对称实测范围）",
+    "positive_effect": "鼻根、鼻尖、鼻图形8点一起整体抬升或下移；眼眶、唇线、颊、颏和颈根锁定；0为原中性。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "verified_on_canonical_E_normalized_endpoints",
+    "endpoint": {
+      "unit": "mm_on_reference_E",
+      "negative": -2.897491390314144,
+      "positive": 5.253753544678845,
+      "response_negative": ".59*tanh(v/.59)*.025H",
+      "response_positive": "v*.025H",
+      "status": "visual_and_mesh_tested"
+    },
+    "wave1": false,
+    "legacy_candidate_id": null,
+    "legacy_relationship": "no_explicit_legacy_axis_identified",
+    "design_symmetry": "shared_midline_micro_asymmetry_in_residual",
+    "runtime_symmetry": "bilateral_linked_only",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "implemented": true,
+    "measured_endpoint_max_mm_by_mesh": {
+      "-1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 2.8974913903141526,
+        "Lashes": 0.0
+      },
+      "1.0": {
+        "Brows": 0.0,
+        "Eye_L": 0.0,
+        "Eye_R": 0.0,
+        "Face": 5.253753544678845,
+        "Lashes": 0.0
+      }
+    },
+    "calibration_policy": "Neutral E: all +/-1 single-axis endpoints passed geometry and aperture tests; some combinations rejected atomically. Different native face shapes require independent registration.",
+    "guided_reference": {
+      "nose_ratio_definition": "mouth_center=-1; lower_eye_lid_mean=+1; skin_tip_z",
+      "neutral": 0.011393725311519528,
+      "guide_v": 0.8,
+      "guide_ratio": 0.159174,
+      "not_a_universal_character_target": true
+    }
+  },
+  {
+    "id": "midface.eyeBandHeight",
+    "name_zh": "眼部带整体高度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值使两侧完整眼带和眉、眼片、睫毛整体提高；鼻、嘴和下颌保持各自锚，额颊用连续权重过渡。比单独移动眼眶更广。",
+    "range_at_abs_one": "±5.5%H（眼带整体竖向；脸壳权重渐变）"
+  },
+  {
+    "id": "orbit.innerCanthusX",
+    "name_zh": "内眼角横向位置",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值使内眼角向本侧太阳穴移，对应鼻侧开口收窄；负值向鼻侧延伸。上下睑共用同一内角，周围皮肤、白片和睫毛随局部权重变化。",
+    "range_at_abs_one": "±18%E（内角横向；同时沿源眼眶深度斜率调整Y）"
+  },
+  {
+    "id": "orbit.outerCanthusX",
+    "name_zh": "外眼角横向位置",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值使外眼角向本侧太阳穴延伸，眼开口通常变宽；负值回收外角。上下睑共享该端点，附近脸壳和附件连续随动。",
+    "range_at_abs_one": "±18%E（外角横向；同时沿源眼眶深度斜率调整Y）"
+  },
+  {
+    "id": "orbit.innerCanthusZ",
+    "name_zh": "内眼角高度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值提高内眼角，眼鼻侧走势上扬；负值降低内眼角。上下睑共用端点，非抛离眼眶的独立眼片旋转。",
+    "range_at_abs_one": "±30%A（内角最大名义竖向幅度）"
+  },
+  {
+    "id": "orbit.outerCanthusZ",
+    "name_zh": "外眼角高度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值提高外眼角，形成相对上扬的外眼尾；负值降低外角。与内眼角独立控制，两睑共享端点。",
+    "range_at_abs_one": "±30%A（外角最大名义竖向幅度）"
+  },
+  {
+    "id": "orbit.innerCanthusDepth",
+    "name_zh": "内眼角深度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值将内眼角及邻域沿+Y后收，负值前凸。调整鼻侧眼眶深度和斜视角曲率，保留虹膜形态本身。",
+    "range_at_abs_one": "±14%E（真实内眼角的前后方向）"
+  },
+  {
+    "id": "orbit.outerCanthusDepth",
+    "name_zh": "外眼角深度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "positive_effect": "正值将外眼角及邻域沿+Y后收，负值前凸。影响斜侧眼眶外端空间形状；正向校准为源14%E场的0.85，真实守护可能拒绝极端组合。",
+    "range_at_abs_one": "+11.9%E / −14%E（明确定向校准；非隐藏裁剪）"
+  },
+  {
+    "id": "lid.upperHeight",
+    "name_zh": "上睑弧线高度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "positive_effect": "正值抬高上睑弧中段、增加上侧开度；负值下降上睑。两端眼角固定，邻近皮肤、白片和睫毛按源曲线权重过渡。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "asymmetric_explicit_prototype",
+    "implemented": true,
+    "range_at_abs_one": "+35%A / −50%A（明确非对称）"
+  },
+  {
+    "id": "lid.lowerHeight",
+    "name_zh": "下睑弧线高度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "positive_effect": "正值提高下睑、通常缩小下侧开口；负值下移下睑、增加露眼区域。两端共享眼角固定，不是单独缩放虹膜。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±50%A（名义下睑中段竖向）"
+  },
+  {
+    "id": "lid.lowerPeakU",
+    "name_zh": "下睑低点横向位置",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "positive_effect": "正值把下睑弧中段的低位形态向本侧外端推移，负值向内端移。实际最低点位置取决于当前弧形，不承诺直接移动一个极值顶点。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±18%E（下睑局部横向+源眼眶深度斜率）"
+  },
+  {
+    "id": "lid.upperDepth",
+    "name_zh": "上睑弧中段深度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "positive_effect": "正值将上睑弧中段沿+Y后收，负值前凸。控制上睑三维拱曲，端点固定，皮肤/白片/睫毛周围有连续权重。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±14%E（上睑中段前后幅度）"
+  },
+  {
+    "id": "lid.lowerDepth",
+    "name_zh": "下睑弧中段深度",
+    "priority": "prototype",
+    "region": "眼眶和中面部",
+    "positive_effect": "正值将下睑弧中段沿+Y后收，负值前凸。影响下侧眼眶空间曲率，端点固定，虹膜图形本身保持独立。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±14%E（下睑中段前后幅度）"
+  },
+  {
+    "id": "rim.upper.25.lateral",
+    "name_zh": "上睑弧25%控制站横移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站25%：正值将该站局部推向本侧太阳穴，负值向鼻侧移动；局部横向分配控制，不是整体开口宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±11%E（同时按原弧深度斜率调整Y）"
+  },
+  {
+    "id": "rim.upper.25.vertical",
+    "name_zh": "上睑弧25%控制站竖移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站25%：正值抬高该站，负值降低；用于控制该处轮廓的弧峰、低点和边宽，避免整体平行拉伸。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±15%A（该局部站名义竖向）"
+  },
+  {
+    "id": "rim.upper.25.depth",
+    "name_zh": "上睑弧25%控制站深度",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站25%：正值沿+Y后收，负值前凸；改变斜侧轮廓曲率而非平面横向拉宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±12%E（该局部站前后方向）"
+  },
+  {
+    "id": "rim.upper.50.lateral",
+    "name_zh": "上睑弧50%控制站横移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站50%：正值将该站局部推向本侧太阳穴，负值向鼻侧移动；局部横向分配控制，不是整体开口宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±11%E（同时按原弧深度斜率调整Y）"
+  },
+  {
+    "id": "rim.upper.50.vertical",
+    "name_zh": "上睑弧50%控制站竖移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站50%：正值抬高该站，负值降低；用于控制该处轮廓的弧峰、低点和边宽，避免整体平行拉伸。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±28%A（该局部站名义竖向）"
+  },
+  {
+    "id": "rim.upper.50.depth",
+    "name_zh": "上睑弧50%控制站深度",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站50%：正值沿+Y后收，负值前凸；改变斜侧轮廓曲率而非平面横向拉宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±12%E（该局部站前后方向）"
+  },
+  {
+    "id": "rim.upper.75.lateral",
+    "name_zh": "上睑弧75%控制站横移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站75%：正值将该站局部推向本侧太阳穴，负值向鼻侧移动；局部横向分配控制，不是整体开口宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±11%E（同时按原弧深度斜率调整Y）"
+  },
+  {
+    "id": "rim.upper.75.vertical",
+    "name_zh": "上睑弧75%控制站竖移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站75%：正值抬高该站，负值降低；用于控制该处轮廓的弧峰、低点和边宽，避免整体平行拉伸。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±28%A（该局部站名义竖向）"
+  },
+  {
+    "id": "rim.upper.75.depth",
+    "name_zh": "上睑弧75%控制站深度",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "上睑内→外横向站75%：正值沿+Y后收，负值前凸；改变斜侧轮廓曲率而非平面横向拉宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±12%E（该局部站前后方向）"
+  },
+  {
+    "id": "rim.lower.25.lateral",
+    "name_zh": "下睑弧25%控制站横移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站25%：正值将该站局部推向本侧太阳穴，负值向鼻侧移动；局部横向分配控制，不是整体开口宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±11%E（同时按原弧深度斜率调整Y）"
+  },
+  {
+    "id": "rim.lower.25.vertical",
+    "name_zh": "下睑弧25%控制站竖移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站25%：正值抬高该站，负值降低；用于控制该处轮廓的弧峰、低点和边宽，避免整体平行拉伸。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±28%A（该局部站名义竖向）"
+  },
+  {
+    "id": "rim.lower.25.depth",
+    "name_zh": "下睑弧25%控制站深度",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站25%：正值沿+Y后收，负值前凸；改变斜侧轮廓曲率而非平面横向拉宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±12%E（该局部站前后方向）"
+  },
+  {
+    "id": "rim.lower.50.lateral",
+    "name_zh": "下睑弧50%控制站横移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站50%：正值将该站局部推向本侧太阳穴，负值向鼻侧移动；局部横向分配控制，不是整体开口宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±11%E（同时按原弧深度斜率调整Y）"
+  },
+  {
+    "id": "rim.lower.50.vertical",
+    "name_zh": "下睑弧50%控制站竖移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站50%：正值抬高该站，负值降低；用于控制该处轮廓的弧峰、低点和边宽，避免整体平行拉伸。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±28%A（该局部站名义竖向）"
+  },
+  {
+    "id": "rim.lower.50.depth",
+    "name_zh": "下睑弧50%控制站深度",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站50%：正值沿+Y后收，负值前凸；改变斜侧轮廓曲率而非平面横向拉宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±12%E（该局部站前后方向）"
+  },
+  {
+    "id": "rim.lower.75.lateral",
+    "name_zh": "下睑弧75%控制站横移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站75%：正值将该站局部推向本侧太阳穴，负值向鼻侧移动；局部横向分配控制，不是整体开口宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±11%E（同时按原弧深度斜率调整Y）"
+  },
+  {
+    "id": "rim.lower.75.vertical",
+    "name_zh": "下睑弧75%控制站竖移",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站75%：正值抬高该站，负值降低；用于控制该处轮廓的弧峰、低点和边宽，避免整体平行拉伸。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "±12%A（该局部站名义竖向）"
+  },
+  {
+    "id": "rim.lower.75.depth",
+    "name_zh": "下睑弧75%控制站深度",
+    "priority": "prototype",
+    "region": "眼眶弧线控制站",
+    "positive_effect": "下睑内→外横向站75%：正值沿+Y后收，负值前凸；改变斜侧轮廓曲率而非平面横向拉宽。Wendland型连续局部权重沿真实弧和邻域衰减，固定共享内外端点，白片及睫毛随动；最终真实守护。",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "range_status": "experimental_guarded",
+    "implemented": true,
+    "range_at_abs_one": "+12%E / −9%E（明确定向校准）"
+  },
+  {
+    "id": "shell.chinShoulder.medial.depth",
+    "name_zh": "下颏两侧 · 正中前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.91mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.907320778313829,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.18541518705206,
+      "max": 5.922710171402382,
+      "E": 5.907320778313829
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.chinShoulder.anterior.width",
+    "name_zh": "下颏两侧 · 前外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.51mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.513241196808378,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.513241196808378,
+      "max": 5.892036641577264,
+      "E": 5.513241196808378
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.chinShoulder.anterior.depth",
+    "name_zh": "下颏两侧 · 前外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.41mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.407280309804331,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.407280309804331,
+      "max": 6.847502042914118,
+      "E": 6.407280309804331
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.chinShoulder.side.width",
+    "name_zh": "下颏两侧 · 侧部宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±4.42mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 4.421691665182641,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 3.9897057561040383,
+      "max": 5.180921854446705,
+      "E": 4.421691665182641
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.chinShoulder.side.depth",
+    "name_zh": "下颏两侧 · 侧部前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.14mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.1387227460230696,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 4.6366850679046925,
+      "max": 6.021071344356982,
+      "E": 5.1387227460230696
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.chinShoulder.posterolateral.width",
+    "name_zh": "下颏两侧 · 后外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±2.51mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 2.5143064009111566,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 1.7408031440853644,
+      "max": 2.799440179408626,
+      "E": 2.5143064009111566
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.chinShoulder.posterolateral.depth",
+    "name_zh": "下颏两侧 · 后外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±2.92mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 2.9220317632210744,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 2.0230955458289372,
+      "max": 3.2534034517451595,
+      "E": 2.9220317632210744
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.medial.depth",
+    "name_zh": "下颌体 · 正中前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.63mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.630634742410388,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 4.79364001972664,
+      "max": 5.630634742410388,
+      "E": 5.630634742410388
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.anterior.width",
+    "name_zh": "下颌体 · 前外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.57mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.573598548154994,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.573598548154994,
+      "max": 5.937886816394184,
+      "E": 5.573598548154994
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.anterior.depth",
+    "name_zh": "下颌体 · 前外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.48mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.477425339747695,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.477425339747695,
+      "max": 6.900787381214863,
+      "E": 6.477425339747695
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.side.width",
+    "name_zh": "下颌体 · 侧部宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.46mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.459319426467341,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.435868752893132,
+      "max": 5.811710369118171,
+      "E": 5.459319426467341
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.side.depth",
+    "name_zh": "下颌体 · 侧部前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.34mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.344614468597181,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.317360983092018,
+      "max": 6.754149888434632,
+      "E": 6.344614468597181
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.posterolateral.width",
+    "name_zh": "下颌体 · 后外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±4.45mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 4.445570966348966,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 3.4582091626576883,
+      "max": 4.503214369145372,
+      "E": 4.445570966348966
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.jawBody.posterolateral.depth",
+    "name_zh": "下颌体 · 后外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.17mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.1664743662974475,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 4.0189998376832605,
+      "max": 5.233465347925701,
+      "E": 5.1664743662974475
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.medial.depth",
+    "name_zh": "颊区 · 正中前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±3.38mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 3.377740865505849,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 3.377740865505849,
+      "max": 3.750197337908082,
+      "E": 3.377740865505849
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.anterior.width",
+    "name_zh": "颊区 · 前外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.60mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.604916948699228,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.604916948699228,
+      "max": 5.938632773399771,
+      "E": 5.604916948699228
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.anterior.depth",
+    "name_zh": "颊区 · 前外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.51mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.513822399839643,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.513822399839643,
+      "max": 6.901654304221356,
+      "E": 6.513822399839643
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.side.width",
+    "name_zh": "颊区 · 侧部宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±4.16mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 4.157230533926933,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 4.157230533926933,
+      "max": 5.087859432469543,
+      "E": 4.157230533926933
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.side.depth",
+    "name_zh": "颊区 · 侧部前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±4.83mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 4.831376025915085,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 4.831376025915085,
+      "max": 5.912917718815955,
+      "E": 4.831376025915085
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.posterolateral.width",
+    "name_zh": "颊区 · 后外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.52mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.516931654191551,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.516931654191551,
+      "max": 5.782311276445931,
+      "E": 5.516931654191551
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.buccal.posterolateral.depth",
+    "name_zh": "颊区 · 后外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.41mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.411569219736126,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.411569219736126,
+      "max": 6.719983375329056,
+      "E": 6.411569219736126
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.medial.depth",
+    "name_zh": "颧颊 · 正中前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.85mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.849814576373834,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 4.248175594095457,
+      "max": 5.849814576373834,
+      "E": 5.849814576373834
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.anterior.width",
+    "name_zh": "颧颊 · 前外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±3.58mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 3.582544995339674,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 3.4103240068662535,
+      "max": 3.6529793952810463,
+      "E": 3.582544995339674
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.anterior.depth",
+    "name_zh": "颧颊 · 前外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±4.16mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 4.16349823782719,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 3.963349521493214,
+      "max": 4.24535443235365,
+      "E": 4.16349823782719
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.side.width",
+    "name_zh": "颧颊 · 侧部宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±2.82mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 2.822800226607732,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 2.4264691367087594,
+      "max": 2.9157992411897715,
+      "E": 2.822800226607732
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.side.depth",
+    "name_zh": "颧颊 · 侧部前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±3.28mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 3.280551614706283,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 2.8199506183372067,
+      "max": 3.3886315505718967,
+      "E": 3.280551614706283
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.posterolateral.width",
+    "name_zh": "颧颊 · 后外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±2.20mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 2.195885555189631,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 2.195885555189631,
+      "max": 5.080027066047089,
+      "E": 2.195885555189631
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.malar.posterolateral.depth",
+    "name_zh": "颧颊 · 后外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±2.55mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 2.551975104679841,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 2.551975104679841,
+      "max": 5.903815238919591,
+      "E": 2.551975104679841
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.medial.depth",
+    "name_zh": "眼上额颞 · 正中前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.53mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.527871409133081,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.527871409133081,
+      "max": 6.912803504570859,
+      "E": 6.527871409133081
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.anterior.width",
+    "name_zh": "眼上额颞 · 前外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.55mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.552278227586726,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.338558490507447,
+      "max": 5.855876613634326,
+      "E": 5.552278227586726
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.anterior.depth",
+    "name_zh": "眼上额颞 · 前外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.45mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.452647669898086,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.204270678157304,
+      "max": 6.805478226656109,
+      "E": 6.452647669898086
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.side.width",
+    "name_zh": "眼上额颞 · 侧部宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.06mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.061420844225511,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.061420844225511,
+      "max": 5.569974990904841,
+      "E": 5.061420844225511
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.side.depth",
+    "name_zh": "眼上额颞 · 侧部前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.88mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.882191791937757,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.882191791937757,
+      "max": 6.47321417861914,
+      "E": 5.882191791937757
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.posterolateral.width",
+    "name_zh": "眼上额颞 · 后外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.31mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.306611850057931,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.306611850057931,
+      "max": 5.812030194386771,
+      "E": 5.306611850057931
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.forehead.posterolateral.depth",
+    "name_zh": "眼上额颞 · 后外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.17mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.1671435014186775,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.1671435014186775,
+      "max": 6.754521577260302,
+      "E": 6.1671435014186775
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.medial.depth",
+    "name_zh": "上额颞 · 正中前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.50mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.495236485851821,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.495236485851821,
+      "max": 6.908665940913744,
+      "E": 6.495236485851821
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.anterior.width",
+    "name_zh": "上额颞 · 前外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.56mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.559517218457633,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.559517218457633,
+      "max": 5.937207875803566,
+      "E": 5.559517218457633
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.anterior.depth",
+    "name_zh": "上额颞 · 前外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.46mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.461060551180492,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.461060551180492,
+      "max": 6.899998342150091,
+      "E": 6.461060551180492
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.side.width",
+    "name_zh": "上额颞 · 侧部宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.60mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.6030813792492085,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.6030813792492085,
+      "max": 5.937687587738501,
+      "E": 5.6030813792492085
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.side.depth",
+    "name_zh": "上额颞 · 侧部前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.51mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.51168917047881,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.51168917047881,
+      "max": 6.90055584520961,
+      "E": 6.51168917047881
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.posterolateral.width",
+    "name_zh": "上额颞 · 后外侧宽度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向左右外移",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±5.59mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 5.592199827373188,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 5.592199827373188,
+      "max": 5.937111835071731,
+      "E": 5.592199827373188
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "shell.templeTop.posterolateral.depth",
+    "name_zh": "上额颞 · 后外侧前后深度",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "region": "面壳截面体积",
+    "priority": "P1",
+    "implemented": true,
+    "range_status": "four_native_rest_226_endpoints_each_guarded",
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "对应高度、扇区向前凸（世界−Y）",
+    "stage": 2,
+    "mask_profile": "真实源面部六高度×四角扇区C2体积场；真实耳根/眼环/口鼻/颈环固定",
+    "guard_profile": "局部折返/过度压缩、眉附着、五视密集眼片覆盖、可选部件跟随",
+    "range_at_abs_one": "E基准最大位移±6.50mm",
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "design_symmetry": "bilateral_linked_only",
+    "legacy_relationship": "new independent geometry field; not Unity legacy shape key",
+    "endpoint": {
+      "magnitude": 6.499043042622893,
+      "unit": "mm_max_displacement",
+      "reference": "E native rest",
+      "status": "measured"
+    },
+    "measured_four_template_max_mm": {
+      "min": 6.499043042622893,
+      "max": 6.899886727245526,
+      "E": 6.499043042622893
+    },
+    "calibration_policy": "每一正负端点均通过四种实际原生基底几何/严密五视覆盖；叠加组合仍需原子拒绝机制；非跨任意模型承诺"
+  },
+  {
+    "id": "jaw.submandibularLift",
+    "name_zh": "颏下—颈前过渡抬升",
+    "region": "低位下颌矢状曲面",
+    "priority": "P1",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "runtime_symmetry": "bilateral_linked_only",
+    "positive_effect": "连续抬升下颌体后下侧与颈前过渡，前颏、实际颈环、眼与耳根严格锁定",
+    "negative_effect": "降低同一低位矢状过渡，显式独立校准为正向场的60%幅度",
+    "range_at_abs_one": "+1 最大5.88–6.11mm；-1 最大3.53–3.67mm",
+    "endpoint": {
+      "magnitude_positive_mm_source_range": [
+        5.877892422585052,
+        6.114274533503213
+      ],
+      "magnitude_negative_mm_source_range": [
+        3.5267354535510314,
+        3.668564720101928
+      ],
+      "negative_gain": 0.6,
+      "reference": "five actual baked native rests"
+    },
+    "guard_profile": "源单环/眼耳固定，原子三角覆盖/眼片密集五视保护",
+    "mask_profile": "actual source chin/mouth sagittal front neck support, C2 ramp on physical ear/neck anchors; no target positions",
+    "source_rank_independent_mm": [
+      16.765781210929447,
+      21.145932994730426
+    ],
+    "range_status": "five_native_rest_signed_endpoint_dense_verified",
+    "legacy_relationship": "new independent deformation, no shape smoothing applied to old113",
+    "schema_migration": "explicit previous113→114 by adding zero; all existing axes and independent nose selector unchanged",
+    "implemented": true,
+    "module_sha256": "32514601c7b43fb9b491466e826040f9d25813f0b5b2df1ddc4a4177f277ef23"
+  },
+  {
+    "id": "mouth.mentolabialProjection",
+    "name_zh": "唇颏沟前后塑形",
+    "region": "中性口线与唇部",
+    "priority": "P1",
+    "default": 0,
+    "min": -1,
+    "max": 1,
+    "runtime_range": {
+      "unit": "normalized",
+      "min": -1,
+      "neutral": 0,
+      "max": 1
+    },
+    "runtime_symmetry": "bilateral_linked_only",
+    "range_at_abs_one": "标称±0.65×min(3%W,4mm)×源C2权重；6个实测源约1.17–1.49mm最大实际位移",
+    "positive_effect": "正向把下唇与颏之间的沟部皮肤沿−Y向前塑形（通常更平缓），负向沿+Y后收使沟更明确；不是整组口线或整个下巴前移。真实口线、鼻描线、耳眼颈锚及下颏轮廓带受保护。",
+    "negative_effect": "同一源沟区域向+Y后收，保持口线和低位轮廓带，不自动改变唇宽和颏长。",
+    "mask_profile": "current actual complexion / source lip-to-chin normalized belt / C2 anchors; no target meshes",
+    "guard_profile": "独立局部后置，完整实际眼片/面翻转/眉睫/可选附件与鼻独立性守护",
+    "range_status": "six_native_rest_signed_endpoint_and_actual_post_stage_verified",
+    "legacy_relationship": "independent local lip-chin depth, not overall mouth projection",
+    "schema_migration": "explicit old114 to new115 with new axis zero and both independent modes unchanged",
+    "implemented": true,
+    "endpoint": {
+      "symmetric_gain": 0.65,
+      "nominal_base": "min(.030*W,.004 m)",
+      "measured_signed_max_mm_range": [
+        1.17,
+        1.49
+      ],
+      "reference": "six actual source native shape states"
+    },
+    "module_sha256": "9cd74eea31bca01037964708cd0c216f4e8279de6083e74606e0475753fb82a8",
+    "calibration_policy": "所有A/B与OFF/ON模式使用完全相同的源C2保护和固定范围；先旧114实际算子再独立局部后置。真实源端点/组合42例全部通过且无新增质量警告，已启用真Fangs+DarkCircle八组合后置守护通过。极端新组合仍原子拒绝；实际美术还原不由此宣布通过。"
+  }
+]
