@@ -12,13 +12,16 @@ def signature(parts,rig):
     return d
 def coordinates(parts):return {k:w.world(ob)for k,ob in parts.items()}
 def digest(parts):return {k:w.digest(w.world(ob))for k,ob in parts.items()}
-def mesh(parts):return {k:w.triangles(ob)for k,ob in parts.items()}
+def face_rows(ob):
+    from native53.neck_surface import cage_triangles
+    return cage_triangles(ob.data)[0]
+def mesh(parts):return {k:face_rows(ob) if k=='Face' else w.triangles(ob) for k,ob in parts.items()}
 def chart(context,parts):
     descriptor,items=morph._read_bind(context)
     ob,_,_,m,fields=next(item for item in items if item[1]=='face')
     def world(k):return fields[k]@m[:3,:3].T*1e3 if k in fields else np.zeros((1351,3))
     keys=[k for k in common.IDS if k in fields and k not in descriptor.get('_disabled_parameters',{}) and k!='mouth.mentolabialProjection' and np.max(abs(fields[k]))>1e-10]
-    return dict(q=w.world(ob),tri=w.triangles(ob),fields=np.stack([world(k)for k in keys]),keys=keys,
+    return dict(q=w.world(ob),tri=face_rows(ob),fields=np.stack([world(k)for k in keys]),keys=keys,
         **{k:world(k) for k in ('_tilt_radial','_tipLift_radial','_chinRadiusNegative')})
 def attach_zone(v,t):
     q=v['Face'];p=v['PointedEars'];T=t['Face'];Z=t['PointedEars']
@@ -66,9 +69,9 @@ def bind(ordinary):
     meta={}
     if any(values.values()) or service.read_state(bpy.context)!=values:
         v,_=w.obtain()
-        p=w.world(v['Face']);t=w.triangles(v['Face'])
+        p=w.world(v['Face']);t=face_rows(v['Face'])
         service.apply(bpy.context,values,True,'A_Z_WARP','OFF')
-        a=w.world(v['Face']);after=w.triangles(v['Face'])
+        a=w.world(v['Face']);after=face_rows(v['Face'])
         if not np.array_equal(t,after):raise ValueError('普通编辑改变了面壳三角剖分。')
         additions=w.internal(w.bvh(a,t),t)-w.internal(w.bvh(p,t),t)
         if additions:raise ValueError('普通底座已引入新的内部接触，请先减小普通层的改动。')

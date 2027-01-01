@@ -28,6 +28,47 @@ def _triangles(m):
             np.asarray([t.polygon_index for t in m.loop_triangles],np.int32))
 
 
+def cage_triangles(mesh):
+    """Resolve only Blender's two diagonals of the same original collar quad.
+
+    The solver and neck materializer index triangle rows in the authored order.
+    Do not rewrite the actual cage or let a changed polygon masquerade as a flip.
+    """
+    from pathlib import Path
+    import hashlib
+    triangles, loops, owner = _triangles(mesh)
+    reference_hash = 'e2d762ff255c188543bcdcc469aadee424a554b9aabf98d341edb728693a87a3'
+    def fingerprint(a):
+        return hashlib.sha256(np.ascontiguousarray(a, dtype='<i4').tobytes()).hexdigest()
+    if fingerprint(triangles) == reference_hash:
+        return triangles, loops, owner
+    path = Path(__file__).resolve().parents[1]/'assets/native_source/preview_geometry.npz'
+    with np.load(path, allow_pickle=False) as source:
+        authored = source['Face__triangles']
+    if fingerprint(authored) != reference_hash or triangles.shape != authored.shape or len(mesh.vertices) != 1351:
+        raise ValueError('面壳与已登记的原生拓扑不符。')
+    changes = np.flatnonzero(np.any(triangles != authored, axis=1))
+    if np.any((changes < STRIP_START) | (changes >= STRIP_END)):
+        raise ValueError('颈口以外的面壳三角剖分发生变化。')
+    for idx in np.unique(owner[changes]):
+        p = mesh.polygons[int(idx)]
+        rows = np.flatnonzero(owner == idx)
+        if len(rows) != 2 or p.loop_total != 4 or rows[0] < STRIP_START or rows[-1] >= STRIP_END:
+            raise ValueError('颈口变化并非同一四边面的对角线切换。')
+        corners = np.asarray(p.loop_indices[:], dtype=np.int32)
+        vertices = np.asarray(p.vertices[:], dtype=np.int32)
+        patterns = np.asarray([[[0,1,2],[0,2,3]], [[0,1,3],[1,2,3]]])
+        for i in (0, 1):
+            if (np.array_equal(triangles[rows], vertices[patterns[i]]) and
+                    np.array_equal(loops[rows], corners[patterns[i]]) and
+                    np.array_equal(authored[rows], vertices[patterns[1-i]])):
+                triangles[rows] = authored[rows]
+                loops[rows] = corners[patterns[1-i]]
+                break
+        else:
+            raise ValueError('颈口面角、顶点或绕向发生变化。')
+    return triangles, loops, owner
+
 def materialize(face):
     """Replace only the derived object's mesh; never modify its source datablock.
 
@@ -51,7 +92,7 @@ def materialize(face):
     new_xyz=src_xyz.copy()
     changed=np.flatnonzero(np.any(fitted!=world,axis=1))
     new_xyz[changed]=(fitted[changed]-matrix[:3,3])@np.linalg.inv(matrix[:3,:3]).T
-    old_t,old_l,owner=_triangles(m)
+    old_t,old_l,owner=cage_triangles(m)
     new_t,take=retile_face(old_t)
     strip=np.arange(STRIP_START,STRIP_END)
     # Reconnect across original quad boundaries only within this continuous

@@ -30,7 +30,14 @@ def inspect(cage,folder):
     def angles(x,y):
         return np.degrees(2*np.arcsin(np.minimum(1.,np.linalg.norm(x-y,axis=-1)/2)))
     src=open_blend(cage);m=src.data
-    old,ix,_=ns._triangles(m);tri,take=retile_face(old)
+    raw,_,owners=ns._triangles(m)
+    old,ix,_=ns.cage_triangles(m);tri,take=retile_face(old)
+    with np.load(ROOT/'Face53_Studio/assets/native_source/preview_geometry.npz',allow_pickle=False) as template:
+        check(np.array_equal(old,template['Face__triangles']),'not the authored face topology')
+    check(np.array_equal(np.array([l.vertex_index for l in m.loops])[ix],old),'invalid face corner owner')
+    flips=np.where(np.any(raw!=old,axis=1))[0]
+    check(all(STRIP_START<=i<STRIP_END and m.polygons[owners[i]].loop_total==4 for i in flips),
+          'unexpected topology changes outside the collar quads')
     expected=ix.ravel()[take]
     affected=np.isin(old,AFFECTED_FACE_IDS).any(1)|np.isin(tri,AFFECTED_FACE_IDS).any(1)
     affected[STRIP_START:STRIP_END]=True
@@ -94,6 +101,10 @@ def main():
         os.environ.update(HUIXIANG_EXPORT_ROOT=str(root/'exports'),TEMP=temp,TMP=temp)
         _,p,_=live.bootstrap(root/'engine',os.environ.get('BLENDER_BIN'))
         state=p.start('Base')
+        if '--large-head' in sys.argv:
+            # Exercise both the naturally flipped source diagonal and a sculpt edit.
+            state=p.apply(state['stamp'],{},native={'CustomizeHead':63})
+            state=p.apply(state['stamp'],{'cheek.lowerSweep':.06},native={'CustomizeHead':74,'CustomizeHeight':167})
         receipt=p.export(state['stamp'],'NormalsCheck')
         folder=Path(receipt['folder'])
         from atelier13.named_export.files import verify as verify_export

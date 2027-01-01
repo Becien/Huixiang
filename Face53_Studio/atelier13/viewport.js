@@ -413,16 +413,22 @@ class View{
    this.idle=setTimeout(()=>{this.o.moving=false;this.request()},140)
  }
  yaw(n){Object.assign(this.o,{yaw:n,pitch:0});this.request()}
+ paint(){
+   this.ra=0;
+   // The separate lash view keeps the face camera but has no face to pick.
+   if(!this.meshes.Face&&!(this.o.frame&&this.meshes.Study_Lashes))return;
+   this.o.pick=!!(this.meshes.Face&&this.onpick);
+   this.pick=draw(this.canvas,this.meshes,this.o);
+   this.cb(this.o)
+ }
  request(){
-   if(this.ra)return
-   this.ra=requestAnimationFrame(()=>{
-     this.ra=0;
-     // The separate lash view keeps the face camera but has no face to pick.
-     if(!this.meshes.Face&&!(this.o.frame&&this.meshes.Study_Lashes))return;
-     this.o.pick=!!(this.meshes.Face&&this.onpick);
-     this.pick=draw(this.canvas,this.meshes,this.o);
-     this.cb(this.o)
-   })
+   // A hidden observer tab can lose RAF indefinitely. Draw before acknowledging
+   // the new stamp, even when the host application has focus.
+   if(document.hidden&&window.HXShared){
+     if(this.ra)cancelAnimationFrame(this.ra);
+     this.paint();return;
+   }
+   if(!this.ra)this.ra=requestAnimationFrame(()=>this.paint())
  }
 }
 window.HXView={View,draw,frame,normals,heat,cubeProjection,referenceVertices}

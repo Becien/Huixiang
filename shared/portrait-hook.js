@@ -35,10 +35,15 @@
    dirty:()=>!!(state?.ready&&delta()),stamp:()=>state?.stamp||null,
    label:q=>state?.nativeControls?.find(c=>c.id===q.key)?.label||state?.controls?.find(c=>c.id===q.key)?.name||q.key,
    async sync(s){
-     if(s.detail){detailExit=true;location.replace('/lower?token='+encodeURIComponent(window.HXT));return;}
+     // Body / face selection stays local to this page, including protected edits.
      syncing=true;
      try{const r=await api('state');if(r.ready)accept(r);}
      finally{syncing=false;}
+   },
+   redraw(){
+     if(!state?.ready||busy||syncing)return;
+     if(isBody()&&bodyError&&!bodyPending)loadBody();
+     view.request();
    },focus
  });
 })();

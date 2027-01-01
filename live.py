@@ -104,6 +104,7 @@ class Room:
         self.owner='ai' if a.ai else 'manual';self.owner_epoch=1;self.run=0
         self.manual_only=bool(getattr(a,'manual_only',False))
         self.page_epoch=0;self.page_writable=False;self.ended=threading.Event()
+        self.opening_until=0.;self.refresh=0;self.last_draw=None;self.view=None;self.hidden=False
         self.page='';self.last=0;self.dirty=True;self.editing=True;self.current_stamp=None;self.shown=None;self.ready=False
         self.work='';self.demand=[];self.change=[];self.log=[];self.warn='';self.grant='';self.grant_error='';self.fault=''
         self.server,self.p,valid=bootstrap(a.room/'engine',a.blender);self.name=valid(a.name)
@@ -133,10 +134,30 @@ class Room:
             item=dict(at=time.strftime('%Y-%m-%d %H:%M:%S'),source=source,action=name,status=state,sequence=self.run,**fields)
             with(self.folder/'events.jsonl').open('ab')as out:out.write(enc(item)+b'\n')
             self.log=(self.log+[item])[-5:]
-    def fresh(self):return bool(self.page)and time.monotonic()-self.last<=7
+    def fresh(self):return bool(self.page) and time.monotonic()-self.last<=15
+    def open_page(self):
+        # A delayed pulse does not prove that a tab closed. Refresh the registered
+        # page instead of invalidating its page key by navigating a second tab.
+        with self.info:
+            now=time.monotonic()
+            check(self.owner!='closed','工位已结束。')
+            if (self.page and now-self.last<90) or now<self.opening_until:
+                self.refresh+=1
+                self.info.notify_all()
+                return dict(self.status(),reused=True)
+            check(not self.page or self.owner=='ai' or not(self.dirty or self.editing),
+                  '手动页面可能仍有草稿，先回到原页面确认。')
+            self.opening_until=now+30
+        try:
+            check(webbrowser.open(self.url()),'未能打开绘相页面。')
+        except Exception:
+            with self.info:self.opening_until=0.
+            raise
+        return dict(self.status(),reused=False)
     def status(self):
         with self.info:
             return dict(id=self.sid,character=self.name,owner=self.owner,epoch=self.owner_epoch,stamp=self.current_stamp,visibleStamp=self.shown,
+                refresh=self.refresh,view=self.view,hidden=self.hidden,
                 screen=self.fresh(),synced=self.fresh()and self.current_stamp==self.shown and self.ready,dirty=self.dirty,editing=self.editing,
                 busy=self.work,requested=self.demand,sequence=self.run,changes=self.change,history=self.log,warning=self.warn,grant=self.grant,
                 manualOnly=self.manual_only,manualReady=bool(self.owner=='manual' and self.fresh() and self.ready
@@ -145,6 +166,13 @@ class Room:
     def heartbeat(self,req):
         with self.info:
             page=req.get('page');check(isinstance(page,str) and 8<=len(page)<=64,'页面标记缺失')
+            if req.get('leaving'):
+                # A late pagehide from a replaced tab must not release the new page.
+                if self.page==page and req.get('pageKey')==self.current_page_key and self.owner!='closed':
+                    self.last=0.;self.ready=False;self.opening_until=0.
+                    self.page='';self.current_page_key='';self.shown=None
+                    self.info.notify_all()
+                return self.status()
             # One connected tab can be the manual writer. A replaced tab cannot take over by sending an edit.
             if self.page!=page:
                 if not req.get('attach') and self.fresh():return dict(self.status(),other=True)
@@ -155,7 +183,13 @@ class Room:
                 if req.get('ended') and req.get('epoch')==self.owner_epoch:self.ended.set()
                 return self.status()
             self.last=time.monotonic();self.shown=req.get('stamp');self.ready=bool(req.get('ready'))
+            self.opening_until=0.
             self.page_epoch=req.get('epoch',0);self.page_writable=req.get('writable') is True
+            self.view=req.get('view') if req.get('view') in ('body','face','detail') else None
+            self.hidden=req.get('hidden') is True
+            if self.shown==self.current_stamp and self.ready and self.last_draw!=self.shown:
+                self.last_draw=self.shown
+                self.event('ui','frame','displayed',stamp=self.shown,view=self.view,hidden=self.hidden)
             self.dirty=bool(req.get('dirty',True));self.editing=bool(req.get('editing',True))
             if self.grant and req.get('answer')==self.grant:
                 if not self.ready or self.dirty or self.editing or self.current_stamp!=self.shown:
@@ -163,7 +197,17 @@ class Room:
                 else:
                     self.owner='ai';self.owner_epoch+=1;self.event('lead','grant','ai')
                 self.grant='';self.info.notify_all()
-            self.info.notify_all();return self.status()
+            self.info.notify_all()
+            # The browser awaits an interruptible response instead of a throttled
+            # background timer. Non-browser callers keep their immediate replies.
+            if (req.get('watch') and not req.get('attach') and req.get('refresh')==self.refresh
+                    and req.get('epoch')==self.owner_epoch and not self.grant):
+                def cursor():
+                    return (self.current_stamp,self.owner_epoch,self.work,self.grant,self.refresh,self.current_page_key)
+                previous=cursor()
+                delay=.18 if self.work or not self.ready or self.current_stamp!=self.shown else 1.3
+                self.info.wait_for(lambda:cursor()!=previous,timeout=delay)
+            return self.status()
     def finish(self):
         # Keep the server alive just long enough for this tab to acknowledge its terminal display.
         with self.info:
@@ -184,9 +228,7 @@ class Room:
         check(op in ('grant','manual','close','open'),'无法识别的主控操作')
         check(self.owner!='closed','工位已结束。')
         check(op!='grant' or not self.manual_only,'独立手动副本不可交给 AI。')
-        if op=='open':
-            check(not self.dirty or not self.fresh(),'已有未应用草稿，不另开页面。')
-            webbrowser.open(self.url());return self.status()
+        if op=='open':return self.open_page()
         check(self.gate.acquire(blocking=False),'当前提交仍在处理，等回读完成后再交接。')
         try:
             with self.info:
@@ -205,7 +247,7 @@ class Room:
             return self.status()
         finally:self.gate.release()
     def url(self):
-        return 'http://127.0.0.1:'+str(self.http.server_port)+('/lower'if self.status()['detail']else'/portrait')+'?token='+self.ui
+        return 'http://127.0.0.1:'+str(self.http.server_port)+'/portrait?token='+self.ui
     def ai_request(self,req):
         from atelier13.workshop_io import validate
         name=req['name'];args=req.get('arguments',{})
@@ -239,6 +281,7 @@ class Room:
                 if name=='huixiang_lower_face':
                     for x in self.demand:x['zone']='lower'
                 self.event('ai',name,'executing',fields=[v['key']for v in self.demand])
+                self.info.notify_all()
             old=self.p.status()
             try:
                 result=asyncio.run(self.server.call_tool(name,args))
@@ -258,7 +301,7 @@ class Room:
             output['content']=[r.model_dump(mode='json',exclude_none=True,by_alias=True)if hasattr(r,'model_dump')else r for r in result]
             return output
         finally:
-            with self.info:self.work='';self.demand=[]
+            with self.info:self.work='';self.demand=[];self.info.notify_all()
             self.gate.release()
     def web_request(self,op,req,headers):
         data_reads={'hx_state','hx_lower_state','hx_surface','hx_review','hx_trial','hx_body','hx_rim_target','hx_draft','hx_render'}
@@ -373,7 +416,10 @@ class Room:
         write(self.a.room/'control.json',dict(**d,admin=self.admin,url=self.url()))
         write(self.a.link,dict(**d,access=self.bridge))
         print('绘相联机工位已就绪',self.name,self.sid,flush=True)
-        if self.a.open:webbrowser.open(self.url())
+        if self.a.open:
+            try:self.open_page()
+            except (OSError,ValueError) as exc:
+                self.warn='浏览器启动失败，请重开本工位。'+str(exc)[:120]
         try:self.http.serve_forever(poll_interval=.18)
         finally:
             self.http.server_close()

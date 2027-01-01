@@ -126,7 +126,7 @@ function frameCurrent(){
  view.reset();present();
 }
 const bodyTabs=['body','bodyColor','edited'],faceTabs=['basic','nativeFace','rim','all','pair','faceColor','edited'];
-const layerLocked=()=>standalone&&!!state?.recipe?.lowerFace;
+const layerLocked=()=>modernView&&!!state?.recipe?.lowerFace;
 const isBody=()=>modernView&&editor==='body';
 const nativeDefault=c=>c.toggle?!!c.initial:c.initial;
 const belongsBody=c=>['体型','胸型'].includes(c.tab);
@@ -324,7 +324,7 @@ function update(){
    $('hint').textContent='中键旋转 · Shift+中键平移 · 滚轮/Ctrl+中键缩放 · Home 重置';
    $('todo').textContent=locked?$('todo').textContent:!ready?'请先等待底模载入。':count?(autoError?'自动精确应用未通过。请修改参数或撤销，当前草稿保留。':autoPromise?'后台正在生成并验证精确网格，仍可继续拖动。':'模型已实时预演，停手后自动精确验证。'):'当前模型已验证，可继续修改或保存。';
    $('ready').textContent=busy?'正在处理':autoError?'待修正':autoPromise?'后台应用中':count?'自动更新中':'已同步';
-   if(!standalone){
+   if(!standalone&&!locked){
      $('modeIntro').textContent=isBody()?'查看全身体型、胸型与肤色。接管后可调整，检查并应用后提交。':'查看五官、眼眶与脸型。接管后的草稿需检查并应用。';
      $('ready').textContent=busy?'正在处理':!ready?'载入中':count?'未应用草稿':'已同步';
      $('todo').textContent=count?'当前为草稿。接管界面仍须检查并应用。':'当前显示已提交的模型。';
@@ -591,7 +591,8 @@ function details(){
 }
 function accept(r,reframe=false,background=null){
  if(!r.ready)return
- if(r.recipe?.lowerFace&&!standalone){draft={...raw};native={...(state?.native||{})};detailExit=true;location.replace('/lower?token='+encodeURIComponent(window.HXT));return}
+ // The shared viewport displays lower-face commits too. Its separate editing
+ // workspace is only entered by an explicit click in this same tab.
  resetGuides()
  orbit=null;shadeError='';
  if(modernView){cancelNative();window.HXManual?.setCommitted(!!r.manualUnsaved);if(reframe||!state){bodyFrame=null;faceFrame=null;holdVisual=false;waitForNewVisual=false;}}
@@ -956,7 +957,7 @@ $('export').onclick=async()=>{
  return openFit();
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastDir);tell('位置已复制')}catch{tell(lastDir)}}
-let detailExit=false
+const detailExit=false
 function enterDetail(e){
  if(standalone){
    e.preventDefault();if(busy)return;

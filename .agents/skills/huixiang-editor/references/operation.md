@@ -23,6 +23,8 @@
 5. 需要定稿时用 `huixiang_finish`（先 commit=false，看 before/after/capped；想保留数值时不做 auto）。在保眼之前完成定稿；`restore` 只对仍符合该记录的当前值恢复，不能撤销后来的手动编辑。`huixiang_lower_face` 接受本层16项，默认预演；commit=true 后看 proof.protected、眼片/眼眶峰值与 anchor_sha。重改底脸先用新名字保存，之后 values={}、replace=true、commit=true 移除保眼，再进行普通定型；否则拒绝，不复制层或偷换锚点。
 6. `huixiang_save` 保存已提交参数。要一模一样交付用 `huixiang_export` + purpose=exact（避免默认 auto 在部分新造型上自动增加胸型三项）。auto 在 pending_fit 时可定稿；character 允许对已有未标记设计做一次定稿；flat 保留平胸设计；exact 不改状态。已标记的自动定稿不重复乘。不要将 API 预演值、体型测量、预设强度或试戴视图当作已导出的模型。
 
+联机工位以 `screen`、`synced` 和同号 `stamp`、`visibleStamp` 确认提交已经绘制。`hidden` 为真表示标签页在后台。失去同步时仅使用同工位的 open，请勿连续开页或重发已提交的滑块。保眼提交仍留在统一视窗，手调保护层使用专项入口。
+
 ## 导出与质量验收
 
 - 本版输出 `Human89_Character.blend`，无旧文件名别名。`Akagi_Combined.fbx` 是整身；`Akagi_Base.fbx` 与 `Akagi_FaceParts.fbx` 是拆分方案，不要双重导入。分开的面部件为静态件，试戴不会替换原装。导出中立形体保留骨架和真实蒙皮，造型已烘焙；未绑定形态动画、未验证游戏物理/表情或Unity效果。若有游戏侧工作需求要单独做验收。

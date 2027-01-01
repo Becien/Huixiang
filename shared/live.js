@@ -82,38 +82,73 @@
     stamp.textContent='提交 '+s.sequence+'　'+(s.stamp||'').slice(0,8);
     trace(s);
   }
-  async function tick(){
+  const headers={Authorization:'Bearer '+window.HXT,'Content-Type':'application/json'};
+  let refresh=0,retry=0,updating=false,reconnectTimer=0,polling=false;
+  function resume(){
     if(closed||!hx)return;
-    let wait=420;
+    hx.redraw?.();
+    if(!polling){clearTimeout(reconnectTimer);tick();}
+  }
+  for(const ev of ['visibilitychange','pageshow','focus','online'])window.addEventListener(ev,resume);
+  window.addEventListener('pagehide',ev=>{
+    if(closed||ev.persisted||!attached)return;
+    closed=true;
+    nativeFetch('/pulse',{method:'POST',headers,keepalive:true,
+      body:JSON.stringify({page,pageKey,leaving:true})}).catch(()=>{});
+  });
+  function pull(s){
+    if(updating)return;
+    updating=true;
+    message='正在回读已提交的模型';
+    // Keep acknowledging connectivity while state, body and atlas requests run.
+    Promise.resolve().then(()=>hx.sync(s)).then(()=>{
+      message='';prev='';retry=0;
+    }).catch(e=>{
+      retry=Date.now()+1500;message='读取提交失败，正在重试。'+e.message;
+    }).finally(()=>{updating=false;});
+  }
+  async function tick(){
+    if(closed||!hx||polling)return;
+    polling=true;
+    let failed=false;
     try{
       const bad=hx.dirty()||!!document.querySelector('dialog[open]');
-      const body={page,pageKey,epoch,writable:!locked&&!document.body.inert,attach:!attached,stamp:hx.displayed?hx.displayed():hx.stamp(),ready:hx.ready(),dirty:bad,editing:hx.busy(),answer:ticket};
-      const res=await nativeFetch('/pulse',{method:'POST',headers:{Authorization:'Bearer '+window.HXT,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(5500)});
+      const body={page,pageKey,epoch,writable:!locked&&!document.body.inert,attach:!attached,
+        watch:true,refresh,view:document.body.dataset.editor||'detail',hidden:document.hidden,
+        stamp:hx.displayed?hx.displayed():hx.stamp(),ready:hx.ready()&&!updating,dirty:bad,editing:hx.busy()||updating,answer:ticket};
+      const res=await nativeFetch('/pulse',{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(6000)});
       const r=await res.json();
-      if(!r.ok||r.data.other){lock(true);mark.textContent='连接已挂起';text.textContent=r.error||'请使用最新打开的工位页面';closed=true;return;}
       if(closed)return;
+      if(!r.ok||r.data.other){lock(true);mark.textContent='连接已挂起';text.textContent=r.error||'请使用最新打开的工位页面';closed=true;return;}
       const s=r.data;epoch=s.epoch;attached=true;
       if(s.owner==='closed'){await terminal(s);return;}
       ticket=s.grant||'';
-      const mismatch=s.stamp!==hx.stamp();
-      lock(!!ticket||s.owner!=='manual'||!hx.ready()||mismatch,!ticket&&s.owner==='ai'&&!mismatch&&hx.ready());
+      const mismatch=s.stamp!==hx.stamp(),force=s.refresh!==refresh;
+      const ready=hx.ready()&&!updating&&!mismatch;
+      lock(!!ticket||s.owner!=='manual'||!ready,!ticket&&s.owner==='ai'&&ready);
       describe(s,bad);
-      // Never wipe a user's in-progress manual draft on a background refresh.
-      if(mismatch&&!hx.busy()&&(!bad||s.owner==='ai')){
-        message='正在回读已提交的模型';await hx.sync(s);message='';prev='';wait=60;
+      // Never replace a manual draft or a dialog while recovering a page.
+      if(!hx.busy()&&!updating&&!bad&&Date.now()>=retry&&(mismatch||force||retry)){
+        refresh=s.refresh;
+        pull(s);
+      }else if(force&&bad){
+        refresh=s.refresh;hx.redraw?.();
       }
-      if(s.owner==='ai'&&!mismatch&&!hx.busy()){
-        const id=s.sequence+'|'+s.busy+'|'+JSON.stringify(s.requested.slice(0,2));
-        if(id!==lastWork){
-          await hx.focus(s.requested.length?s.requested:s.changes,s);
-          lastWork=id;
-        }
+      if(s.owner==='ai'&&ready&&!hx.busy()&&!updating){
+        const fields=s.requested.length?s.requested:s.changes;
+        const id=s.sequence+'|'+JSON.stringify(fields.slice(0,2));
+        if(id!==lastWork){await hx.focus(fields,s);lastWork=id;}
       }
-      if(ticket||s.busy)wait=170;
     }catch(e){
       if(closed)return;
-      lock(true);mark.textContent='服务未连接';text.textContent='暂时只读，正在重连。若后台已退出，请从手动入口恢复上次应用的配方。';wait=1800;
-    }finally{if(!closed)setTimeout(tick,wait);}
+      failed=true;lock(true);mark.textContent='服务未连接';text.textContent='暂时只读，正在重连。若后台已退出，请从手动入口恢复上次应用的配方。';
+    }finally{
+      polling=false;
+      if(!closed){
+        if(failed)reconnectTimer=setTimeout(tick,1200);
+        else tick(); // The server paces successful polls and wakes them on changes.
+      }
+    }
   }
   window.HXShared={writable:()=>!locked&&!closed,writerEpoch:()=>epoch,start(v){hx=v;stream.hidden=true;tick();}};
 })();
