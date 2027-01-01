@@ -253,10 +253,10 @@ class Portrait(Workshop):
             name=checkname(name if name is not None else (c.get('label')or 'Base'))
             with workspace(default_root(),name)as (tmp,target):
                 out=tmp/'data'
-                self._export_native(c,stage,out,target)
+                lod=self._export_native(c,stage,out,target)
                 result=install(tmp,target,native_card(out,name))
-                result.update(stamp=stamp,bones=stage['report']['bones'],files=['Akagi_Base.fbx','Akagi_FaceParts.fbx',
-                    'Akagi_Combined.fbx','Human89_Character.blend','Portrait.hx.json','Contour.report.json','export.json','Character.json'])
+                result.update(stamp=stamp,bones=stage['report']['bones'],bodyLOD=lod,files=['Akagi_Base.fbx','Akagi_FaceParts.fbx',
+                    'Akagi_Combined.fbx','Human89_Character.blend','BodyLOD.blend','Portrait.hx.json','Contour.report.json','export.json','Character.json'])
                 return result
     def _export_native(self,c,stage,out,target):
         req=self._id().with_suffix('.json')
@@ -266,7 +266,7 @@ class Portrait(Workshop):
         self._run(stage['blend'],'native53/export_worker.py',[req,out],timeout=600)
         self._check(stage)
         result=_read(out/'export.json')
-        files=['Akagi_Base.fbx','Akagi_FaceParts.fbx','Akagi_Combined.fbx','Human89_Character.blend']
+        files=['Akagi_Base.fbx','Akagi_FaceParts.fbx','Akagi_Combined.fbx','Human89_Character.blend','BodyLOD.blend']
         if result.get('bones')!=89 or result.get('bones')!=r['bones'] or not all((out/p).is_file() for p in files):raise RuntimeError('导出缺文件或骨架。')
         common.atomic_json(out/'Portrait.hx.json',doc)
         common.atomic_json(out/'Contour.report.json',r)
@@ -276,4 +276,7 @@ class Portrait(Workshop):
         for key,value in list(result.items()):
             if isinstance(value,str)and (value==str(out) or value.startswith(str(out)+str(out.anchor[-1]))):
                 result[key]=str(target)+value[len(str(out)):]
+        lod=result['bodyLOD']
         common.atomic_json(out/'export.json',result)
+        return dict(file=lod['file'],triangles={'Hero':lod['sourceTriangles'],
+                    **{tier:row['triangles'] for tier,row in lod['levels'].items()}})

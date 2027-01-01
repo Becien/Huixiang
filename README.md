@@ -9,7 +9,7 @@
 - MCP：python -B -s -X utf8 start.py mcp（设置 BLENDER_BIN）；需要终端日志时可手动运行 start.py ui。
 - [使用与许可说明](使用与许可说明.md) · [独立仓库约定](AGENTS.md) · [角色工作流](../工作流/README.md)
 
-视窗标尺、着色以及身体局部拓扑的兼容说明：[技术说明](技术说明-视窗与局部拓扑.md)。
+导出时自动附带 `BodyLOD.blend`，包含按已提交体型适配的 Field 和 Lite 两档身体。主工程继续使用 Hero。详见[视窗与底模技术说明](技术说明-视窗与局部拓扑.md)。
 
 绘相只使用 Human89 主骨架（胸、脚趾、手臂及躯干辅助骨均包含），不再提供骨架切换或旧骨架导出。完整参数与制作规范见 [绘相编辑 Skill](.agents/skills/huixiang-editor/SKILL.md)。
 验证范围、实测指标与复现命令见 [Human89 验收记录](Human89-验收.md)。

@@ -939,7 +939,9 @@ async function commitFit(send){
    if(send){
      const o=await api('export',{stamp:state.stamp,purpose:'exact'});
      message('已导出至 '+o.folder,o.folder);$('info').scrollIntoView({block:'nearest'});
-     tell(mode==='exact'?'已原样导出骨架模型与配方。':'已导出骨架模型与配方。')
+     const counts=o.bodyLOD?.triangles
+     const detail=counts?` 身体三角面 Hero ${counts.Hero}，Field ${counts.Field}，Lite ${counts.Lite}。`:''
+     tell((mode==='exact'?'已原样导出骨架模型与配方。':'已导出骨架模型与配方。')+detail)
    }else tell('定稿参数已经应用，衣服与发型请按新身体核验。')
  })
 }

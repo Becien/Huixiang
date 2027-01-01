@@ -91,5 +91,8 @@ def main():
     result['editable_blend']=str(editable);result['editable_blend_sha256']=hashlib.sha256(editable.read_bytes()).hexdigest()
     result['implementation']='Independent original source algorithm + actual committed Face53 extension; no claim of Unity serializer or shader raster equivalence.'
     result['source_fitId']=q['source_fitId'];result['extension_mode']=method;result['combined_smooth_mode']=smooth
+    # Keep the primary blend and three FBX payloads single-resolution.
+    from native53 import body_lod
+    result['bodyLOD']=body_lod.export(objs['Body'],rigs[0],dest,result)
     common.atomic_json(dest/'export.json',result)
 if __name__=='__main__':main()

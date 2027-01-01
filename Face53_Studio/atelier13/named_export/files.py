@@ -88,6 +88,13 @@ def native_card(path,name):
     result=get(path/'export.json')
     require(result.get('bones')==89 and result.get('fitId') and result['editable_blend_sha256']==sha(path/'Human89_Character.blend'),'素体或身份核验失败。')
     require(get(path/'Portrait.hx.json')['version']==result['portrait_version'],'配方版本不符。')
+    # Keep pre-LOD named exports verifiable. New exports require the library in session.py.
+    if 'bodyLOD' in result or (path/'BodyLOD.blend').exists():
+        lod=result.get('bodyLOD',{})
+        require(lod.get('schema')=='huixiang.body-lod/1' and lod.get('file')=='BodyLOD.blend'
+                and lod.get('fitId')==result['fitId'] and lod.get('rigData_sha256')==result['rigData_sha256']
+                and lod.get('surface')==result['surfaceRevision'] and set(lod.get('levels',{}))=={'Field','Lite'}
+                and lod.get('sha256')==sha(single(path,'BodyLOD.blend')),'人体分档与素体来源不符。')
     card=dict(schema=SCHEMA,name=name,kind='base',fitId=result['fitId'],bones=result['bones'],
            entry='export.json',editable='Human89_Character.blend',recipe='Portrait.hx.json',files=inventory(path))
     from native53.rig_profile import metadata

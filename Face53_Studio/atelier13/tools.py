@@ -65,7 +65,7 @@ def install(server,session):
         return finish(portrait,stamp,mode,commit)
     @server.tool()
     def huixiang_export(stamp:str,purpose:Literal['auto','exact','character','flat']='auto',name:str|None=None)->dict:
-        """Auto finalizes new edits once (+20% on chest controls), preserving unedited shared Base or imported files. Character forces the one-time fitting for an existing unmarked design. Use flat for intentionally flat characters, exact for unchanged scene export. Supply name for a named 89-bone base authoring folder, with editable .blend, base FBX, recipe and receipt. Finished clothing, hair and expression attachments are added later by the character workflow."""
+        """Auto finalizes new edits once (+20% on chest controls), preserving unedited shared Base or imported files. Character forces the one-time fitting for an existing unmarked design. Use flat for intentionally flat characters, exact for unchanged scene export. Supply name for a named 89-bone base authoring folder, with editable .blend, fitted Field/Lite meshes in BodyLOD.blend, base FBX, recipe and receipt. Finished clothing, hair and expression attachments are added later by the character workflow."""
         from .finish import export
         return export(portrait,stamp,purpose,name)
     @server.tool()

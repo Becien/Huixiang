@@ -72,6 +72,9 @@ def inspect(cage,folder):
         result[filename]=dict(corners=len(delta),maxDegrees=float(delta.max()))
         print('Reimported',filename,result[filename],flush=True)
         check(delta.max()<0.1,'FBX split normals changed')
+    sys.path.insert(0,str(ROOT/'tools'))
+    import test_body_lod
+    result['bodyLOD']=test_body_lod.inspect(folder)
     return result
 
 def verify(blender,cage,folder,report):
@@ -95,7 +98,11 @@ def main():
         folder=Path(receipt['folder'])
         from atelier13.named_export.files import verify as verify_export
         verify_export(folder,strict_name=True)
-        print(verify(p.blender,p.current['stage']['blend'],folder,root/'checked.json'))
+        result=verify(p.blender,p.current['stage']['blend'],folder,root/'checked.json')
+        body=result['bodyLOD']
+        check(receipt['bodyLOD']==dict(file='BodyLOD.blend',triangles={
+            k:row if k=='Hero' else row['triangles'] for k,row in body.items()}),'Body LOD receipt')
+        print(result)
 
 if __name__=='__main__':
     if '--' in sys.argv:
