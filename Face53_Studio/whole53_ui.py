@@ -14,7 +14,7 @@ from types import SimpleNamespace
 ROOT=Path(__file__).resolve().parent
 from atelier13.session import Portrait
 from atelier13.http_api import dispatch
-from portrait_view import surface
+from portrait_view import surface, body_geometry, committed_surface
 from contextlib import nullcontext
 from manual_session import TabLifetime, Recovery
 class PreviewSnapshot:
@@ -132,13 +132,7 @@ def main():
      with lock:
       old=portrait.generation
       if life and op=='hx_body':
-       import numpy as np, hashlib
-       stage=portrait._live(r['stamp'])['stage'];f=stage['path']/'points.npz'
-       with f.open('rb') as src:
-        if hashlib.file_digest(src,'sha256').hexdigest()!=stage['report']['mesh_sha']:
-         raise ValueError('全身缓存已发生变化。')
-       with np.load(f,allow_pickle=False) as pts:
-        data=dict(stamp=r['stamp'],v=np.round(pts['Body'],4).ravel().tolist(),t=pts['t_Body'].ravel().tolist())
+       data=body_geometry(portrait,r['stamp'])
       elif life and op=='hx_body_render':
        import base64
        if set(r)!={'stamp','yaw','size'}:raise ValueError('全身实拍参数错误。')
@@ -155,7 +149,7 @@ def main():
       elif life and op=='hx_manual_saved':
        portrait._live(r['stamp']);recovery.saved();data={'stamp':r['stamp']}
       elif op=='hx_surface':
-       data=surface(portrait,r['stamp'],include_body=True,known=r.get('known')) if life else surface(portrait,r['stamp'])
+       data=committed_surface(portrait,r) if life else surface(portrait,r['stamp'])
       elif op.startswith('hx_'):data=dispatch(portrait,op,r)
       else:raise ValueError('未知操作')
       if recovery:

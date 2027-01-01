@@ -29,15 +29,22 @@
     }catch(e){message=String(e.message);endButton.disabled=false;}
   };
   header.append(mark,text,stamp,endButton,track);document.body.prepend(header);document.body.append(stream);
-  function lock(v){
-    locked=v;document.body.inert=!!v;
+  let inspecting=false;
+  const localView='#face,#disp [data-mode],#angles [data-angle],#resetView,#bodyMode,#faceMode,.metricKey,.metricKey input';
+  function lock(v,allowView=false){
+    locked=v;inspecting=!!v&&allowView&&location.pathname==='/portrait';
+    // Default-deny all trusted edits, including keyboard/programmatic input from browser UI;
+    // native inert also excludes form fields from focus and the accessibility tree.
+    document.body.inert=!!v&&!inspecting;
+    for(const el of document.querySelectorAll('main>.controls,main>aside,header>#open,header>#save,header>#export,header nav>a,#compare'))
+      el.inert=inspecting;
     document.body.classList.toggle('hx-locked',!!v);
     document.body.dataset.hxOwner=v?'ai':'manual';
   }
   lock(true);
   // Keyboard shortcuts registered by the original editor must respect the same lock.
   for(const ev of ['click','pointerdown','wheel','keydown','input','change','drop','paste']){
-    window.addEventListener(ev,e=>{if(locked&&e.isTrusted){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
+    window.addEventListener(ev,e=>{if(locked&&e.isTrusted&&!(inspecting&&e.target?.closest?.(localView))){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
   }
   window.fetch=(url,init={})=>{
     if(url==='/api'){
@@ -80,7 +87,7 @@
     let wait=420;
     try{
       const bad=hx.dirty()||!!document.querySelector('dialog[open]');
-      const body={page,pageKey,epoch,writable:!locked&&!document.body.inert,attach:!attached,stamp:hx.stamp(),ready:hx.ready(),dirty:bad,editing:hx.busy(),answer:ticket};
+      const body={page,pageKey,epoch,writable:!locked&&!document.body.inert,attach:!attached,stamp:hx.displayed?hx.displayed():hx.stamp(),ready:hx.ready(),dirty:bad,editing:hx.busy(),answer:ticket};
       const res=await nativeFetch('/pulse',{method:'POST',headers:{Authorization:'Bearer '+window.HXT,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(5500)});
       const r=await res.json();
       if(!r.ok||r.data.other){lock(true);mark.textContent='连接已挂起';text.textContent=r.error||'请使用最新打开的工位页面';closed=true;return;}
@@ -89,7 +96,7 @@
       if(s.owner==='closed'){await terminal(s);return;}
       ticket=s.grant||'';
       const mismatch=s.stamp!==hx.stamp();
-      lock(!!ticket||s.owner!=='manual'||!hx.ready()||mismatch);
+      lock(!!ticket||s.owner!=='manual'||!hx.ready()||mismatch,!ticket&&s.owner==='ai'&&!mismatch&&hx.ready());
       describe(s,bad);
       // Never wipe a user's in-progress manual draft on a background refresh.
       if(mismatch&&!hx.busy()&&(!bad||s.owner==='ai')){
@@ -108,5 +115,5 @@
       lock(true);mark.textContent='服务未连接';text.textContent='暂时只读，正在重连。若后台已退出，请从手动入口恢复上次应用的配方。';wait=1800;
     }finally{if(!closed)setTimeout(tick,wait);}
   }
-  window.HXShared={start(v){hx=v;stream.hidden=true;tick();}};
+  window.HXShared={writable:()=>!locked&&!closed,writerEpoch:()=>epoch,start(v){hx=v;stream.hidden=true;tick();}};
 })();

@@ -50,6 +50,14 @@ def admin(credentials,verb,**opts):
 @contextlib.contextmanager
 def lock_room(folder):
     # On Windows a process-scoped byte lock releases on exit, including an abrupt interruption.
+    if os.name!='nt':
+        import fcntl
+        with (folder/'host.lock').open('a+b') as f:
+            try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:raise ValueError('这个工位已有运行中的绘相。请重连原会话。')
+            try:yield
+            finally:fcntl.flock(f,fcntl.LOCK_UN)
+        return
     import msvcrt
     with (folder/'host.lock').open('a+b')as f:
         if not f.tell():f.write(b'0');f.flush()
@@ -188,12 +196,6 @@ class Room:
         finally:self.gate.release()
     def url(self):
         return 'http://127.0.0.1:'+str(self.http.server_port)+('/lower'if self.status()['detail']else'/portrait')+'?token='+self.ui
-    def body(self,stamp):
-        import numpy as np
-        s=self.p._live(stamp)['stage'];f=s['path']/'points.npz'
-        with f.open('rb') as checkfile:check(hashlib.file_digest(checkfile,'sha256').hexdigest()==s['report']['mesh_sha'],'缓存网格已变化。')
-        with np.load(f,allow_pickle=False)as pts:
-            return dict(stamp=stamp,v=np.round(pts['Body'],4).ravel().tolist(),t=pts['t_Body'].ravel().tolist())
     def ai_request(self,req):
         from atelier13.workshop_io import validate
         name=req['name'];args=req.get('arguments',{})
@@ -267,7 +269,7 @@ class Room:
                     return self.finish()
             finally:self.gate.release()
         from atelier13.http_api import dispatch
-        from portrait_view import surface
+        from portrait_view import body_geometry, committed_surface
         if op=='hx_export':
             req['name']=self.name
             check(req.get('purpose')=='exact','先在画面中应用调整才能原样导出。')
@@ -275,10 +277,16 @@ class Room:
             if change:
                 with self.info:guard();self.work=op
             try:
-                if op=='hx_surface':return surface(self.p,req['stamp'])
-                if op=='hx_body':return self.body(req['stamp'])
+                if op=='hx_surface':return committed_surface(self.p,req)
+                if op=='hx_body':return body_geometry(self.p,req['stamp'])
                 old=self.p.status()if change else None
-                try:return dispatch(self.p,op,req)
+                try:
+                    if op=='hx_manual_import':
+                        check(req.get('stamp')==self.current_stamp,'提交已变化，请重新选择 JSON。')
+                        from atelier13.manual_recipe import loads
+                        self.p.import_recipe(loads(req.get('text')))
+                        return self.p.status(mesh=True)
+                    return dispatch(self.p,op,req)
                 finally:
                     if change:
                         if self.p.generation!=old['stamp']:self.store(old,'manual',op)
@@ -316,16 +324,17 @@ class Room:
                     html=html.replace('</head>','<link rel="stylesheet" href="/live.css?token=__LOCAL_TOKEN__"></head>')
                     html=html.replace('<body>','<body inert>')
                     html=html.replace('<script src="/'+js,'<script>window.HXPageKey="'+pagekey+'"</script><script src="/live.js?token=__LOCAL_TOKEN__"></script><script src="/'+js)
+                    if not lower:
+                        html=html.replace('</body>','<script src="/portrait-hook.js?token=__LOCAL_TOKEN__"></script></body>')
                     html=html.replace('导出 FBX','导出素体').replace('__LOCAL_TOKEN__',room.ui)
                     return self.send(200,html.encode(),'text/html; charset=utf-8')
                 name=x.path[1:]
                 if name in ('viewport_uv.json','portrait.js','lower.js','orbit.js','viewport.js','portrait.css','lower.css','rim_dials.js'):
                     loc=EDITOR/name
-                elif name in ('live.js','live.css'):loc=HERE/name
+                elif name in ('live.js','live.css','portrait-hook.js'):loc=HERE/name
                 else:return self.send(404,{'error':'Not found'})
                 mime={'.js':'text/javascript','.css':'text/css','.json':'application/json'}[loc.suffix]+'; charset=utf-8'
                 body=loc.read_bytes()
-                if name=='portrait.js':body+=b'\n;'+(HERE/'portrait-hook.js').read_bytes()
                 if name=='lower.js':
                     t=body.decode();pos=t.rfind('})();')
                     if pos<0:return self.send(500,{'error':'下庭界面版本不一致。'})

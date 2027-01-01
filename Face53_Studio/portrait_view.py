@@ -28,3 +28,16 @@ def surface(portrait,stamp,native=None,known=None,include_body=False):
         materials={k:v for k,v in plan['materials'].items() if include_body or k!='AK_BodySkin'}
         textures={a[i] for a in materials.values() for i in ('texture','emission','rib_mask') if a[i]}
         return dict(stamp=stamp,visible=plan['visible'],materials=materials,textures={s:image_source(s) for s in sorted(textures-set(known or []))})
+
+def body_geometry(portrait,stamp):
+    import hashlib, numpy as np
+    with portrait.lock:
+        stage=portrait._live(stamp)['stage']; f=stage['path']/'points.npz'
+        with f.open('rb') as src:
+            if hashlib.file_digest(src,'sha256').hexdigest()!=stage['report']['mesh_sha']:
+                raise ValueError('全身缓存已发生变化。')
+        with np.load(f,allow_pickle=False) as pts:
+            return dict(stamp=stamp,v=np.round(pts['Body'],4).ravel().tolist(),t=pts['t_Body'].ravel().tolist())
+
+def committed_surface(portrait,request):
+    return surface(portrait,request['stamp'],include_body=True,known=request.get('known'))

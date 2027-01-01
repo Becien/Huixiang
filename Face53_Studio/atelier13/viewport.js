@@ -360,7 +360,7 @@ class View{
    const sync=()=>{this.o.referenceCube=cubeToggle.checked;this.request()};
    cubeToggle.addEventListener('change',sync);sync();
   }
-  const blender=!!window.HXManual;
+  const blender=!!(window.HXManual||window.HXShared);
   let drag=null,click=null
   if(blender){canvas.tabIndex=0;canvas.setAttribute('aria-keyshortcuts','Home')}
   canvas.addEventListener('pointerdown',e=>{

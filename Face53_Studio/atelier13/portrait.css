@@ -172,3 +172,6 @@ body[data-editor=body] #disp [data-mode=live]{display:block}
 .metricKey{position:absolute;top:28px;right:12px;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:4px;color:#404040;background:#eeeeeedc;border:1px solid #bababa;border-radius:4px;padding:3px 6px;font:11px/1.2 system-ui,sans-serif;}
 
 .metricKey input{margin:0;accent-color:#526d80;width:13px;height:13px;cursor:pointer;}
+
+/* Shading and geometry are asynchronous: never label a temporary clay frame as shaded. */
+#orbit.hx-view-pending #face,#orbit.hx-view-pending .hxShadeLayer{visibility:hidden}
