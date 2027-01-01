@@ -105,7 +105,7 @@ def main():
     if life:raw=raw.replace('<script>window.HXT=', '<script src="/manual-tab.js?token='+secret+'"></script><script>window.HXT=')
     return self.output(200,raw.encode(),'text/html; charset=utf-8')
    if x.path=='/viewport_uv.json':return self.output(200,(ROOT/'atelier13/viewport_uv.json').read_bytes(),'application/json')
-   if x.path in ('/portrait.js','/viewport.js','/orbit.js','/rim_dials.js','/portrait.css','/lower.js','/lower.css'):
+   if x.path in ('/portrait.js','/viewport.js','/orbit.js','/rim_dials.js','/lash_studio.js','/portrait.css','/lower.js','/lower.css'):
     mime='text/css' if x.path.endswith('.css') else 'text/javascript'
     return self.output(200,(ROOT/'atelier13'/x.path[1:]).read_bytes(),mime+'; charset=utf-8')
    self.jsonout(404,{'error':'Not found'})

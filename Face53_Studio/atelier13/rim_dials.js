@@ -7,12 +7,20 @@ function makeRimEditor(){
  const props={length:'长度',curve:'弧度',angle:'角度'};
  const baseLash={style:'split',weight:0,length:0,angle:0,fan:0,lower:0};
  let info=null,side='both',edge='top',pane='shape',preset=null,guide=null,dials=[],drag=null,updating=false,neverEdited=true;
- function copyOf(x){return x?{...x}:null}
+ function copyOf(x){return x?JSON.parse(JSON.stringify(x)):null}
+ const studio=makeLashStudio(()=>guide,()=>info.rim4.lashes.studio,g=>{
+    guide=g;changedLashes();preview(true)
+ });
+ function equivalent(a,b){
+    if(a===b)return true;
+    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+    return Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>equivalent(a[k],b[k]));
+ }
  function saved(){return {guide:copyOf(guide),side,pane,edge,preset,view:guideEnabled?'trial':socketCam?'socket':'original'}}
  function modified(){
    const original=state?.recipe?.lashGuide||null;
    if(!guide||!original)return guide===original?0:1;
-   return Object.keys(baseLash).some(k=>guide[k]!==original[k])?1:0
+   return equivalent(guide,original)?0:1
  }
  function camera(type){
     if(busy||!state?.ready)return;
@@ -52,7 +60,7 @@ function makeRimEditor(){
  }
  function changedLashes(){
     resetGuides();guideFails=0;
-    if(!guideEnabled||mode!=='live')camera('trial')
+    if(!guideEnabled||!(mode==='live'||(guide?.eyes&&['wire','gray'].includes(mode))))camera('trial')
  }
  function turnPage(p){
     pane=p;sync();
@@ -96,7 +104,7 @@ function makeRimEditor(){
            $('focus').textContent=axis;
         }
         if(kind==='ink')changedLashes();
-        preview()
+        preview(kind==='ink')
     }
     bar.onpointerdown=e=>{drag={pointer:e.pointerId,changed:false}};
     bar.onpointerup=bar.onlostpointercapture=bar.onpointercancel=bar.onchange=()=>{drag=null};
@@ -128,10 +136,52 @@ function makeRimEditor(){
     $('focus').textContent='眼眶预设 · 双眼';
     tell('已预演'+p.name+'，可继续调整四边。')
  }
+ const pickFile=$('lashInput');
+ let permit=null;
+ const writer=()=>window.HXShared?.writerEpoch()??null;
+ function validRead(t){
+    return t&&state?.stamp===t.stamp&&!busy&&!layerLocked()&&!compare&&writer()===t.epoch&&
+        (!window.HXShared||HXShared.writable())&&equivalent(t.guide,guide)
+ }
+ $('lashImport').onclick=()=>{
+    if(!info||!state?.ready||busy||layerLocked()||compare)return;
+    permit={stamp:state.stamp,epoch:writer(),guide:copyOf(guide)};
+    pickFile.value='';pickFile.click()
+ };
+ pickFile.onchange=async()=>{
+    const file=pickFile.files[0],token=permit;permit=null;pickFile.value='';
+    if(!file)return;
+    try{
+       if(!validRead(token))throw Error('当前面部或控制权已更新，请重新选择睫型。');
+       if(file.size>500000)throw Error('睫型文件过大。');
+       const doc=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+       const raw=doc?.lashGuide??doc?.recipe?.lashGuide;
+       if(!raw||!raw.style)throw Error('未找到睫型，支持独立睫型、lashes.json 或带睫型的绘相配方。');
+       if(!validRead(token))throw Error('选择期间面部已改变，请重新选择。');
+       const check=await api('trial',{stamp:token.stamp,lashes:raw,checkLashes:true});
+       if(!validRead(token)||check.stamp!==token.stamp||!check.lashGuide)throw Error('试配已过期，请重新选择。');
+       if(equivalent(check.lashGuide,guide)){tell('当前已是这个睫型。');return}
+       remember();guide=copyOf(check.lashGuide);
+       $('lashBlink').value=0;studio.receive(null);changedLashes();preview(true);
+       tell('已载入睫型，保留原有眼眶、五官与体型。')
+    }catch(e){tell(e.message,true)}
+ };
+ $('lashSave').onclick=()=>{
+    if(!guide||busy||layerLocked())return;
+    const data=JSON.stringify({schema:'huixiang.lash/1',lashGuide:guide},null,2);
+    const objectURL=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    const a=el('a');a.href=objectURL;a.download='Lash_'+guide.style+'.lash.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(objectURL),12000);
+ };
  function lashStyle(k){
     if(busy||!info)return;
     remember();guide=k?{...baseLash,...(guide||{}),style:k}:null;
-    changedLashes();preview();
+    if(guide){
+       const defaults=info.rim4.lashes.studio.profiles[k];
+       if(defaults)guide.eyes={left:copyOf(defaults),right:copyOf(defaults)};
+       else delete guide.eyes;
+    }
+    $('lashBlink').value=0;studio.receive(null);changedLashes();preview(true);
     $('desc').textContent=k?info.rim4.lashes.styles[k]+'　可单独调整主带、眼尾、分叉与下睫。':'已清除自定睫带。';
     $('focus').textContent='lashGuide.style';
     if(!k)tell('已清除自定款式，回到原试戴设置。')
@@ -140,6 +190,14 @@ function makeRimEditor(){
     const svg=chartNode('svg',{viewBox:'0 0 108 36','aria-hidden':'true'});
     const tint='#543e65';
     const shapes={
+      halo:'M10 25 Q34 -4 67 11 L76 5 L74 13 L83 20 L100 16 L78 30 Q49 -4 10 25',
+      dew:'M7 25 Q37 -5 59 12 L64 3 L66 14 Q81 18 90 30 L77 26 Q53 1 7 25',
+      dash:'M8 18 L19 11 Q45 8 75 11 L104 17 L80 17 L74 29 L74 18 Q42 13 8 18',
+      prism:'M5 23 L18 12 L13 6 L23 11 Q36 5 48 10 L55 1 L55 10 L69 14 L79 9 L77 16 L104 14 L82 19 L90 25 L77 22 L72 29 Q47 7 5 23',
+      lune:'M7 25 Q32 -3 64 11 L69 4 L69 12 L79 17 L90 13 L85 19 L96 21 L77 30 Q46 -6 7 25',
+      flight:'M4 23 Q35 -1 56 11 Q66 12 73 5 L70 13 Q83 18 105 8 Q84 17 76 29 Q53 4 4 23',
+      silk:'M5 24 Q35 0 63 12 L72 9 L67 14 L100 19 Q79 19 71 28 Q56 5 5 24',
+      bouquet:'M6 25 L16 13 L9 9 L21 11 Q44 2 56 9 L62 2 L61 10 L71 7 L77 3 L74 12 L89 8 L84 15 L104 12 L76 30 Q52 4 6 25',
       swept:'M6 22 Q37 0 72 12 Q80 13 100 2 Q84 13 76 28 L75 18 Q43 6 6 22',
       split:'M6 22 Q28 6 61 11 Q72 11 85 5 Q82 10 78 12 Q88 14 99 11 Q83 20 75 29 L74 18 Q40 7 6 22',
       fan:'M7 23 Q30 5 46 11 Q52 11 63 4 L61 10 Q71 12 81 6 L78 11 Q88 13 98 8 Q93 15 86 20 L74 31 L76 20 Q44 8 7 23',
@@ -156,7 +214,7 @@ function makeRimEditor(){
     if(background&&schema===controlSchema&&dials.length){sync();return}
     controlSchema=schema;if(!background)clearTarget();
     const sets=$('rimPresets'),tabs=$('rimTabs'),looks=$('lashLooks');
-    sets.replaceChildren();tabs.replaceChildren();looks.replaceChildren();
+    sets.replaceChildren();tabs.replaceChildren();looks.replaceChildren();$('lashOld').replaceChildren();
     for(const item of r.rim4.styles){
        const b=chip(item.name,()=>fromPreset(info.rim4.styles.find(v=>v.id===item.id)));b.dataset.preset=item.id;b.title=item.help;sets.append(b)
     }
@@ -164,7 +222,7 @@ function makeRimEditor(){
        const b=chip(names[key],()=>chooseEdge(key));b.dataset.edge=key;b.style.setProperty('--tag',ink[key]);tabs.append(b)
     }
     for(const [key,label]of Object.entries(r.rim4.lashes.styles)){
-       const b=chip('',()=>lashStyle(key));b.dataset.lash=key;b.append(glyph(key),el('span',label));looks.append(b)
+       const b=chip('',()=>lashStyle(key));b.dataset.lash=key;b.append(glyph(key),el('span',label));(r.rim4.lashes.studio.profiles[key]?looks:$('lashOld')).append(b)
     }
     renderDials();draw()
  }
@@ -260,22 +318,25 @@ function makeRimEditor(){
     $('toRim').disabled=busy||!state?.ready||!info;
     $('face').classList.toggle('socket',mode==='socket');
     if(!active)return;
-    $('count').textContent=pane==='ink'?'四款试戴':'四边 × 三项';
+    $('count').textContent=pane==='ink'?'睫毛造型':'四边 × 三项';
     $('rimInk').hidden=pane!=='ink';$('rimShape').hidden=pane!=='shape';
     $all('#rimPane button').forEach(b=>chosen(b,b.dataset.group===pane));
     $all('#rimTabs button').forEach(b=>chosen(b,b.dataset.edge===edge));
     $all('#rimSide button').forEach(b=>chosen(b,b.dataset.target===side));
     $all('#rimPresets button').forEach(b=>chosen(b,b.dataset.preset===preset));
-    $all('#lashLooks button').forEach(b=>chosen(b,b.dataset.lash===guide?.style));
-    $('rimSym').disabled=side==='both';$('rimInkClear').disabled=!guide;
+    $all('[data-lash]').forEach(b=>chosen(b,b.dataset.lash===guide?.style));
+    $('rimChart').parentNode.hidden=pane==='ink'&&!!guide?.eyes;
+    if(pane==='ink'&&info){studio.sync();if(guide&&!guide.eyes)$('lashClassic').open=true}
+    $('rimSym').disabled=side==='both';$('rimInkClear').disabled=!guide;$('lashSave').disabled=!guide;
     chosen($('rimBare'),socketCam);chosen($('rimTry'),!socketCam&&guideEnabled);chosen($('rimOriginal'),!socketCam&&!guideEnabled);
     const diff=Object.keys(props).some(p=>Math.abs(read('left',p)-read('right',p))>.00001);
     $('rimNote').textContent=side==='both'&&diff?'所选边左右不同。显示两眼均值，拖动时仅此项同步至两眼。':(side==='both'?'两眼镜像调整。':'单眼局部调整，四边特征和预设始终用于双眼。')+'上、下缘从眼头朝眼尾计。内外侧从上往下计。两端与邻边相连。';
     updating=true;try{for(const fn of dials)fn()}finally{updating=false}
     draw()
  }
- function useTab(){
+ function useTab(section){
     if(busy||!state?.ready)return;
+    if(section==='ink'||section==='shape')pane=section;
     selectTab('rim');sync();
     camera(pane==='ink'?'trial':'socket');
     if(pane==='shape'){view.reset();view.yaw(0);present()}
@@ -292,9 +353,18 @@ function makeRimEditor(){
     for(const k of Object.keys(props))write(k,read(src,k));
     side=src;notifyEdge('已把这条边的三个参数同步到另一只眼。');preview()
  };
+ $('lashMatch').onclick=()=>{
+    if(!guide?.eyes||!info||busy||layerLocked()||compare)return;
+    remember();shapeEdit();clearTarget();
+    for(const k of Object.keys(draft))if(k.startsWith('rim4.')||k.startsWith('rim4diff.'))delete draft[k];
+    Object.assign(draft,info.rim4.lashes.studio.pairedRims[guide.style]);
+    $('lashBlink').value=0;changedLashes();preview();
+    tell('已套用配套双眼眶，替换两侧四边及左右差，可撤销。')
+ };
  $('rimInkClear').onclick=()=>lashStyle(null);
  return {
    init,draw,sync,useTab,saved,restore,modified,
+   lashChart:studio.receive,onlyLashes:studio.only,closure:studio.closure,
    current:()=>copyOf(guide),
    load:(r,background)=>{if(!background){info=null;preset=null}if(!background?.newer)guide=copyOf(r.recipe.lashGuide);if(!background&&guide&&!socketCam)guideEnabled=true},
    undoLash:()=>{guide=copyOf(state.recipe.lashGuide);preset=null;resetGuides()},

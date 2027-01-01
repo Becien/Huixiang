@@ -11,11 +11,11 @@
 - 指定侧的输入是**目标值，不是增量**：预演 `huixiang_rim({"stamp":"<当前>","side":"right","edges":{"top":{"curve":0.6}},"commit":false})`，确认后相同请求改 commit=true（若状态已更新，先重新取 stamp 并核对）。这会保留当前左眼上弧，未必是0；若左原值为 L，新 c=(L+0.6)/2，d=(0.6−L)/2。若要在右眼原值上**再加**0.6，先查询或由 c+d 计算原值，计算新目标并检查边界。
 - `huixiang_rim.target` 用 length_mm=正面投影弦长、bow_mm=有符号最大弧高、angle_deg=向外坐标系中的弦角；arc3d_mm 是回报的三维弧长，不是同一量。先预演再精确提交，比较返回 boundaries，不把请求目标作实测。按 classic/sharp/soft 换款会清除该预设管理的旧字段，独眼局改应放在预设之后。
 
-### 可移除的试戴眉眼（lashGuide）
+### 眼型适配睫毛（lashGuide）
 
 原装部件、裸眶、试戴是三种不同的视图；裸眶直看皮面开口，试戴临时换上 Eyes/Lashes/Brows/Crease 等参考件，原件不被覆盖。主配方只保存试戴样式参数，不保存导出的试戴网格。试戴开关不等于已把样式提交；没有 lashGuide 时可预览默认参考件。若要独立睫片，显式选款并提交，再调 huixiang_lash_source：独立 Lashes.blend，未绑骨，非替换素体，非眨眼/表情验收。已保眼时试戴参照锁定眉眼基准，不能用它改底脸。
 
-轴都在 `lashes` 对象中输入，落在 `lashGuide`；均为无量纲 [−1,+1]，缺省0，不是原配睫毛 CK。身份类型 `style` 是离散字符串：swept 细长上挑 / split 双束外翘（新建参数默认）/ fan 浓睫短扇 / level 平直眼尾。实际几何在 atelier13/trial_parts.py::_ink。
+两类都支持 `lashes` 的五个全局轴，取值 −1 到 +1，缺省 0。经典款为 swept 细长上挑、split 双束外翘（不指定 style 的默认）、fan 浓睫短扇、level 平直眼尾。以下表格的幅度针对经典款 `trial_parts.py::_ink`。
 
 | ID | 负 → 正与约束 |
 |---|---|
@@ -26,3 +26,19 @@
 | `lower` | 下睫本体带宽×0.19..1.81，短梢张幅/下伸、局部色调联动；不是独立眼妆透明度。|
 
 传 `reset_lashes=true` 移除显式样式；不可同时传 lashes。彩色、白模、线框、位移、1m参照方块、旋转/缩放只是观察选项，不入角色配方。预设强度的0..100%是混合程度（MCP style.amount 为 0..1），载入时“只混合脸型”的比例是另一种0..1操作：保留身体、头比、虹膜、配色，检查身体位置 SHA 不变，不能用于含保眼层的配方。
+
+### 独立上下睫与副睫
+
+- 新款式有 `lune` 弧月、`flight` 长翎、`silk` 清羽、`bouquet` 绒扇、`halo` 圆翘、`dew` 垂弧、`dash` 平锋、`prism` 三翎。几何由 `lash_form.py` 根据当前 26 点眼孔生成。先比较眼孔弧线，再比较修饰轮廓。不要用宽睫带遮盖眼型误差。通过 `huixiang_catalog` 的 `rim4.lashes.studio` 查询 profiles、limits、tuftLimits、sections、defaults 和 maxTufts。
+- 选款示例为 `huixiang_rim({"stamp":"<当前>","lashes":{"style":"flight"},"commit":false})`。预演不改下一次调用的基础。同样的请求改为 commit=true 后重读 stamp。变更款式会换用该款的双眼控制点及副睫列表，保留五个全局轴。只换眼眶参数时保留已选款的设置。需要整组替换双眼四边和左右差时可显式使用 `preset="lash"`，要求 `side="both"` 和已选可编辑款，按 `pairedRims` 中的示例试配。单独选睫毛保留现有眼型。
+- 局部编辑用 `side` 和 `lashes.edit`。例如 `{"side":"right","lashes":{"edit":{"wingX":0.24,"start":0.21,"end":0.63}}}` 改画面右眼。独立提交需另附 stamp 与 commit。直接提交 `lashes.eyes` 代表完整双眼快照，缺省眼按该款默认值展开。两种写法互斥。配方读回 `lashGuide.eyes.left/right`，里面的列表由提交值整组替换。改一束前从当前配方读取并保留其他束。
+- `upper` 为沿内向外的五个主带宽度，`lower` 为三处下睫宽度。宽度、`toe`、`wingX`、`wingZ` 以当前单眼眼孔宽度为单位。X 向太阳穴，Z 向上。转折位置 `pivot` 沿外眶从上缘接点移向外眼角。尾钩 `hook` 决定回落路程，`relief` 控制脊线前凸。`start/end` 决定下睫覆盖段，间隔至少 0.12。`showLower=false` 单独关闭下睫主带，短束另控。
+- `tufts` 每眼至多 16 束。每项 `kind` 为 upper 上缘、under 上睫内缘或 lower 下缘。`section` 取 sheet 薄片、keel 三棱或 diamond 四棱。`at` 从眼头向外，`dx/dz` 是根到梢的横纵位移，`width` 是根部宽度，三者长度按眼宽计。`bend` 调弯曲，`lift` 调前翘，`enabled` 为显示开关。例 `{"kind":"upper","section":"diamond","at":0.68,"dx":0.12,"dz":0.15,"width":0.07}`。调副睫数量或截面会改变拓扑，应在制作表情之前确定。
+- 五个全局轴同时作用于双眼。新款 weight 缩放上带宽度，length 和 angle 联动翼尖伸展和倾角，fan 放收副睫，lower 同时调整下带与下副睫。局部贴合使用真实脸壳和眼面，急弯处会限制宽度，不能把输入值当实测尺寸。检查 `lashFit` 和 `boundaries`，查看正、斜、侧视。独立试戴的合睑预览只用于检查，不写入角色配方。
+- `huixiang_lash_source` 另存已提交源件。新款含局部 UV、点色、修形键和独立的上睫、下睫及副睫对象。上睫.R 或上睫.L 的自定义属性“合睑预览”控制同侧的示意眼睑和各束。参考集合可移除。仅对位，无人体蒙皮或游戏端眨眼验收。正式素体按原协议保留原生部件，`Portrait.hx.json` 保存设置。经典款源件的四边面和静态协议不变。
+
+面板「另存睫型 JSON」写出 huixiang.lash/1 的 lashGuide；「只载入睫型」也可从 lashes.json 或完整绘相 JSON 提取睫型。该入口只替换睫型，不替换当前眼眶、体型或其他五官。需要看真实拓扑可组合「隔离睫片」与「看睫片线框」。
+
+### 角色工作流交接
+
+原生 B 交接只需本人的已提交配方与完整导出。新版 F 的 init 从 Portrait.hx.json 读取 lashGuide，沿用已选款式与左右设置。未选款时报告默认来源，由 F 对照原画和正面图选款、调参。F 的 face.json 与 B 配方分离，回到绘相复用定稿时从五官交件的 Face.json 只载入睫型。E 使用同一中立稿、实际活动睑和原有四个眨眼通道，游戏睫毛权重归 Head，眼球转动不驱动睫片。独立 Lashes.blend 的示意面、修形键和演示驱动不进入游戏。

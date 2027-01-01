@@ -189,6 +189,21 @@ function adorn(geo){
  if(!guideEnabled)return geo;
  const id=compare?'seed':current?'draft':'stage',part=trialMeshes[id];
  if(!part)return geo;
+ if(tab==='rim'&&!$('lashStudio').hidden&&!$('rimInk').hidden&&!compare&&part.Study_Lashes){
+    const m=part.Study_Lashes;
+    const ink=mode==='live'?m:{v:m.v,t:m.t,double:true};
+    if($('lashIsolate').checked)return {Study_Lashes:ink};
+    if(mode==='wire'||mode==='gray'){
+       for(const k of previewHide)delete geo[k];
+       geo.Study_Lashes=ink;return geo
+    }
+ }
+ if(part.Study_Lids)tintTestLids(geo.Face,part.Study_Lids,state.roles);
+ if(rimWidget.onlyLashes()&&part.Study_Lashes&&!compare){
+   delete geo.Lashes;geo.Study_Lashes=part.Study_Lashes;
+   if(part.Study_Lids)geo.Study_Lids=part.Study_Lids;
+   return geo
+ }
  for(const key of previewHide)delete geo[key];
  for(const [tag,mesh] of Object.entries(part))geo[tag]=mesh;
  return geo
@@ -196,7 +211,7 @@ function adorn(geo){
 function requestGuides(){
  if(!guideEnabled||!state?.ready)return;
  const id=compare?'seed':current?'draft':'stage';
- const task={version:++guideVersion,stamp:state.stamp,id,before:compare,lashes:rimWidget.current()};
+ const task={version:++guideVersion,stamp:state.stamp,id,before:compare,lashes:rimWidget.current(),closure:rimWidget.closure()};
  if(id==='draft')task.values=norm(draft);
  if(id!=='draft'&&trialMeshes[id]){present();return}
  waitingGuide=task;
@@ -208,12 +223,15 @@ async function runGuides(){
   const task=waitingGuide;waitingGuide=null;
   try{
    const req={stamp:task.stamp,before:task.before,lashes:task.lashes};
+   if(task.closure&&!task.before)req.closure=task.closure;
    if(task.values)req.values=task.values;
    const data=await api('trial',req);
    if(data.stamp!==state.stamp||task.version!==guideVersion||!guideEnabled)continue;
    for(const m of Object.values(data.parts))m.double=true;
-   trialMeshes[task.id]=data.parts;guideFails=0;present();
-   $('guideInfo').textContent='试戴件随眼眶变化，在着色模式中显示。自定睫带参数随配方保存，试戴件不写进素体。'
+   trialMeshes[task.id]=data.parts;guideFails=0;
+   if(!task.before)rimWidget.lashChart(data.lashChart||null);
+   present();
+   $('guideInfo').textContent='试戴件跟随眼眶。可编辑款支持隔离睫片与线框。设置随配方保存，源件单独导出。'
   }catch(e){
    if(task.version!==guideVersion)continue;
    delete trialMeshes[task.id];present();
@@ -273,7 +291,7 @@ function update(){
  $('note').textContent=compare?'本次普通基座':count?(isNative?'原生改动待重建':'定型预演 · 附件近似'):mode==='live'?'实际提交 · 快速着色':'实际提交 · 素面'
  $all('.commit').forEach(b=>b.disabled=busy||!ready||count>0)
  $('lashFile').disabled=busy||!ready||count>0||!state?.recipe?.lashGuide;
- $('lashFile').title=count?'请先检查并应用':!state?.recipe?.lashGuide?'请选择一款片状睫毛并应用':'另存当前中立睫片和参考头模';
+ $('lashFile').title=count?'请先检查并应用':!state?.recipe?.lashGuide?'请选择一款睫毛并应用':'另存当前中立睫片和参考头模';
  if(count||$('lashResult').dataset.stamp!==state?.stamp)$('lashResult').hidden=true;
  $('open').disabled=busy;$('apply').disabled=busy||!ready||!count
  $('undo').disabled=busy||!undo.length;$('redo').disabled=busy||!redo.length
@@ -385,7 +403,8 @@ function present(){
    geo.Face.value=amp.map(n=>n/Math.max(peak,.001))
    $('hint').textContent='相对普通基座　蓝灰 0 mm　→　橙红 '+peak.toFixed(3)+' mm'
  }
- view.set(geo,faceFrame)
+ const overlay=tab==='rim'&&!$('lashStudio').hidden&&!$('rimInk').hidden&&(mode==='gray'||mode==='wire');
+ view.set(overlay?adorn(geo):geo,faceFrame)
 }
 function dataList(){
  if(modernView){
@@ -548,12 +567,12 @@ function items(preserve=false,background=false){
  }
  box.scrollTop=preserve?was:0
 }
-function preview(){
+function preview(lashOnly=false){
  if(layerLocked())return;
  clearTransientError()
  $('half').hidden=true;update()
  let id=++seq;clearTimeout(timer)
- if(standalone){editRevision++;autoError='';if(delta()){queueNative();scheduleAuto();return}cancelNative();current=null;holdVisual=false;waitForNewVisual=false;requestGuides();present();redrawSide();update();return}
+ if(standalone){editRevision++;autoError='';if(delta()){if(lashOnly===true&&!changed(state.native,native).length)requestGuides();else queueNative();scheduleAuto();return}cancelNative();current=null;holdVisual=false;waitForNewVisual=false;requestGuides();present();redrawSide();update();return}
  if(!changed(draft,state.recipe.values).length){current=null;requestGuides();present();redrawSide();return}
  timer=setTimeout(async()=>{
    try{let data=await api('draft',{stamp:state.stamp,values:norm(draft)})
@@ -705,7 +724,7 @@ $('lashFile').onclick=async()=>{
    const r=await api('lash_source',{stamp:state.stamp})
    if(r.stamp!==state.stamp||!r.verified)throw Error('当前提交已改变，请重新打开。')
    $('lashResult').dataset.stamp=r.stamp;$('lashResult').dataset.folder=r.folder
-   $('lashPath').textContent=r.quads+' 个四边面 · 未绑定\n'+r.file
+   $('lashPath').textContent=(r.studio?r.triEquivalent+' 三角面当量 · 含修形与合睑键':r.quads+' 个四边面')+' · 未绑骨\n'+r.file
    $('lashResult').hidden=false
    message('睫片已另存并复核。'+r.file,r.folder)
    tell('已另存 '+r.quads+' 个四边面。素体保持原样。')

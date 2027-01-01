@@ -16,7 +16,7 @@
  <select id="group" aria-label="部位"></select>
  </div>
  <div id="rimBench" hidden>
-  <div class="bar rimSwitch" id="rimPane"><button data-group="shape" class="on">四边眼眶</button><button data-group="ink">片状睫毛</button></div>
+  <div class="bar rimSwitch" id="rimPane"><button data-group="shape" class="on">四边眼眶</button><button data-group="ink">睫毛造型</button></div>
   <div id="rimMode" class="pills"><button id="rimBare">看开孔</button><button id="rimTry">眉眼试戴</button><button id="rimOriginal">原装</button></div>
   <div class="diagram">
     <svg viewBox="0 0 308 101" id="rimChart" role="img" aria-label="双眼孔形。点击任意一段选中对应的边。"></svg>
@@ -44,10 +44,28 @@
    <p id="rimNote">角点与邻边共用。调整弧度时两头保持位置，中段改变弯曲。</p>
   </section>
   <section id="rimInk" hidden>
-    <div class="sectionTitle">睫片造型<button id="rimInkClear" class="link">清除款式</button></div>
+    <div class="sectionTitle">眼型适配款<button id="rimInkClear" class="link">清除款式</button></div>
     <div id="lashLooks"></div>
+    <details id="lashClassic"><summary>经典试戴款</summary><div id="lashOld"></div></details>
+    <div class="lsHead lsFiles"><button id="lashImport" class="link" type="button" title="从睫型、睫片源件回执或绘相配方中只取睫型">只载入睫型</button><button id="lashSave" class="link" type="button">另存睫型 JSON</button><input hidden id="lashInput" type="file" accept=".json,application/json"></div>
+    <section id="lashStudio" hidden>
+      <div class="lsHead"><span>选款保留当前眼型</span><button id="lashMatch" type="button" class="link" title="重置双眼四边及左右差，保留其他五官。可以撤销。">套用配套双眼眶</button></div>
+      <div id="lashSides" class="pills" aria-label="编辑范围"><button data-eye="both">双眼联调</button><button data-eye="left">画面左眼</button><button data-eye="right">画面右眼</button></div>
+      <div class="lsHead lsInspect"><label><input type="checkbox" id="lashIsolate">隔离睫片</label><button id="lashWire" class="link" type="button">看睫片线框</button></div>
+      <div class="lsPreview">
+        <div class="lsHead"><span id="lashEyeTitle"></span><button id="lashZoom" class="link">双眼近景</button></div>
+        <svg id="lashPlot" viewBox="0 0 356 212" aria-label="当前眼孔与睫毛轮廓，拖动控制点调整"></svg>
+        <div id="lashHint"></div>
+      </div>
+      <div id="lashMotion"><label for="lashBlink">合睑预览</label><input id="lashBlink" type="range" min="0" max="1" step="0.01" value="0"><button id="lashOpen" type="button" class="link">睁眼</button></div>
+      <div id="lashSections" class="pills"><button data-section="upper">上睫与眼尾</button><button data-section="lower">下睫</button><button data-section="tufts">副睫</button></div>
+      <div id="lashFields"></div>
+      <div class="lsTools"><button type="button" class="link" id="lashResetPart">重置本组</button><button type="button" class="link" id="lashMirror">复制到另一眼</button></div>
+      <hr>
+      <div class="lsHead"><b>双眼整体</b><label><input type="checkbox" id="lashOnly">只换睫毛</label></div>
+    </section>
     <div id="inkSliders"></div>
-    <p>配方保存睫带参数。检查并应用后，可以另存中立睫片的四边面和可隐藏的参考脸，供手工修形。睫片尚未绑定。</p>
+    <p id="lashExplain">配方保存睫毛设置。另存睫片可在 Blender 中编辑，参考脸可隐藏，睫片未绑骨。</p>
     <button id="lashFile" type="button" class="dark commit">另存睫片 .blend</button>
     <div id="lashResult" hidden><output id="lashPath"></output><button id="lashCopy" type="button">复制睫片位置</button></div>
   </section>
@@ -130,4 +148,4 @@
 </dialog>
 <div id="toast" hidden role="status"></div>
 <script>window.HXT='__LOCAL_TOKEN__'</script><script src="/viewport.js?token=__LOCAL_TOKEN__"></script>
-<script src="/orbit.js?token=__LOCAL_TOKEN__"></script><script src="/rim_dials.js?token=__LOCAL_TOKEN__"></script><script src="/portrait.js?token=__LOCAL_TOKEN__"></script></body></html>
+<script src="/orbit.js?token=__LOCAL_TOKEN__"></script><script src="/lash_studio.js?token=__LOCAL_TOKEN__"></script><script src="/rim_dials.js?token=__LOCAL_TOKEN__"></script><script src="/portrait.js?token=__LOCAL_TOKEN__"></script></body></html>

@@ -45,7 +45,18 @@ def static():
     no={k:v for k,v in b.items() if k!='rigProfile'}
     rejects(lambda:schema.unpack(no));rejects(lambda:manual_recipe.unpack({**en,'rigProfile':'human53'}))
     require(manual_recipe.unpack({**en,'recipe':no})==b,'旧89封套')
-    require(set(schema.LASH_PARAMS)=={'weight','length','angle','fan','lower'} and set(schema.LASH_STYLES)=={'swept','split','fan','level'},'试戴注册')
+    from atelier13 import lash_profiles as cuts
+    require(set(schema.LASH_PARAMS)=={'weight','length','angle','fan','lower'} and
+            set(schema.LASH_STYLES)=={'swept','split','fan','level'}|set(cuts.STYLES),'试戴注册')
+    studio=rim_design.catalog()['lashes']['studio']
+    require(set(studio['profiles'])==set(cuts.STYLES) and len(cuts.STYLES)==8,'可编辑睫片注册')
+    interface=(refs/'interface.md').read_text(encoding='utf8')
+    for style in schema.LASH_STYLES:
+        require(style in interface,'缺少睫毛说明 '+style)
+        g=schema.lash_guide({'style':style})
+        require(g==schema.lash_guide(g) and ('eyes' in g)==(style in cuts.STYLES),'睫毛快照 '+style)
+    for k in (*cuts.LIMITS,*cuts.TUFT,*cuts.SECTIONS):
+        require(k in interface,'缺少控制点或副睫说明 '+k)
     js=(doc.ROOT/'Face53_Studio/atelier13/lower.js').read_text(encoding='utf8')
     groups=re.search(r'const groups=([^\n]+)',js).group(1)
     actual=re.findall("'([a-zA-Z]+)'",groups)
@@ -63,7 +74,7 @@ def static():
     require(len(mcp_names)==18 and all('`'+n+'`' in mcp_doc for n in mcp_names),'MCP路由变化')
     for r in re.findall(r'\]\((references/[^)]+)\)',(doc.HERE/'SKILL.md').read_text(encoding='utf8')):
         require((doc.HERE/r).is_file(),r+' 无效入口链接')
-    print('PASS：71原生类型/范围/默认及联动、234高级、16保眼及UI分组、5试戴轴、四边独眼、89身份与文件边界。',flush=True)
+    print('PASS：71原生类型/范围/默认及联动、234高级、16保眼及UI分组、5试戴轴、8可编辑款与4经典款、四边独眼、89身份与文件边界。',flush=True)
 
 def geom(blender, report):
     from atelier13 import native_preview as N

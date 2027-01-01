@@ -431,7 +431,7 @@ def _join_ink(items):
     return dict(v=np.vstack(points),t=tri,rgb=np.vstack(colors).clip(0,255),quads=quad)
 
 
-def _ink(q,skin,s,lens,settings):
+def _ink(q,skin,s,lens,settings,*,rails=False):
     """Draw in the local XZ plane, drape every sample over this side's own skin."""
     style=settings['style']
     profile,length,rise,bottom=_CUTS[style]
@@ -503,7 +503,12 @@ def _ink(q,skin,s,lens,settings):
     }
     strokes=[(i,j,dx*(1.+.21*fan+.10*stretch),dz*(1.+.54*fan)+.57*curl)
              for i,j,dx,dz in cuts[style]]
-    yield _lace(upper,strokes,skin,s)
+    if rails:
+        # Column coordinates on the true high and low lid chains. The tail
+        # turns around their common outer corner without changing topology.
+        anchors=np.interp(dist,f,np.r_[np.arange(13)/12.,1.+np.arange(1,5)/14.])
+        yield upper,strokes,anchors
+    else:yield _lace(upper,strokes,skin,s)
 
     p=_path(q[4:13],29)
     t=np.linspace(0.,1.,len(p))
@@ -513,12 +518,18 @@ def _ink(q,skin,s,lens,settings):
     points={'swept':[(20,22,1.67)],'split':[(15,17,1.48),(20,22,2.20)],
             'fan':[(10,12,1.30),(15,17,1.64),(20,23,2.29)],'level':[(17,19,1.64)]}
     lower=[(i,j,1.14*h*(1.+.39*low),-.74*h*(1.+.73*low)) for i,j,h in points[style]]
-    yield _lace(ribbon,lower,skin,s,True)
+    if rails:
+        f=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(q[4:13],axis=0),axis=1))]
+        yield ribbon,lower,np.interp(np.linspace(0.,f[-1],len(p)),f,np.arange(4,13)/14.)
+    else:yield _lace(ribbon,lower,skin,s,True)
 
 
-def generate(face,rings,lash=None):
+def generate(face,rings,lash=None,*,closure=0.):
     """Create a pair of removable eye studies without mutating either input."""
     face=np.asarray(face,dtype=float)
+    studio=lash is not None and 'eyes' in lash
+    if studio:from . import lash_form
+    packet={};covers=[]
     result={'Eyes':[],'Lashes':[],'Brows':[],'Crease':[]}
     for side,sign in enumerate((-1.,1.)):
         flip=np.array([sign,1.,1.])
@@ -526,7 +537,13 @@ def generate(face,rings,lash=None):
         skin=_Skin(face[_SKIN[side]]*flip)
         s=np.clip((q[14,0]-q[0,0])/42.,.77,1.22)
         eye,lens=_eye(q,sign)
-        strokes=_lashes(q,skin,s,lens) if lash is None else _ink(q,skin,s,lens,lash)
+        if studio:
+            key=('left','right')[side]
+            editor=lash_form.Eye(q,skin,lens,lash,key,closure)
+            packet[key]=editor.build()
+            if closure>0.:covers.extend(editor.covers())
+            strokes=()
+        else:strokes=_lashes(q,skin,s,lens) if lash is None else _ink(q,skin,s,lens,lash)
         groups={'Eyes':eye,'Lashes':strokes,
                 'Brows':[_brow(q,skin,s)],'Crease':[_crease(q,skin,s)]}
         for name,items in groups.items():
@@ -535,6 +552,8 @@ def generate(face,rings,lash=None):
                     result[name].append((v*flip,t if sign>0 else t[:,[0,3,2,1]],c))
                 else:
                     result[name].append((v*flip,t if sign>0 else t[:,::-1],c))
-    return {name:(_join_ink(items) if name=='Lashes' and lash is not None else _join(items))
+    if covers:result['Lids']=[(m['v'],m['t'],m['rgb']) for m in covers]
+    return {name:(lash_form.joined(packet) if studio and name=='Lashes' else
+                  _join_ink(items) if name=='Lashes' and lash is not None else _join(items))
             for name,items in result.items()}
 

@@ -10,12 +10,14 @@ GUIDE={'classic':'长上缘、短下缘，眼头与眼尾各有一段斜边。',
        'sharp':'横向舒展，眼尾略高，适合检查外侧收梢。',
        'soft':'较高的眶孔和柔和上弧，底边依然清楚。'}
 SIDES=('both','left','right')
+from . import lash_profiles
+
 def catalog():
     care=sorted(set(rim_core.CATALOG)|{k for item in rim_field.PRESETS.values()for k in item})
     return dict(segments=[dict(id=k,name=TITLES[k],stations=ids)for k,ids in rim_field.EDGES.items()],
          styles=[dict(id=k,name=QUAD[k],help=GUIDE[k],values=vals)for k,vals in rim_field.PRESETS.items()],
          managed=care,axes=['length','curve','angle'],
-         lashes=dict(styles=schema.LASH_STYLES,axes=schema.LASH_PARAMS),
+         lashes=dict(styles=schema.LASH_STYLES,axes=schema.LASH_PARAMS,studio=lash_profiles.catalog()),
          scale='滑块从 −1 到 1。长度为正视弦长，弧度用最大有符号弧高表示，角度为弦与向外水平线的夹角。角度按眼头向眼尾或上端向下端计。左右按正面图像划分。')
 def details(face,M=None):
     q=np.asarray(face,dtype=float).reshape(-1,3)
@@ -72,7 +74,15 @@ def design(session,stamp,*,preset=None,side='both',edges=None,form=None,target=N
     with session.lock:
         c=session._live(stamp);current=c['stage']['recipe']
         val=dict(current['values']);look=current.get('lashGuide')
-        if preset is not None:
+        if reset_lashes:look=None
+        if lashes is not None:
+            if type(lashes)is not dict:raise ValueError('请传入睫毛参数字典。')
+            look=schema.lash_guide(lash_profiles.merge(look,lashes,side))
+        if preset=='lash':
+            if side!='both' or not look or 'eyes' not in look:raise ValueError('套用配套眼眶需要可编辑款和双眼范围。')
+            for k in rim_core.CATALOG:val.pop(k,None)
+            val.update(lash_profiles.RIM_EXAMPLES[look['style']])
+        elif preset is not None:
             if preset not in QUAD:raise ValueError('请选择已有四边眶型。')
             for k in catalog()['managed']:val.pop(k,None)
             val.update(rim_field.PRESETS[preset])
@@ -80,15 +90,15 @@ def design(session,stamp,*,preset=None,side='both',edges=None,form=None,target=N
             if type(edges)is not dict:raise ValueError('edges 应为眼眶各段的参数字典。')
             for k,arg in edges.items():pair(val,side,k,arg)
         if form is not None:val['rim4.form']=units(form,'form')
-        if reset_lashes:look=None
-        if lashes is not None:
-            if type(lashes)is not dict:raise ValueError('请传入睫毛参数字典。')
-            look=schema.lash_guide({**(look or {}),**lashes})
         if target is not None:
             from .rim_target import solve
             val=solve(session,stamp,val,side,target)['values']
         raw=session.draft(stamp,val,True);val=raw['values']
         face=raw['xyz']
+        # Build the requested topology before mutating the portrait.
+        if look and 'eyes'in look:
+            from . import lash_form
+            data=lash_form.generate(np.asarray(face).reshape(-1,3),fields13.phys_rings(schema.params()),look)
         if commit:
             if val!=current['values']or look!=current.get('lashGuide'):
                 session.apply(stamp,val,True,lash=look)
@@ -98,5 +108,11 @@ def design(session,stamp,*,preset=None,side='both',edges=None,form=None,target=N
             result=dict(stamp=stamp,preview_only=True,values=val,peak_mm=raw['peak_mm'])
         result.update(preview_only=not commit,form=val.get('rim4.form',0.),eyes=controls(val),
                       boundaries=details(face),lashGuide=look)
+        if look and 'eyes'in look:
+            if commit:data=lash_form.generate(np.asarray(face).reshape(-1,3),fields13.phys_rings(schema.params()),look)
+            result['lashFit']={s:dict(width_mm=d['width'],controls=len(d['nodes']),
+                blades=sum(v['enabled'] for v in look['eyes'][s]['tufts']),
+                triangles=sum(len(p['t']) for p in data['pieces'] if p['eye']==s))
+                for s,d in data['charts'].items()}
         if target is not None:result['target']=target
         return result

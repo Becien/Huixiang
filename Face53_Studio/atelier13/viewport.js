@@ -415,7 +415,14 @@ class View{
  yaw(n){Object.assign(this.o,{yaw:n,pitch:0});this.request()}
  request(){
    if(this.ra)return
-   this.ra=requestAnimationFrame(()=>{this.ra=0;if(this.meshes.Face){this.o.pick=!!this.onpick;this.pick=draw(this.canvas,this.meshes,this.o);this.cb(this.o)}})
+   this.ra=requestAnimationFrame(()=>{
+     this.ra=0;
+     // The separate lash view keeps the face camera but has no face to pick.
+     if(!this.meshes.Face&&!(this.o.frame&&this.meshes.Study_Lashes))return;
+     this.o.pick=!!(this.meshes.Face&&this.onpick);
+     this.pick=draw(this.canvas,this.meshes,this.o);
+     this.cb(this.o)
+   })
  }
 }
 window.HXView={View,draw,frame,normals,heat,cubeProjection,referenceVertices}

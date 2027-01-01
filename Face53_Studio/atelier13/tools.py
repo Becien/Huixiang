@@ -39,7 +39,7 @@ def install(server,session):
         return Image(path=str(portrait.render(stamp,yaw,size,clay,parts,before,trial,socket,frame)))
     @server.tool()
     def huixiang_lash_source(stamp:str)->dict:
-        """Make a separate editable Lashes.blend and a verified receipt for the committed lashGuide. The neutral lashes are quads in exact face space, with a removable fitting reference and no rig. Choose a style with huixiang_rim and commit first. Never changes the character or its current stamp."""
+        """Make a separate editable Lashes.blend and a verified receipt for the committed lashGuide. Studio cuts include editable strips, separate tapered blades, local UVs, sculpt keys and a linked blink test. Classic cuts remain quads. Both use exact face space and removable references, without armature binding. Choose a style with huixiang_rim and commit first. Never changes the character or its current stamp."""
         return portrait.lash_source(stamp)
     @server.tool()
     def huixiang_save(stamp:str,name:str)->dict:
@@ -81,9 +81,9 @@ def install(server,session):
     @server.tool()
     def huixiang_rim(stamp:str,side:Literal['both','left','right']='both',
                       edges:dict[str,Any]|None=None,form:float|None=None,target:dict[str,Any]|None=None,
-                      preset:Literal['classic','sharp','soft']|None=None,lashes:dict[str,Any]|None=None,
+                      preset:Literal['classic','sharp','soft','lash']|None=None,lashes:dict[str,Any]|None=None,
                       reset_lashes:bool=False,commit:bool=False)->dict:
-        """Fit the actual four-edge eye aperture. Left and right refer to the front image. edges is a partial dictionary of top, inner, bottom, outer, each with optional length, curve, angle (-1..1). Preset and form affect both eyes, named edges only affect the indicated side. For an optional metric match on one edge, target accepts edge and one or more of length_mm (projected chord), bow_mm (peak signed height), angle_deg (outward chord angle). Resolved after normalized edits, before mesh checks. Opposite sides use mirrored axes. Actual post-check measurements are returned. Optional lashes has style swept, split, fan or level and weight, length, angle, fan, lower (-1..1). These guide parameters persist with the portrait. Use trial=true in huixiang_preview for the removable 3D guide. Preview never changes state. Commit performs a full native check."""
+        """Fit the actual four-edge eye aperture. Left and right refer to the front image. edges is a partial dictionary of top, inner, bottom, outer, each with optional length, curve, angle (-1..1). Preset and form affect both eyes, named edges only affect the indicated side. For an optional metric match on one edge, target accepts edge and one or more of length_mm (projected chord), bow_mm (peak signed height), angle_deg (outward chord angle). Resolved after normalized edits, before mesh checks. Opposite sides use mirrored axes. Actual post-check measurements are returned. Optional lashes: style from catalog.rim4.lashes.styles and weight, length, angle, fan, lower (-1..1). Style selection alone preserves the socket. Only preset='lash' explicitly replaces both four-edge fields with a matching example. For a studio style, use lashes.edit with a partial per-eye dictionary from catalog.rim4.lashes.studio.profiles, applied to side. An explicit eyes map instead replaces both per-eye snapshots. A tufts list replaces that eye's blades. Screen sides; distances in aperture widths. These guide parameters persist with the portrait. Use trial=true in huixiang_preview for the removable 3D guide. Preview never changes state. Commit performs a full native check."""
         from .rim_design import design
         return design(portrait,stamp,side=side,edges=edges,form=form,target=target,preset=preset,lashes=lashes,reset_lashes=reset_lashes,commit=commit)
     @server.tool()

@@ -5,7 +5,7 @@ import numpy as np
 from face53_cli import common
 from contour12 import solver
 from contour12.session import _normalize
-from . import fields13,paired_field,profile_field,rim_core
+from . import fields13,paired_field,profile_field,rim_core,lash_profiles
 DIR=Path(__file__).resolve().parent
 SCHEMA='huixiang.portrait/1'
 VERSION='13.4'
@@ -47,20 +47,10 @@ def checked(values,keys):
             raise ValueError('滑块必须为 −1 到 1 的有限数值 '+str(k))
         if x!=0:data[k]=float(x)
     return data
-LASH_STYLES={'swept':'细长上挑','split':'双束外翘','fan':'浓睫短扇','level':'平直眼尾'}
-LASH_PARAMS={'weight':'上睫厚度','length':'眼尾长度','angle':'眼尾上翘','fan':'分叉张开','lower':'下睫浓度'}
-def lash_guide(v):
-    if v is None:return None
-    if type(v)is not dict or set(v)-set(LASH_PARAMS)-{'style'}:
-        raise ValueError('请指定一种睫毛款式和已登记的五项参数。')
-    style=v.get('style','split')
-    if type(style)is not str or style not in LASH_STYLES:raise ValueError('请选择可用的睫毛款式。')
-    u={'style':style}
-    for name in LASH_PARAMS:
-        x=v.get(name,0.)
-        if type(x)not in(int,float)or not -1.<=x<=1.:raise ValueError('睫毛数值应当在 −1 至 1 之间。')
-        u[name]=float(x)
-    return u
+# The editor and the production face tool consume the same recipe contract.
+LASH_STYLES=lash_profiles.LASH_STYLES
+LASH_PARAMS=lash_profiles.LASH_PARAMS
+lash_guide=lash_profiles.lash_guide
 def document(ordinary,values,keys,lash=None):
     active=checked(values,keys)
     rim_core.paired(active)

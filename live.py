@@ -72,6 +72,13 @@ def params(status):
     for area,m in [('native',status.get('native',{})),('face',recipe.get('values',{})),('lower',recipe.get('lowerFace',{}).get('values',{})),('lash',recipe.get('lashGuide',{}))]:
         for k,v in m.items():
             if isinstance(v,(float,int,str)):values[(area,k)]=v
+            elif area=='lash' and k=='eyes' and isinstance(v,dict):
+                for eye,config in v.items():
+                    for field,value in config.items():
+                        if field=='tufts':
+                            for i,tuft in enumerate(value):
+                                values[(area,f'{eye}.tufts.{i}')]=','.join(str(tuft[a]) for a in sorted(tuft))
+                        else:values[(area,eye+'.'+field)]=str(value) if isinstance(value,list) else value
     return values
 def delta(old,new):
     a,b=params(old),params(new)
@@ -82,6 +89,9 @@ def primitive(req):
     for area,m in [('native',req.get('native')),('face',req.get('values')),('lash',req.get('lashes'))]:
         if isinstance(m,dict):
             out.extend(dict(zone=area,key=k,after=v)for k,v in m.items()if isinstance(v,(int,float,bool,str)))
+    lash=req.get('lashes')
+    if isinstance(lash,dict) and ('edit' in lash or 'eyes' in lash):
+        out.append(dict(zone='lash',key='眼侧控制点',after=req.get('side','both')))
     if isinstance(req.get('edges'),dict):
         for e,data in req['edges'].items():
             if isinstance(data,dict):out.extend(dict(zone='rim',key=e+'.'+k,after=v)for k,v in data.items()if isinstance(v,(float,int)))
@@ -329,7 +339,7 @@ class Room:
                     html=html.replace('导出 FBX','导出素体').replace('__LOCAL_TOKEN__',room.ui)
                     return self.send(200,html.encode(),'text/html; charset=utf-8')
                 name=x.path[1:]
-                if name in ('viewport_uv.json','portrait.js','lower.js','orbit.js','viewport.js','portrait.css','lower.css','rim_dials.js'):
+                if name in ('viewport_uv.json','portrait.js','lower.js','orbit.js','viewport.js','portrait.css','lower.css','rim_dials.js','lash_studio.js'):
                     loc=EDITOR/name
                 elif name in ('live.js','live.css','portrait-hook.js'):loc=HERE/name
                 else:return self.send(404,{'error':'Not found'})

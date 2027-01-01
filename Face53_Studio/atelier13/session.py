@@ -13,6 +13,7 @@ def stamp():
     rig_stamp=selected()+':'+manifest()['rigData_sha256']
     native=schema.DIR.parent/'native53'
     hashes=''.join(solver.sha(path) for path in [schema.DIR/'engine.py',schema.DIR/'schema.py',schema.DIR/'worker.py',
+                    schema.DIR/'lash_profiles.py',schema.DIR/'lash_form.py',schema.DIR/'trial_parts.py',
                     native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'chest_pose.py',native/'chest_width.py',native/'chest_weights.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
     return hashlib.sha256((rig_stamp+lower_core.identity()+hashes).encode('ascii')).hexdigest()
 def signature(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
@@ -214,7 +215,7 @@ class Portrait(Workshop):
             if not dest.is_file():raise ValueError('没有产生预览文件。')
             return dest
     def lash_source(self,stamp):
-        """Save an editable, separate neutral lash study without touching the face."""
+        """Save editable lash geometry and verified motion controls without modifying the base."""
         with self.lock:
             c=self._live(stamp)
             stage=c['stage'];self._check(stage)
@@ -242,7 +243,8 @@ class Portrait(Workshop):
                 raise ValueError('睫片回读记录不符，请重新载入面部。')
             return dict(stamp=stamp,folder=str(out),file=str(target),lashGuide=copy.deepcopy(settings),
                 vertices=result['vertices'],quads=result['quads'],verified=True,file_sha=result['file_sha'],
-                face_sha=result['face_sha'],rigged=False,items=['Lashes.blend','lashes.json'])
+                face_sha=result['face_sha'],rigged=False,items=['Lashes.blend','lashes.json'],
+                **{k:result[k] for k in ('studio','triangles','triEquivalent','blinkTested','localUV') if k in result})
     def export(self,stamp,name=None):
         from .named_export import checkname,workspace,install,default_root,native_card
         with self.lock:

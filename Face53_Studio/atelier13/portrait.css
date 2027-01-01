@@ -175,3 +175,35 @@ body[data-editor=body] #disp [data-mode=live]{display:block}
 
 /* Shading and geometry are asynchronous: never label a temporary clay frame as shaded. */
 #orbit.hx-view-pending #face,#orbit.hx-view-pending .hxShadeLayer{visibility:hidden}
+/* The measured, rim-relative lash editor shares the face panel's typography. */
+#lashLooks,#lashOld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#lashLooks button,#lashOld button{font-size:12px;line-height:1.35;padding:5px 1px;background:#fbf9fc;border:1px solid #e3dce7;border-radius:8px;min-width:0;white-space:normal}
+#lashLooks button svg,#lashOld button svg{width:100%;height:25px;display:block}
+#lashOld button[aria-pressed=true],#lashLooks button[aria-pressed=true]{background:#ede5f6;border-color:#926da2;color:#53335f;font-weight:650}
+#lashClassic summary{cursor:pointer;color:#556f68;font-size:12px;margin:6px 0}
+#lashStudio{margin-top:7px}
+#lashStudio .lsPreview{border-radius:10px;border:1px solid #dadfe2;background:#f3f5f4;padding:9px}
+#lashStudio .lsHead,#lashStudio .lsTools{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;color:#41645e}
+#lashPlot{width:100%;display:block;max-height:212px;touch-action:none;user-select:none}
+#lashPlot [data-control]{cursor:grab}
+#lashPlot:active [data-control]{cursor:grabbing}
+#lashEyeTitle{font-variant-numeric:tabular-nums}
+#lashHint,#lashStudio p.lsUnits{font-size:11px;line-height:1.5;color:#526663}
+#lashStudio .lsTools{padding:7px 0}
+#lashStudio hr{border:0;border-top:1px solid #dce2e1;margin:8px 0 10px}
+#lashStudio .lsList{display:flex;flex-wrap:wrap;gap:4px;padding-block:7px}
+#lashStudio .lsAdd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#lashStudio .lsList button,#lashStudio .lsAdd button{font-size:11px;padding:5px 7px;border:1px solid #d7dfdc;border-radius:6px;background:#f6f8f7;color:#2a4a45}
+#lashStudio .lsList button[aria-pressed=true]{color:#884b22;background:#fff0de;border-color:#dba577}
+#lashStudio .lsCheck,#lashStudio .lsHead label{display:flex;align-items:center;gap:4px;font-size:12px;color:#334d49;cursor:pointer}
+#lashStudio input[type=checkbox]{accent-color:#145c4f}
+#lashStudio .dial{grid-template-columns:57px minmax(25px,1fr) 62px 18px;gap:5px}
+#lashStudio .dial b{font-size:12px}
+#lashStudio .lsActive b{color:#007c68;font-weight:600}
+#lashRemove{float:right;color:#98583f}
+#lashStudio #lashSections button,#lashStudio #lashSides button{font-size:12px}
+#lashMotion{display:grid;grid-template-columns:65px 1fr 38px;align-items:center;gap:6px;margin:10px 2px;color:#445e58;font-size:12px}
+#lashMotion input[type=range]{accent-color:#42695c}
+#lashStudio .lsInspect{margin:7px 1px 9px}
+#lashStudio .lsInspect label{font-size:12px;cursor:pointer}
+#rimInk .lsFiles{display:flex;justify-content:space-between;gap:8px;margin:8px 0 10px;padding-bottom:8px;border-bottom:1px solid #dee6e1}

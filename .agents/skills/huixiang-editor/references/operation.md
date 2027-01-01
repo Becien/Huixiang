@@ -27,6 +27,7 @@
 
 - 本版输出 `Human89_Character.blend`，无旧文件名别名。`Akagi_Combined.fbx` 是整身；`Akagi_Base.fbx` 与 `Akagi_FaceParts.fbx` 是拆分方案，不要双重导入。分开的面部件为静态件，试戴不会替换原装。导出中立形体保留骨架和真实蒙皮，造型已烘焙；未绑定形态动画、未验证游戏物理/表情或Unity效果。若有游戏侧工作需求要单独做验收。
 - 同一 fitId 的 Character.json / export.json / geometry.json / Portrait.hx.json / Contour.report.json 一起读。按 rigProfile=human89、rigSchema、89个实际骨名及父链、rigData_sha256 核对 manifest，再重新打开 .blend / 重新导入 FBX 检查实际骨、权重及几何。产物内不应存在旧兼容字段 runtimeDrive 或 legacyBoneCount；不能只改文件名或信控制面板的描述。后续驱动骨必须在游戏侧另行建立与验证。
+- 回归颈部与法线时，将 `BLENDER_BIN` 设为 Blender 可执行文件，在绘相仓库运行 `python -B tools/test_export_normals.py`。测试在临时目录导出默认体型，重新打开 Blender 工程，对照颈部以外的逐面角法线、两套 UV、权重和骨架，再导入两份含身体的 FBX。求解原网格的位置记录在 `huixiang_work_cage_positions`，导出后的实际位置记录在 `huixiang_positions`，颈部处理范围以 `huixiang_final_surface` 为准。未知索引属性仍须中断导出。
 - 白模和线框检查拓扑，着色检查材质，去件时看裸眼眶，试戴只作为眼部轮廓参考。用同姿势、同相机/焦距/分辨率/尺度/配色，至少正/斜/侧，处理背部或枕骨再加背面；原图缺的视角标为推定。热图是相对普通基座的位移，不直接代表好坏。
 - 高级提交看 cold_read、added 新增接触、精度、rim_max_mm、耳根误差、应变/法向、覆盖、拓扑/UV/权重/骨架不变；不能把“没有新增交叉”说成原模型所有接触都为0。保眼检查同一底脸下眼眶、眼片、眉睫、耳、颈口、Body 的哈希/逐点相等，不只比较截图。体型端点除几何外，看实际受影响骨、关节位置、局部圈权、蒙皮归一与最多4槽；以实测毫米/角度收尾。
 - 不混为一谈：①字典接受了字段；②单轴在基座上产生预测响应；③组合精确提交且复开；④FBX冷重导/动画探针；⑤角色审美与Unity真实运行。下游没有做就如实写没有做。

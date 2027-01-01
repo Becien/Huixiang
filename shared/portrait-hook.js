@@ -4,12 +4,12 @@
  function focus(items){
    for(const e of document.querySelectorAll('.hx-pulse'))e.classList.remove('hx-pulse');
    if(!items.length||!state?.ready)return;
-   const q=items.find(x=>x.zone==='native')||items[0];
+   const q=items.find(x=>x.zone==='native')||items.find(x=>x.zone==='lash')||items[0];
    const spec=q.zone==='native'&&state.nativeControls.find(c=>c.id===q.key);
    const which=spec?(belongsBody(spec)||colorBody(spec)?'body':'face'):'face';
    const pane=spec?(colorBody(spec)?'bodyColor':belongsBody(spec)?'body':spec.tab==='色彩'?'faceColor':'nativeFace'):'all';
    if(editor!==which)setEditor(which);
-   if(q.zone==='rim'||q.zone==='lash'){rimWidget.useTab();return;}
+   if(q.zone==='rim'||q.zone==='lash'){rimWidget.useTab(q.zone==='lash'?'ink':'shape');return;}
    if(tab!==pane)selectTab(pane);
    const row=[...document.querySelectorAll('[data-field]')].find(el=>el.dataset.field===q.key);
    if(row){row.classList.add('hx-pulse');$('items').scrollTop+=row.getBoundingClientRect().top-$('items').getBoundingClientRect().top-36;}

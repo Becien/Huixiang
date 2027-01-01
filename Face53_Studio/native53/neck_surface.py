@@ -88,10 +88,21 @@ def materialize(face):
     # closed if somebody tries to edit this output as a canonical solver cage.
     rest=m.attributes.get('.face53_rest_v1')
     old_rest=None if rest is None else _coords(rest.data,'vector')
-    if any(a.name not in {'position','.face53_rest_v1','.select_vert','.edge_verts',
-                          '.select_edge','sharp_edge','material_index','.select_poly',
-                          '.corner_vert','.corner_edge',*source_uv} for a in m.attributes):
-        raise ValueError('Neck: unknown indexed mesh attribute; cannot silently discard it')
+    known={'position','.face53_rest_v1','.select_vert','.edge_verts','.select_edge',
+           'sharp_edge','material_index','.select_poly','.corner_vert','.corner_edge',*source_uv}
+    # Blender 5.3 exposes the encoded split normals as a mesh attribute. The
+    # integer pair is relative to the original smooth fan, so transfer the
+    # decoded vectors above by loop provenance, never copy the raw pair.
+    custom=m.attributes.get('custom_normal')
+    if custom is not None:
+        if (custom.domain!='CORNER' or custom.data_type!='INT16_2D' or not m.has_custom_normals
+                or len(custom.data)!=len(m.loops) or len(normals)!=len(m.loops)
+                or not np.isfinite(normals).all()):
+            raise ValueError('Neck: invalid custom normal layout or values')
+        known.add('custom_normal')
+    unknown=sorted(a.name for a in m.attributes if a.name not in known)
+    if unknown:
+        raise ValueError('Neck: unknown indexed mesh attribute; cannot silently discard it: '+', '.join(unknown))
 
     # Each loop has an explicit old loop owner. This is exact corner copy,
     # not UV lookup from neighbouring geometry.
@@ -153,6 +164,8 @@ def materialize(face):
         n[np.isin(loop_vertices,near)]=0.
         derived.normals_split_custom_set(n.tolist())
         derived.update()
+        if custom is not None and not derived.has_custom_normals:
+            raise ValueError('Neck: derived mesh lost custom normals')
         actual,lt,parent_new=_triangles(derived)
         if not np.array_equal(actual,new_t):
             raise ValueError('Neck: actual triangulation differs after attribute binding')

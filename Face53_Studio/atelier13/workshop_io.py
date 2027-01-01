@@ -14,7 +14,7 @@ FIELDS={
  'huixiang_preview':{'stamp','yaw','size','clay','parts','before','trial','socket','frame'},
  'hx_render':{'stamp','yaw','size','clay','parts','before','trial','socket'},
  'hx_export':{'stamp','purpose','name'},
- 'hx_trial':{'stamp','before','values','lashes'},
+ 'hx_trial':{'stamp','before','values','lashes','closure','checkLashes'},
  'hx_finish':{'stamp','mode','commit'}
 }
 def validate(name,args):
@@ -26,7 +26,7 @@ def validate(name,args):
         checkname(args['name'])
     if type(args.get('stamp'))!=str or not args['stamp']:
         raise ValueError('请使用当前提交标记。')
-    for key in ('commit','replace','include_mesh','trial','before','parts','clay','socket','reset_lashes'):
+    for key in ('commit','replace','include_mesh','trial','before','parts','clay','socket','reset_lashes','checkLashes'):
         if key in args and type(args[key])is not bool:
             raise ValueError(key+' 仅接受 JSON 布尔值。')
     if 'width_mm'in args and args['width_mm']is not None and (type(args['width_mm'])not in (int,float) or not 0.<args['width_mm']<130.):

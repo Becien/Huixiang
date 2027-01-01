@@ -46,7 +46,7 @@ def source(stage):
         from atelier13.lower_core import verified_support
         underlying=verified_support(np.load(stage/'eye_support.npy',allow_pickle=False),doc['lowerFace']['anchor'])
     parts = trial_parts.generate(underlying, fields13.phys_rings(params), lash=guide)
-    return face, tri, guide, face_sha, parts
+    return face, tri, guide, face_sha, parts, underlying
 
 
 def components(quads, count):
@@ -145,18 +145,18 @@ def pigment(name):
     return mat
 
 
-def build(meshes, guide, face_sha):
+def build(meshes, guide, face_sha, ink=INK, notes=NOTES, refnote=REFERENCE):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.name = '绘相 · ' + schema.LASH_STYLES[guide['style']]
-    scene['说明'], scene['参考'] = NOTES, REFERENCE
+    scene['说明'], scene['参考'] = notes, refnote
     scene['face_sha'] = face_sha
     scene['lashGuide'] = json.dumps(guide, sort_keys=True)
     scene.unit_settings.system = 'METRIC'
     scene.unit_settings.scale_length = 1.
     scene.unit_settings.length_unit = 'MILLIMETERS'
     scene.view_settings.view_transform = 'Standard'
-    for label in (INK, REF):
+    for label in (ink, REF):
         collection = bpy.data.collections.new(label)
         scene.collection.children.link(collection)
         mat = pigment(label)
@@ -166,7 +166,7 @@ def build(meshes, guide, face_sha):
             check(np.isfinite(xyz).all() and colors.shape == xyz.shape and np.isfinite(colors).all(),
                   '睫片或参考顶点数据异常。')
             mesh = bpy.data.meshes.new(name)
-            mesh.from_pydata((xyz * .001).tolist(), [], polys.tolist())
+            mesh.from_pydata((xyz * .001).tolist(), [], polys.tolist() if isinstance(polys,np.ndarray) else polys)
             mesh.update()
             attr = mesh.color_attributes.new(name=TINT, type='FLOAT_COLOR', domain='POINT')
             attr.data.foreach_set('color', rgba(colors).ravel())
@@ -178,7 +178,7 @@ def build(meshes, guide, face_sha):
     bpy.context.view_layer.update()
     bpy.context.view_layer.objects.active = bpy.data.objects['上睫.R']
     # Orthographic front at the actual eye height. Keep edit overlays usable.
-    xyz = np.vstack([v for group, _, v, *_ in meshes if group == INK]) * .001
+    xyz = np.vstack([v for group, _, v, *_ in meshes if group == ink]) * .001
     center = (xyz.max(axis=0) + xyz.min(axis=0)) * .5
     for area in bpy.context.screen.areas:
         if area.type != 'VIEW_3D':
@@ -237,21 +237,42 @@ def verify(meshes, guide, face_sha):
 def main(stage, dest):
     check(bpy.app.background, '仅用于独立后台进程。')
     check(not dest.exists(), '目标目录已存在。')
-    face, tri, guide, face_sha, parts = source(stage)
-    meshes = list(geometry(face, tri, parts))
-    build(meshes, guide, face_sha)
+    face, tri, guide, face_sha, parts, support = source(stage)
+    studio='eyes' in guide
+    if studio:
+        from atelier13 import lash_export as ex
+        packets=ex.packets(support,guide)
+        meshes=[]
+        for name,items in ((ex.ART,packets['pieces']),(REF,packets['covers'])):
+            for p in items:meshes.append((name,p['name'],p['v'],p['polys'],p['rgb'],p['zones']))
+        meshes.append((REF,'参考 · 脸壳',face,tri,complexion(face,tri),{}))
+        for key,label in (('Eyes','眼面'),('Brows','眉'),('Crease','睑褶')):
+            m=parts[key]
+            meshes.append((REF,'参考 · '+label,m['v'],m['t'],m['rgb'],{}))
+        check(np.array_equal(packets['v'],parts['Lashes']['v']) and
+              np.array_equal(packets['t'],parts['Lashes']['t']),'预览和源件不一致')
+        build(meshes,guide,face_sha,ex.ART,ex.NOTE,ex.REFNOTE)
+        ex.edit_addons(packets)
+    else:
+        meshes = list(geometry(face, tri, parts))
+        build(meshes, guide, face_sha)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix='.lash-') as folder:
         target = Path(folder) / 'Lashes.blend'
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=str(target), compress=True)
         bpy.ops.wm.open_mainfile(filepath=str(target), load_ui=True, use_scripts=False)
-        counts = verify(meshes, guide, face_sha)
+        counts = (ex.verify(packets,meshes,guide,face_sha,rgba) if studio else verify(meshes, guide, face_sha))
         record = dict(verified=True, face_sha=face_sha, file_sha=schema.solver.sha(target),
                       style=guide['style'], lashGuide=guide, style_name=schema.LASH_STYLES[guide['style']],
                       objects=counts, vertices=sum(c['vertices'] for c in counts.values()),
                       quads=sum(c['quads'] for c in counts.values()), notes=NOTES,
                       references=REFERENCE, units='m', collection=INK, reference_collection=REF)
+        if studio:
+            record.update(collection=ex.ART,notes=ex.NOTE,references=ex.REFNOTE,
+                          triangles=sum(c['triangles'] for c in counts.values()),
+                          triEquivalent=sum(c['triEquivalent'] for c in counts.values()),
+                          blinkTested=True,studio=True,localUV='LashLocal')
         (target.parent / 'lashes.json').write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding='utf8')
         check(not dest.exists(), '目标目录已存在。')
         target.parent.rename(dest)

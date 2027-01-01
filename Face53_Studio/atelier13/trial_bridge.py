@@ -2,11 +2,14 @@
 No input files, Blender state or persistent geometry are accepted from callers."""
 import numpy as np
 from . import fields13,schema
-def fitting(v,lash=None):
+def fitting(v,lash=None,*,charts=None,closure=0.):
     from . import trial_parts
     v=np.array(v,float,copy=True).reshape(-1,3)
     if v.shape!=(1351,3)or not np.isfinite(v).all():raise ValueError('当前头部数据不符合绘相面部索引。')
-    guides=trial_parts.generate(v,fields13.phys_rings(schema.params()),lash=schema.lash_guide(lash))
+    if type(closure) not in (int,float) or not 0.<=closure<=1.:
+        raise ValueError('合睑预览必须在 0 到 1 之间。')
+    guides=trial_parts.generate(v,fields13.phys_rings(schema.params()),lash=schema.lash_guide(lash),closure=closure)
+    if charts is not None:charts.update(guides['Lashes'].get('charts',{}))
     if not guides:raise ValueError('未能生成试戴件。')
     out={}
     for name,g in guides.items():
@@ -27,8 +30,14 @@ def for_web(session,request):
             points=session.draft(stamp,request['values'])['xyz']
         else:points=c.get('anchor',c['stage'])['mesh']['Face']
         guide=(c['seed']['recipe'].get('lashGuide')if request.get('before') else request.get('lashes',c['stage']['recipe'].get('lashGuide')))
-        items=fitting(points,guide)
-        return dict(stamp=stamp,parts={name:dict(v=a.round(4).ravel().tolist(),t=t.ravel().tolist(),
+        if request.get('checkLashes'):
+            style=schema.lash_guide(guide)
+            if not style:raise ValueError('缺少可试配的睫型。')
+            fitting(points,style)
+            return dict(stamp=stamp,lashGuide=style)
+        charts={}
+        items=fitting(points,guide,charts=charts,closure=0. if request.get('before') else request.get('closure',0.))
+        return dict(stamp=stamp,**({'lashChart':charts} if charts else {}),parts={name:dict(v=a.round(4).ravel().tolist(),t=t.ravel().tolist(),
                     color=np.rint(rgb).astype('u1').ravel().tolist())for name,(a,t,rgb)in items.items()})
 def for_blender(points,lash=None):
     import bpy
