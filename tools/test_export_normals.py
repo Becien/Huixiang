@@ -61,6 +61,10 @@ def inspect(cage,folder):
     check(src.data==m and m.attributes.get('unexpected_fixture') is not None,'source data changed')
 
     obj=open_blend(folder/'Human89_Character.blend');m=obj.data
+    labels=json.loads((folder/'export.json').read_text('utf8'))
+    check((labels['format'],labels['rig'])==('Human89 v3','Human89Rig'),'wrong public rig label')
+    arm=obj.find_armature()
+    check(arm.name==arm.data.name=='Human89Rig','wrong display names on exported rig')
     actual,loops,_=ns._triangles(m)
     check(np.array_equal(actual,tri),'derived triangle index mismatch')
     check(groups==[g.name for g in obj.vertex_groups] and ns._weights(obj)==weights,'skin weights changed')
@@ -78,6 +82,7 @@ def inspect(cage,folder):
         bpy.ops.import_scene.fbx(filepath=str(folder/filename),use_custom_normals=True)
         rig,=[o for o in bpy.context.scene.objects if o.type=='ARMATURE']
         check(rig_profile.identify(rig)=='human89','FBX rig changed')
+        check(rig.name=='Human89Rig','FBX armature node retained a donor name: '+rig.name)
         face=bpy.context.scene.objects['Face']
         check(face.data.has_custom_normals,'FBX lost custom normals')
         check([l.vertex_index for l in face.data.loops]==source_ids,'FBX loop order differs')

@@ -36,6 +36,13 @@ def packets(face,guide):
             for src,new in zip(base[part],result[part],strict=True):
                 check(src['name']==new['name'] and src['polys']==new['polys'],'合睑时拓扑发生变化')
                 src['keys'][label]=new['v']
+    for label,axis,value in (('弧高增加','arch',.04),('弧高降低','arch',-.04),
+                             ('覆盖增加','seat',.035),('覆盖减少','seat',-.015)):
+        settings={**guide,'eyes':{k:{**v,axis:value} for k,v in guide['eyes'].items()}}
+        result=_packet(face,settings)
+        for src,new in zip(base['pieces'],result['pieces'],strict=True):
+            check(src['polys']==new['polys'],'调内缘时拓扑发生变化')
+            if np.max(abs(src['v']-new['v']))>1.e-5:src['keys'][label]=new['v']
     for name,key,target in (('细线','weight',-1.),('加厚','weight',1.),
                             ('提尾','angle',1.),('延长','length',1.),
                             ('开扇','fan',1.),('轻下睫','lower',-1.)):

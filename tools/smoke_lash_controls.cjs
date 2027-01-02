@@ -57,6 +57,17 @@ async function main(){
    await blink(.5);await shot('half');await blink(1);await shot('closed');
    await blink(0);assert.deepEqual(await get(),before);
    await click('#lashSides [data-eye=right]');
+   for(const [field,pixels] of [['arch',-4],['seat',3]]){
+      const original=await get();
+      await wait(()=>!guideQueue&&!busy);
+      await drag('[data-control="'+field+'"]',0,pixels);
+      const edited=await get();
+      assert.deepEqual(edited.eyes.left,original.eyes.left);
+      assert.notEqual(edited.eyes.right[field],original.eyes.right[field]);
+      await click('#undo');
+      assert.deepEqual((await get()).eyes,original.eyes);
+   }
+   await wait(()=>!guideQueue&&!busy);
    await drag('[data-control="wing"]',-12,-8);
    const after=await get();assert.deepEqual(before.eyes.left,after.eyes.left);
    assert.notEqual(before.eyes.right.wingX,after.eyes.right.wingX);

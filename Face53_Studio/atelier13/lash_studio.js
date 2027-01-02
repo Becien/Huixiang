@@ -112,6 +112,8 @@ function makeLashStudio(read, catalog, change){
     fields.replaceChildren();buttons=[];
     const d=cfg(),c=catalog(),l=c.limits;
     if(section==='upper'){
+       row('内缘弧高','arch',l.arch,'沿内缘中部抬高或压低，保留眼头和尾钩。');
+       row('眼内覆盖','seat',l.seat,'正值沿局部法线向眼孔内移动。只移动睫带，不改变皮肤眼眶。');
        ['近内角','内段','中央','外段','近眼尾'].forEach((name,i)=>row(name,'upper.'+i,l.upper));
        for(const [name,k] of [['眼头延伸','toe'],['翼尖外展','wingX'],['翼尖高低','wingZ'],['转折位置','pivot'],['尾钩长度','hook'],['脊线前凸','relief']])row(name,k,l[k]);
     }else if(section==='lower'){
@@ -182,7 +184,7 @@ function makeLashStudio(read, catalog, change){
        const id=node.id;
        if(section==='tufts'? !id.startsWith('tufts.'+index+'.'):
           section==='lower'? !(id.startsWith('lower.')||['start','end'].includes(id)):
-          !(id.startsWith('upper.')||['wing','hook','toe'].includes(id)))continue;
+          !(id.startsWith('upper.')||['wing','hook','toe','arch','seat'].includes(id)))continue;
        if(node.origin)path([node.origin,node.pos],'none','#cb8452',true);
        const [x,y]=map(node.pos);
        const h=chartNode('g',{'data-control':id,'aria-label':id});
@@ -266,7 +268,7 @@ function makeLashStudio(read, catalog, change){
     $all('#lashSections button').forEach(b=>mark(b,b.dataset.section===section));
     $('lashMirror').disabled=scope==='both';
     $('lashEyeTitle').textContent=({both:'双眼联调 · 图示右眼',left:'画面左眼',right:'画面右眼'})[scope]+(charts?.[side()]?' · '+charts[side()].width.toFixed(1)+' mm':'');
-    $('lashHint').textContent=({upper:'拖动绿点修轮廓，橙点改翼尖。虚线为贴眼边。',lower:'拖两端改覆盖，拖中间三点改粗细。',tufts:'点选副睫，绿点移根部，橙点拉梢端。'})[section];
+    $('lashHint').textContent=({upper:'虚线为内缘。中央点调弧高，靠外点调覆盖，橙点改翼尖。',lower:'拖两端改覆盖，拖中间三点改粗细。',tufts:'点选副睫，绿点移根部，橙点拉梢端。'})[section];
     $('lashOnly').disabled=$('lashIsolate').checked;
     $('lashWire').textContent=mode==='wire'?'切回着色':'看睫片线框';
     if($('lashBlink').valueAsNumber>0)$('lashHint').textContent='合睑 '+Math.round($('lashBlink').valueAsNumber*100)+'% · 仅预览，点图恢复睁眼。';
@@ -276,7 +278,7 @@ function makeLashStudio(read, catalog, change){
  $all('#lashSides button').forEach(b=>b.onclick=()=>{scope=b.dataset.eye;focus='';sync()});
  $all('#lashSections button').forEach(b=>b.onclick=()=>{section=b.dataset.section;focus='';sync()});
  $('lashResetPart').onclick=()=>{
-    const names=section==='upper'?['upper','toe','wingX','wingZ','pivot','hook','relief']:section==='lower'?['lower','showLower','start','end']:['tufts'];
+    const names=section==='upper'?['upper','arch','seat','toe','wingX','wingZ','pivot','hook','relief']:section==='lower'?['lower','showLower','start','end']:['tufts'];
     const defaults=catalog().profiles[read().style];
     commit(d=>{for(const k of names)d[k]=copy(defaults[k])},true,true)
  };

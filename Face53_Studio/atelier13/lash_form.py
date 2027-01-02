@@ -1,7 +1,7 @@
-"""Rim-driven lash geometry in mm. No character geometry or sampled silhouettes.
+"""Independent lash contours fitted to the 3D socket in mm.
 
-A pair is built in temple-local coordinates. The root rails are sampled on the
-real physical opening. The 3D crest, wing, inner taper and the separate spikes
+A pair is built in temple-local coordinates. A smooth inner stroke is fitted
+to the real opening. The 3D crest, wing, inner taper and the separate spikes
 have persistent, editable vertex order. The same packets feed WebGL and Blender.
 """
 import numpy as np
@@ -87,11 +87,50 @@ def stable_rail(line,ray,r,lower=False):
         r=np.minimum(r,.94*limit)
     return ray,r
 
+def cubic(a,b,c,d,t):
+    u=t[:,None];v=1.-u
+    return v**3*a+3*u*v*v*b+3*v*u*u*c+u**3*d
+
+def fair_edge(line,w,span):
+    """Smooth by distance, not vertex index. Use reflected end samples so
+    fingertips and short hooks do not contract toward the centre.
+    """
+    arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]
+    s=np.r_[-arc[:0:-1],arc,2*arc[-1]-arc[-2::-1]]
+    x=np.vstack([2*line[0]-line[:0:-1],line,2*line[-1]-line[-2::-1]])
+    grid=arc[:,None]+w*span*np.linspace(-1.,1.,13)
+    kernel=np.exp(-.5*(np.arange(-6,7)/2.5)**2)
+    return np.einsum('ijk,j->ik',interp(grid,s,x),kernel/kernel.sum())
+
+def inner_stroke(line,w,profile,phase=0.):
+    """Make a separate ink line through the upper aperture's broad bends.
+    Seat is measured inward along the local normal. Arch is a crown-height
+    correction in the front plane. Both release as the eyelid makes contact.
+    """
+    u=UP
+    q=fair_edge(line,w,.145)
+    n=tangent_normal(q)
+    bell=np.sin(np.pi*np.clip((u+.15)/1.22,0.,1.))**2
+    fade=np.clip((u+.15)/.30,0.,1.)*np.clip((1.25-u)/.35,0.,1.)
+    fade=fade*fade*(3.-2.*fade)
+    q-=n*(w*(.005+profile['seat'])*(1.-phase)*fade)[:,None]
+    q[:,1]+=w*profile['arch']*(1.-phase)*bell
+    # A single cubic lead-in replaces the canthus kink. Align to the
+    # interior tangent and keep the onset on the same side of the chord.
+    end=8
+    a,b=q[0],q[end]
+    tangent=nz(q[end+1]-q[end-1])
+    direction=nz(b-a)
+    sweep=np.arctan2(cross2(tangent,direction),direction@tangent)
+    angle=np.arctan2(*direction[::-1])+np.clip(sweep*.82,-.32,.47)
+    angle=np.clip(angle,-.58,1.42)
+    lead=np.array([np.cos(angle),np.sin(angle)])
+    reach=np.linalg.norm(b-a)
+    q[:end+1]=cubic(a,a+lead*reach*.35,b-tangent*reach*.34,b,np.linspace(0.,1.,end+1))
+    return q
+
 def blade(root,outer,n,k,join,w,pivot):
-    """Design in silhouette, then bound the two rails against the physical opening."""
-    def cubic(a,b,c,d,t):
-        u=t[:,None];v=1.-u
-        return v**3*a+3*u*v*v*b+3*v*u*u*c+u**3*d
+    """Design the outline, then guard every quad against projected folding."""
     tip=outer[join].copy()
     shoulder=outer[k:join].copy()
     # Feather inward in one continuous stroke across the steep inner canthus.
@@ -100,7 +139,8 @@ def blade(root,outer,n,k,join,w,pivot):
     begin=outer[0]
     tangent=nz(outer[end+1]-outer[end-1])
     run=np.linalg.norm(p-begin)
-    outer[:end+1]=cubic(begin,begin+run*np.array([.10,.34]),p-.37*run*tangent,p,np.linspace(0.,1.,end+1))
+    outward=nz(root[1]-root[0])+.33*n[1]
+    outer[:end+1]=cubic(begin,begin+run*.34*nz(outward),p-.37*run*tangent,p,np.linspace(0.,1.,end+1))
     # The top rail retains its rising tangent at the shoulder, contrary
     # to a linear wide flag. The returning edge turns back early.
     start=outer[k]
@@ -121,8 +161,9 @@ def blade(root,outer,n,k,join,w,pivot):
         v=.25*(outer[:-2]+2.*outer[1:-1]+outer[2:])
         v[join-1]=tip
         outer[1:-1]=v
-    # Drooped styles follow the turn of the actual canthus before the tip.
-    outer[k:join]+=(shoulder-outer[k:join])*pivot**2
+    # Keep a rounded shoulder even on the lowest pivot. The tip is the
+    # only intentionally sharp station. No one-point spur before the tip.
+    outer[k:join]+=(shoulder-outer[k:join])*.34*pivot**2
     vec=outer-root
     size=np.linalg.norm(vec,axis=1)
     ray=nz(vec)
@@ -222,7 +263,11 @@ class Eye:
         # the shut lid. A simple global scale would collapse the blades.
         x=np.where(u<0.,d['toe']*u/.15,np.where(u<=1.,.875*u,.875+.125*h))
         closed=self.shut(x)[:,[0,2]]
-        closed[u<0.,1]+=x[u<0.]*w*.18
+        # Continue the closed tangent through the toe. Using a rising toe on
+        # a now-descending contact line produces a new corner during blinking.
+        closed[u<0.,1]+=x[u<0.]*w*((closed[4,1]-closed[3,1])/(closed[4,0]-closed[3,0])
+                                    -(self.q[14,2]-self.q[0,2])/w)
+        closed=inner_stroke(closed,w,d,1.)
         a=tangent_normal(closed)
         angle=np.arctan2(a[:,1],a[:,0])
         tip=np.clip(.49+g['angle']*.16+.74*d['wingZ'],.46,.74)
@@ -234,7 +279,9 @@ class Eye:
         radius[:5]=np.linspace(0.,max(.018*w,radius[4]),5)
         reach=w*(.105+d['wingX']*(1.+.32*g['length'])*.75)
         radius[at:join+1]=radius[at]+(reach-radius[at])*np.linspace(0.,1.,join-at+1)**2
-        radius[join:]=reach*(1.-h[join:])**1.72
+        # The closing margin still advances on its last segment. A power
+        # taper with zero final slope doubles back just before contact.
+        radius[join:]=reach*(1.-h[join:])
         ray,radius=stable_rail(closed,ray,radius)
         t=self.closure
         moving=root+(closed-root)*t
@@ -305,10 +352,8 @@ class Eye:
         shift=(u>.80)&(u<=1.)
         raw[shift]=sample((u[shift]-.80)/.20*(.5+.5*pivot),self.q[18:13:-1])
         raw[u>1.]=sample(pivot_u+h[u>1.]*(reach-pivot_u),self.q[16:10:-1])
-        root=raw[:,[0,2]]
+        root=inner_stroke(raw[:,[0,2]],w,d)
         n=tangent_normal(root)
-        # Avoid a bulge where the real inner corner turns into the taper.
-        n[u<=.0]=nz(np.array([-.58,.82]))
         wt=1.+.36*g['weight']
         anchors=np.r_[-.15,0.,H_POINTS,1.,1.5]
         dim=np.r_[0.,min(.055,d['upper'][0]*.72),d['upper'],.079,0.]
@@ -343,7 +388,37 @@ class Eye:
             idx[tail]=10.+5.*(pivot_u+h[tail]*(reach-pivot_u))
             parameter=np.where(idx<=12.,idx/12.,1.+(idx-12.)/14.)
             closed=np.where(u<=1.,.875*u,.875+.125*h)
-            root,outer,raw=self.driver.upper(parameter,closed,root,outer,raw)
+            seated,placed,raw=self.driver.upper(parameter,closed,root,outer,raw)
+            # The production margin supplies the pose and thickness. Refit
+            # the ink after seating so it cannot snap to its polygon edges.
+            root=inner_stroke(seated,w,d,self.closure)
+            delta=placed-seated
+            ray=nz(delta)
+            ray[[0,-1]]=ray[[1,-2]]
+            ray,extent=stable_rail(root,ray,np.linalg.norm(delta,axis=1))
+            outer=root+ray*extent[:,None]
+        # Short, downturned hooks can lose the first returning sections
+        # to the winding guard. Redirect a pinched return as one coherent
+        # taper instead of allowing a second spike beside the wing.
+        seg=np.diff(outer,axis=0)
+        turn=np.diff(np.unwrap(np.arctan2(*seg.T[::-1])))
+        if np.max(abs(turn[join:]))>.78 or abs(turn[join-2])>.78:
+            delta=outer-root
+            ray=nz(delta)
+            ray[[0,-1]]=ray[[1,-2]]
+            lengths=np.linalg.norm(delta,axis=1)
+            back=join-2
+            angle=np.arctan2(*ray[back][::-1])
+            desired=np.arctan2(*ray[join][::-1])
+            end=min(angle,desired)
+            theta=np.linspace(angle,end,join-back+1)
+            ray[back:join+1]=np.stack((np.cos(theta),np.sin(theta)),1)
+            ray[join:]=ray[join]
+            reach=max(lengths[join],lengths[back]*1.22)
+            lengths[back:join+1]=np.linspace(lengths[back],reach,join-back+1)
+            lengths[join:]=reach*(1.-h[join:])
+            ray,extent=stable_rail(root,ray,lengths)
+            outer=root+ray*extent[:,None]
         cover=np.clip(r/(w*.043),0.,1.)[:,None]
         ridge=(.006+cover*(.008+d['relief']*.03)*[.39,1.,.22])
         ridge+=np.exp(-((u-1.)/.116)**2)[:,None]*[0.,.009,.031]*(.55+d['relief'])
@@ -361,6 +436,8 @@ class Eye:
         for i,x in enumerate(H_POINTS):
             j=int(np.argmin(abs(u-x)))
             self.node('upper.'+str(i),outer[j],n[j]*wt)
+        self.node('arch',root[13],[0.,1.])
+        self.node('seat',root[18],-tangent_normal(root)[18])
         self.node('wing',outer[join],origin=self.norm(root[join]))
         self.node('toe',root[0],[-1.,-.12])
         self.node('hook',root[-1],line=self.norm(sample(np.linspace(pivot_u,1.,16),self.q[16:10:-1])[:,[0,2]]))
@@ -374,6 +451,7 @@ class Eye:
             raw=self.driver.lower(stations,self.lx)
             root=raw[:,[0,2]]
         elif self.closure:root=root+(self.shut(stations)[:,[0,2]]-root)*self.closure
+        root=fair_edge(root,w,.065)
         n=-tangent_normal(root);wt=(1.+g['lower']*.81)
         radius=w*wt*widths(u,np.r_[0.,L_POINTS,1.],np.r_[0.,d['lower'],0.])
         n,r=stable_rail(root,n,radius,True)

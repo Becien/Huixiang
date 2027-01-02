@@ -27,6 +27,8 @@ def inspect(folder):
         sc = bpy.context.scene
         rig, = [o for o in sc.objects if o.type == 'ARMATURE']
         check(rig_profile.identify(rig, sc) == 'human89', 'wrong rig')
+        if json.loads((folder/'export.json').read_text('utf8')).get('format')=='Human89 v3':
+            check(rig.name==rig.data.name=='Human89Rig', name+' wrong armature name')
         return sc, rig
 
     def weights(obj):

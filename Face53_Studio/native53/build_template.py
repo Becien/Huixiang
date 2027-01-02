@@ -24,7 +24,8 @@ def clean_to_baked(result):
     for ob in list(bpy.data.objects):
         if ob not in active_objects:bpy.data.objects.remove(ob,do_unlink=True)
     for name,ob in result['objects'].items():ob.name=name
-    result['rig'].name='AkagiRig'
+    from native53.rig_names import label_armature
+    label_armature(result['rig'])
     # For the user/editor preserve raw source indices, original face parts and
     # all 89 canonical groups. Hidden optional parts are present but excluded
     # from current appearance, and skipped from export unless selected.

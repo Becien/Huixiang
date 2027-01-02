@@ -17,6 +17,7 @@ from pathlib import Path
 import hashlib, json, os, tempfile, shutil, subprocess, sys
 if __name__=="__main__":sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from native53.rig_profile import identify,metadata
+from native53.rig_names import ARMATURE,NATIVE_FORMAT,label_armature
 import numpy as np
 import bpy
 
@@ -186,9 +187,9 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
             for n in plan['rigid_parts']:
                 aa,bb=_unity_bounds(actual['meshes'][n]['world'])
                 anchors.append({'slot':n,'parent':'Head','min':aa,'max':bb})
-            meta={**metadata(),'format':'Akagi Human89 v2','producer':'绘相 Human89',
+            meta={**metadata(),'format':NATIVE_FORMAT,'producer':'绘相 Human89',
                   'fitIdAlgorithm':'native89-content-fit-v2 / SHA256 truncated 128 bits; not original Unity Hash128',
-                  'profile':ev['preset']['profile'],'rig':'Akagi_Human89','fitId':fit,'units':'meters',
+                  'profile':ev['preset']['profile'],'rig':ARMATURE,'fitId':fit,'units':'meters',
                   'bodyFile':'Akagi_Base.fbx','facePartsFile':'Akagi_FaceParts.fbx',
                   'boneNames':list(ev['bone_names']),'bones':len(ev['bone_names']),'sourceKeys':275,
                   'bodyMin':bmin,'bodyMax':bmax,'faceMin':fmin,'faceMax':fmax,'anchors':anchors,
@@ -235,7 +236,7 @@ def _worker(folder,combined):
     # node names cannot alter the caller's original objects.
     all_stage=[rig]+list(roles.values())
     for i,o in enumerate(all_stage):o.name=f'__HX89Temp{i}'
-    rig.name='AkagiRig'
+    label_armature(rig)
     for n,o in roles.items():
         o.name=n
         if o.name!=n:raise RuntimeError('Cold source node name collision: '+n)

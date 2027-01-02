@@ -3,6 +3,22 @@
 import hashlib
 import json
 
+# Blender object and Armature datablock have separate namespaces. Neither
+# the donor's object label nor the FBX transport filename is a joint name.
+ARMATURE = 'Human89Rig'
+NATIVE_FORMAT = 'Human89 v3'
+
+
+def label_armature(obj):
+    """Only call for a generated Human89 rig inside an isolated export scene."""
+    if obj.type != 'ARMATURE' or len(obj.data.bones) != 89:
+        raise ValueError('Expected generated Human89 armature')
+    obj.name = ARMATURE
+    obj.data.name = ARMATURE
+    if obj.name != ARMATURE or obj.data.name != ARMATURE:
+        raise ValueError('Generated armature name collision: '+ARMATURE)
+
+
 SCHEMA = 'huixiang.body-rig/3'
 LEGACY = 'huixiang.body-rig/2'
 # The first 53 logical slots include a non-Humanoid scene root. The relative

@@ -12,7 +12,8 @@ SIDES = ('left','right')
 # library cannot change an already saved face.
 LIMITS = dict(upper=[.012,.205], lower=[.003,.048], start=[.07,.55], end=[.48,.95],
               toe=[.022,.19], hook=[.28,1.], relief=[0.,1.],
-              wingX=[.075,.415], wingZ=[-.18,.205], pivot=[0.,1.])
+              wingX=[.075,.415], wingZ=[-.18,.205], pivot=[0.,1.],
+              arch=[-.040,.040], seat=[-.015,.035])
 TUFT = dict(at=[.08,.98], dx=[-.23,.36], dz=[-.19,.285], width=[.009,.120],
             bend=[-.8,.8], lift=[0.,1.])
 KINDS = ('upper','under','lower')
@@ -25,7 +26,7 @@ def _tuft(kind,at,dx,dz,width,bend=0.,lift=.42,section=None):
 
 def _eye(upper,lower,start,end,toe,wingX,wingZ,hook,relief,tufts,pivot=0.,show=True):
     return dict(upper=upper,lower=lower,start=start,end=end,toe=toe,wingX=wingX,wingZ=wingZ,
-                hook=hook,relief=relief,pivot=pivot,showLower=show,tufts=[_tuft(*x) for x in tufts])
+                hook=hook,relief=relief,pivot=pivot,arch=0.,seat=0.,showLower=show,tufts=[_tuft(*x) for x in tufts])
 
 # Prototype families, not character meshes. A rounded crown, a long rising
 # shoulder, a fine low arc and a denser outward fan use the same strip layout.

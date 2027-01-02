@@ -14,7 +14,7 @@ def stamp():
     rig_stamp=selected()+':'+manifest()['rigData_sha256']+':'+fingerprint(manifest()['names'])
     native=schema.DIR.parent/'native53'
     hashes=''.join(solver.sha(path) for path in [schema.DIR/'engine.py',schema.DIR/'schema.py',schema.DIR/'worker.py',
-                    schema.DIR/'lash_profiles.py',schema.DIR/'lash_form.py',schema.DIR/'trial_parts.py',
+                    schema.DIR/'lash_profiles.py',schema.DIR/'lash_form.py',schema.DIR/'trial_parts.py',schema.DIR/'rim_surface.py',
                     native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'open_head.py',native/'rig_names.py',native/'chest_pose.py',native/'chest_width.py',native/'chest_weights.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
     return hashlib.sha256((rig_stamp+lower_core.identity()+hashes).encode('ascii')).hexdigest()
 def signature(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
@@ -79,18 +79,18 @@ class Portrait(Workshop):
         result=dict(blend=dest/'state.blend',path=dest,mesh=arrays,report=report,recipe=recipe)
         self._check(result)
         return result
-    def _stage(self,operation,source,doc,positions=None):
+    def _stage(self,operation,source,doc,positions=None,*,legacy_rim=False):
         self._stamp()
         f=self._id();input_file=f.with_suffix('.json')
         code=solver.sha(source)
-        common.atomic_json(input_file,dict(source_sha=code,recipe=doc,positions=positions))
+        common.atomic_json(input_file,dict(source_sha=code,recipe=doc,positions=positions,legacyRim=legacy_rim))
         self._run(source,'atelier13/worker.py',[operation,input_file,f],timeout=420)
         if solver.sha(source)!=code:raise ValueError('运行期间基座被修改。')
         return self._record(f,doc)
-    def _seed(self,ordinary):
+    def _seed(self,ordinary,*,legacy_rim=False):
         self._stamp()
         ordinary=_normalize(ordinary)
-        ident=signature(ordinary)
+        ident=signature(ordinary)+(':old-rim' if legacy_rim else '')
         if ident in self.cache:
             data=self.cache[ident];self._check(data)
             return data
@@ -101,7 +101,7 @@ class Portrait(Workshop):
         if not bind['indexed_shape_extension_ready'] or bind['native_preset']!=ordinary['native_preset']:
             raise ValueError('该组原生参数没有通过面壳绑定。')
         doc=schema.document(ordinary,{},schema.names())
-        seed=self._stage('seed',dest/'template.blend',doc)
+        seed=self._stage('seed',dest/'template.blend',doc,legacy_rim=legacy_rim)
         seed['keys'],seed['evaluate']=basis(seed)
         if seed['keys']!=seed['report']['keys']:raise ValueError('定型字段错位。')
         self.cache[ident]=seed
@@ -110,13 +110,23 @@ class Portrait(Workshop):
     def _prepare(self,ordinary,values,label,lash=None,layered=None):
         from .finish import trace
         trace(ordinary['native_preset'])
-        seed=self._seed(ordinary)
-        doc=schema.document(ordinary,values,seed['keys'],lash)
-        if doc['values'] or 'lashGuide'in doc:
-            stage=self._stage('shape',seed['blend'],doc,seed['report']['all_positions_sha'])
-        else:stage=seed
-        anchor=stage
+        def rebuild(legacy=False):
+            seed=self._seed(ordinary,legacy_rim=legacy)
+            doc=schema.document(ordinary,values,seed['keys'],lash)
+            if not doc['values'] and 'lashGuide' not in doc:return seed,seed
+            return seed,self._stage('shape',seed['blend'],doc,seed['report']['all_positions_sha'],legacy_rim=legacy)
+        try:seed,anchor=rebuild()
+        except ValueError:
+            # Older locked combinations can be outside the new feasible set.
+            # Only a verified lower-face lock may retry the original solver.
+            if layered is None:raise
+            seed,anchor=rebuild(True)
+        stage=anchor
         if layered is not None:
+            # A pre-constraint protected portrait can only replay on its exact
+            # original anchor. lower_service.build checks the SHA and all locks.
+            if anchor['report']['rimConstrained'] and layered['lowerFace']['anchor']!=anchor['report']['all_positions_sha']['Face']:
+                seed,anchor=rebuild(True)
             stage=lower_service.build(self,anchor,layered)
         self._check(seed);self._check(stage)
         self.current=dict(label=label,seed=seed,stage=stage,anchor=anchor,ordinary=ordinary,pending_fit=False)
@@ -159,6 +169,8 @@ class Portrait(Workshop):
             opts={k:v for k,v in data.items() if k not in values}|updates
             x=np.asarray([opts.get(k,0.) for k in seed['keys']])
             q,_=seed['evaluate'](x)
+            from . import rim_surface
+            q=rim_surface.project(q,fields13.phys_rings(schema.params()))
             base=seed['mesh']['Face']
             if display:
                 from native53.neck_retopo import refit_face

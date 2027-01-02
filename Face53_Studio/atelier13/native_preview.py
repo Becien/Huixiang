@@ -65,6 +65,10 @@ def evaluate(preset,*,details=False):
     out=({n:q*1000. for n,q in parts.items()},pose['height_scale']*pose['head_scale'])
     return (*out,{**pose.get('chest_pose',{'gain':1.,'limited':False}),'skin':s['chest_weights_report']}) if details else out
 
+def _native_rims(parts):
+    from . import schema,fields13,rim_surface
+    return rim_surface.native(parts,fields13.phys_rings(schema.params()))
+
 def _state(portrait,record,stamp):
     from .schema import solver
     cached=getattr(portrait,'_native_preview_cache',None)
@@ -76,6 +80,7 @@ def _state(portrait,record,stamp):
         for n in MESH_NAMES:
             if not np.array_equal(z['t_'+n],source()['meshes'][n]['triangles']):raise ValueError('实时预览拓扑与当前实际网格不符：'+n)
     native,scale=evaluate(record['ordinary']['native_preset'])
+    native=_native_rims(native)
     portrait._native_preview_cache=(stamp,applied,native,scale)
     return applied,native,scale
 
@@ -89,6 +94,7 @@ def preview(portrait,stamp,native,values=None):
     preset=st.preset
     applied,old_native,old_scale=_state(portrait,rec,stamp)
     proposed,scale,chest=evaluate(preset,details=True)
+    proposed=_native_rims(proposed)
     parts={}
     for n in MESH_NAMES:
         # Preserve validated current-stage corrections while changing original
@@ -121,6 +127,9 @@ def preview(portrait,stamp,native,values=None):
         # checks run when applying. Keep the body entirely outside this edit.
         for n,(ii,w) in bindings.items():
             parts[n]+=(offset[ii]*w[:,:,None]).sum(axis=1)
+    # Native and advanced residuals can each be convex yet sum to a local dent.
+    from . import schema,fields13,rim_surface
+    parts['Face']=rim_surface.project(parts['Face'],fields13.phys_rings(schema.params()))
     # Native and advanced residuals above are calculated on the immutable
     # canonical cage; only the final composed surface is refined (once).
     from native53.neck_retopo import refit_face

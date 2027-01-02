@@ -2,6 +2,8 @@
 
 ## 一副骨架，两种索引空间
 
+新导出的 Blender 骨架对象与骨架数据块同名 `Human89Rig`，根关节名为 `Root`。`export.json` 用 `Human89 v3` 和 `rig=Human89Rig`。工作流仍可回读旧的 `Akagi_Human89`，原始供体和兼容传输文件名保持原样。
+
 新骨名协议为 `huixiang.body-rig/3`。量体、预制身体库、可编辑工程与身体 FBX 保持同一逻辑顺序和父链。骨名由 `native53/rig_names.py` 在验证源绑定后一次投影，不能直接替换子串。权重索引、绑定矩阵和 20 对颈缝的位置与权重保持一致。
 
 - 主链为 Root → Hips → Spine → Chest → UpperChest → Neck → Head。Root 是额外场景根。原始 LowerBack、Spine、Spine1 依次对应 Spine、Chest、UpperChest。原始 Spine2 是分支 UpperChestAssist，不能当作通往肩或颈的主链。

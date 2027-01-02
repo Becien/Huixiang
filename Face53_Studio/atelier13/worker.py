@@ -25,7 +25,10 @@ def main():
         if not src or schema.unpack(json.loads(src))!=(ordinary,{}):raise ValueError('定型需要原始提交基座。')
         if engine.digest(engine.w.obtain()[0])!=request.get('positions'):raise ValueError('基座坐标改变。')
     else:raise ValueError('未知操作。')
-    head=engine.Head();report=head.apply(settings)
+    head=engine.Head();report=head.apply(settings,legacy_rim=request.get('legacyRim',False))
+    if cmd=='seed' and report['rimConstrained']:
+        # The editable basis belongs to the same corrected seed used in shape.
+        head=engine.Head()
     engine.save(head,doc,report,out,include_fields=cmd=='seed')
     print('HUIXIANG_READY',cmd)
 if __name__=='__main__':main()

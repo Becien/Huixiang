@@ -418,7 +418,10 @@ def build_baked_scene(evaluation,scene_name='Human89 Evaluated',normal_overrides
     if win is None:raise RuntimeError('Need a Blender background scene-capable window')
     try:
         win.scene=scene
-        arm=bpy.data.armatures.new('Akagi'+str(len(source['bone_names']))+' Evaluated Rig');rig=bpy.data.objects.new('AkagiRig',arm);scene.collection.objects.link(rig);created.append(rig)
+        from .rig_names import ARMATURE
+        arm=bpy.data.armatures.new(ARMATURE)
+        rig=bpy.data.objects.new(ARMATURE,arm)
+        scene.collection.objects.link(rig);created.append(rig)
         scene.view_layers[0].objects.active=rig;rig.select_set(True)
         bpy.ops.object.mode_set(mode='EDIT')
         edit={}

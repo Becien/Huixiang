@@ -70,6 +70,13 @@ def current_face_shell(doc):
     The label identifies a face shell, never the skeleton. Do not infer a rig from it.
     """
     if type(doc) is not dict or doc.get('rigProfile')!='human89':return doc
+    # Only the complete pre-arc eye snapshots may omit both new local axes.
+    # Keep all other fields subject to the normal strict canonical comparison.
+    guide=doc.get('lashGuide')
+    eyes=guide.get('eyes') if type(guide) is dict else None
+    if (type(eyes) is dict and set(eyes)=={'left','right'} and
+            all(type(a) is dict and not {'arch','seat'}.intersection(a) for a in eyes.values())):
+        doc={**doc,'lashGuide':{**guide,'eyes':{k:dict(a,arch=0.,seat=0.) for k,a in eyes.items()}}}
     ordinary=doc.get('ordinary')
     face=ordinary.get('face53_v09') if type(ordinary) is dict else None
     if type(face) is not dict or face.get('template')!='human53-neutral-v1':return doc

@@ -57,6 +57,10 @@ def main():
     if len(rigs)!=1:raise ValueError('Expected one supported adjusted body rig')
     from native53.rig_profile import identify
     rig_profile=identify(rigs[0],active)
+    # This is a private worker copy. Normalize even when the template was cached
+    # before the public armature label changed. Never rename the imported donor.
+    from native53.rig_names import label_armature
+    label_armature(rigs[0])
     # Recompute only source evaluator metadata/identity for validation and tape.
     # Actual world positions/UV/material properties are taken from the committed
     # edited Blender objects by exporter; no overwrite of current geometry.

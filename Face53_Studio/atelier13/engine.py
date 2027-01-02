@@ -4,7 +4,7 @@ import bpy,numpy as np,json
 from numpy.linalg import norm
 from face53 import common,morph,service
 from contour12 import worker as w,attachments
-from . import schema,fields13,relax13,transfer as tr,wrap,sheet13,optics
+from . import schema,fields13,relax13,transfer as tr,wrap,sheet13,optics,rim_surface
 def signature(parts,rig):
     d=w.seal(parts,rig)
     for key in parts:
@@ -143,17 +143,38 @@ class Head:
         return dict(style=style,stored=real,ear_error_mm=ear,rim_max_mm=gap,precision_mm=residual,added=add,
             geometry=shape,coverage=cov,corrections=h.get('corrections',{}),eyes=h.get('eyes',{}),lashes=h.get('lashes',{}),
             mouth=h.get('mouth',{}),topology_uv_weights_bones_unchanged=True)
-    def apply(self,settings):
+    def apply(self,settings,*,legacy_rim=False):
         options=schema.checked(settings,self.keys)
         v=self.v
         x=np.array([options.get(k,0.)for k in self.keys])
         raw,_=self.evaluate(x)
+        rings=fields13.phys_rings(self.M)
+        if not legacy_rim:raw=rim_surface.project(raw,rings)
         q,meta=self.smooth.solve(raw)
+        if not legacy_rim:
+            # Relaxation can make a shallow adjacent segment turn inward again.
+            # Recheck both constraints together; never waive the skin limits.
+            for _ in range(5):
+                corrected=rim_surface.project(q,rings)
+                if np.array_equal(corrected,q):break
+                q=corrected
+                meta['stored']=self.smooth.check(q[self.M['used']])
+                if meta['stored']['clean']:break
+                q,meta=self.smooth.solve(q)
+            rim_surface.check(q,rings)
         if not meta['stored']['clean']:raise ValueError('定型幅度过大，请收回最近改动。已保留上一次提交。')
         errors=[]
-        for style in (('project','blend','ray') if options else ('identity',)):
+        changed=not np.array_equal(q,v['Face'])
+        fallback=('project','blend','ray')
+        styles=fallback if options else (('native_rim',*fallback) if changed else ('identity',))
+        for style in styles:
             try:
-                staged,h=wrap.fit(v,self.t,q,self.M,style,surface_test=lambda p:self.smooth.check(p[self.M['used']])['clean']) if options else (v,{})
+                if style=='native_rim':
+                    staged,h=rim_surface.native(v,rings),{}
+                elif style in fallback:
+                    staged,h=wrap.fit(v,self.t,q,self.M,style,surface_test=lambda p:self.smooth.check(p[self.M['used']])['clean'])
+                else:
+                    staged,h=v,{}
                 aligned=staged
                 lens={'amount':0.,'reason':'unchanged'}
                 if options and not h['added'] and not h['failed_strain']:
@@ -165,6 +186,7 @@ class Head:
                     report=self.evaluate_trial(staged,h,style)
                     lens={'amount':0.,'reason':'full_check_fallback'}
                 report['optics']=lens
+                report['rimConstrained']=not legacy_rim
                 result=dict(report,relaxation=meta,source_positions=self.base_positions,all_positions_sha=digest(self.parts),
                     bones=len(self.rig.data.bones),vertices=len(q),triangles=len(self.t['Face']),axes=len(self.keys),seam_points=int(self.basis['seam'].sum()))
                 return result
@@ -191,6 +213,9 @@ def save(head,doc,report,dest,*,include_fields=False):
     morph._CACHE=None
     parts,rig=w.obtain()
     result=coordinates(parts);t=mesh(parts)
+    # Protected lower-face edits have their own stricter bitwise anchor audit.
+    if 'lowerFace' not in report and report['rimConstrained']:
+        rim_surface.check(result['Face'],fields13.phys_rings(head.M))
     verify_source(doc['ordinary'])
     if json.loads(bpy.context.scene['huixiang_recipe'])!=doc:raise ValueError('配方回读不一致。')
     if digest(parts)!=report['all_positions_sha'] or signature(parts,rig)!=head.signature or any(not np.array_equal(t[k],head.t[k])for k in t):
