@@ -40,8 +40,8 @@ def inspect(folder):
         for v in obj.data.vertices:
             for g in v.groups:
                 name = obj.vertex_groups[g.group].name.removeprefix('Left').removeprefix('Right')
-                region = (0 if name == 'Foot' or 'Toe' in name else 1 if name == 'UpLeg'
-                          else 2 if name.startswith('Arm') else 3)
+                region = (0 if name.startswith('Foot') or 'Toe' in name else 1 if name == 'UpperLeg'
+                          else 2 if name.startswith('UpperArm') else 3)
                 values[v.index, region] += g.weight
         triangles = np.array([t.vertices[:] for t in obj.data.loop_triangles])
         primary = np.argmax(values[triangles].sum(axis=1), axis=1)
@@ -50,7 +50,7 @@ def inspect(folder):
     def pose(obj, rig):
         # Exercise both a hinge and forearm twists. The retained points must follow
         # their exact source counterparts even after reloading the independent rig.
-        ids = ('LeftLeg', 'RightForeArm', 'LeftFoot', 'RightForeArmTwist01')
+        ids = ('LeftLowerLeg', 'RightLowerArm', 'LeftFoot', 'RightLowerArmTwist01')
         for key, axis, angle in zip(ids, (0, 1, 0, 1), (.85, .9, .35, .18)):
             b = rig.pose.bones[key]
             b.rotation_mode = 'XYZ'

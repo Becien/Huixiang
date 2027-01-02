@@ -20,8 +20,15 @@ def main():
         data=p.status(mesh=True)
         stage=p.current['stage'];face=stage['mesh']['Face'];old=stage['mesh']['t_Face']
         tri,_=retile_face(old)
-        assert np.array_equal(np.asarray(data['mesh']['Face']['t']).reshape(-1,3),tri)
-        assert np.array_equal(np.asarray(atlas['Face']['indices']).reshape(-1,3),tri)
+        from native53 import open_head
+        actual=np.asarray(data['mesh']['Face']['t']).reshape(-1,3)
+        assert np.array_equal(actual,open_head.display(tri)) and actual.shape==(2130,3)
+        assert np.array_equal(np.asarray(atlas['Face']['indices']).reshape(-1,3)[open_head.RETAIN],actual)
+        assert data['mesh']['Face']['skipRows']==list(open_head.SKIP)
+        assert len(data['roles'])==len(actual) and not np.any((actual>=1080)&(actual<1311))
+        assert stage['mesh']['Face'].shape==(1351,3)
+        frame=p.render(status['stamp'],yaw=155,size=480,frame='face',clay=True)
+        assert Path(frame).is_file() and Path(frame).stat().st_size>1000
         assert np.max(abs(np.asarray(data['mesh']['Face']['v']).reshape(-1,3)-refit_face(face)))<1e-5
         draft=p.draft(status['stamp'],{})
         assert np.max(abs(np.asarray(draft['xyz']).reshape(-1,3)-refit_face(face)))<1e-5

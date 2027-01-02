@@ -39,6 +39,14 @@ def static():
     require({'CustomizeHead','CustomizeLoliFace','CustomizeSkinColor'}<=set(S.disabled_fields(preset)),'门控')
     require(np.allclose([chest_weights.multiplier(i) for i in (0,50,150)],[0,1,1.2]),'体积权重')
     require(len(rig.contract()['boneNames'])==89,'89骨');rejects(lambda:rig.selected('human53'))
+    from native53 import open_head as opening,rig_names
+    info=rig.contract()
+    require(info['rigSchema']==rig_names.SCHEMA and info['boneNames'][6:9]==['Spine','Chest','UpperChest'],'Human89 主链')
+    require(info['boneNames'][13:16]==['LeftLittle'+t for t in rig_names.PHALANGES] and
+            info['boneNames'][27]=='LeftThumbDistal' and info['boneNames'][48]=='RightThumbDistal','手指方向')
+    require(len(opening.SEAM)==28 and len(opening.KEEP)==1120 and len(opening.RETAIN)==2130,'开放头面')
+    guide=(Path(__file__).resolve().parents[1]/'references/rig.md').read_text('utf8')
+    require(all(key in guide for key in (rig_names.SCHEMA,'UpperChest','28','2130','1120','HX_Hairline')),'骨名或导出说明过期')
     b=schema.document(example('Base'),{},ids);en=manual_recipe.pack(b)
     require(b['rigProfile']==en['rigProfile']=='human89','未标记89')
     require(manual_recipe.unpack(en)==b,'封套还原')

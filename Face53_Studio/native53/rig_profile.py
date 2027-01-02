@@ -1,6 +1,7 @@
 """Versioned production body rig. Logical IDs append; historical paths stay unchanged."""
 from functools import lru_cache
 from pathlib import Path
+from . import rig_names
 import hashlib,json
 
 ASSET=Path(__file__).resolve().parents[1]/"assets/native_source/rig89"
@@ -11,12 +12,27 @@ def selected(value=None):
     if value is not None and value!=PROFILE:raise ValueError("绘相仅支持 Human89 骨架。")
     return PROFILE
 @lru_cache(maxsize=1)
-def manifest():
+def donor_manifest():
     raw=(ASSET/"rig89.json").read_bytes()
     m=json.loads(raw);w=(ASSET/m["weightsFile"]).read_bytes()
     if sha(w)!=m["weights_sha256"] or m["baseCount"]!=89 or m["legacyCount"]!=53:raise ValueError("Rig89 asset checksum/scope mismatch")
     m["rigData_sha256"]=sha(raw+w)
     return m
+@lru_cache(maxsize=1)
+def manifest():
+    # rigData_sha256 identifies the unmodified numerical binding library, also
+    # used by the precomputed LOD and browser buffers. rigSchema identifies names.
+    return rig_names.public(donor_manifest())
+def preview_names(names):
+    if list(names) not in (manifest()['names'],donor_manifest()['names']):
+        raise ValueError('Preview geometry carries a foreign bone order')
+    return list(manifest()['names'])
+def matches_export(record):
+    # Existing packages stay readable; the editor produces only schema 3.
+    m=donor_manifest() if record.get('rigSchema')==rig_names.LEGACY else manifest()
+    return (record.get('rigProfile')==PROFILE and record.get('rigSchema')==m['schema'] and
+            record.get('boneNames')==m['names'] and record.get('boneParents')==m['parents'] and
+            record.get('rigData_sha256')==m['rigData_sha256'])
 def contract(profile=None):
     profile=selected(profile);m=manifest();names=list(m["names"])
     return dict(rigProfile=profile,rigSchema=m["schema"],
@@ -37,7 +53,7 @@ def fit_hosts():
         h=n
         while h not in keep:h=m["parents"][h]
         out[n]=h
-    out.update(LeftToeBase0="LeftToeBase",RightToes0="RightToeBase")
+    out.update(LeftFootArch="LeftToes",RightFootArch="RightToes")
     return out
 def metadata(profile=PROFILE):
     return dict(contract(profile),rigData_sha256=manifest()["rigData_sha256"])
@@ -45,7 +61,7 @@ def activate_source(source,profile):
     """Read the authenticated donor, then install the single production binding."""
     import numpy as np
     m=manifest();c=contract(profile)
-    if source["bone_names"]!=m["names"][:53]:raise ValueError("Native source logical 53 order changed")
+    if source["bone_names"]!=donor_manifest()["names"][:53]:raise ValueError("Native source logical 53 order changed")
     source.update(rig_profile=profile)
     source.update(bone_lengths=np.array([b.length for b in source["rig"].data.bones],float),
                   bone_deform=[b.use_deform for b in source["rig"].data.bones])
@@ -104,10 +120,10 @@ def fit_extra_joints(source,pose,body_world=None,basis=False):
         for n,h in fit_hosts().items():
             i,j=idx[n],idx[h];T=base[j]@source["bind_inv"][j]
             end=None
-            if "ForeArm" in n:end=n.split("ForeArm")[0]+"Hand"
-            elif "Arm" in n:end=n.split("Arm")[0]+"ForeArm"
-            elif n=="Spine2":end="Neck"
-            elif n=="Neck1":end="Head"
+            if "LowerArm" in n:end=n.split("LowerArm")[0]+"Hand"
+            elif "UpperArm" in n:end=n.split("UpperArm")[0]+"LowerArm"
+            elif n=="UpperChestAssist":end="Neck"
+            elif n=="NeckAssist":end="Head"
             if end:
                 k=idx[end];axis=W[k,:3,3]-W[j,:3,3]
                 alpha=float((W[i,:3,3]-W[j,:3,3])@axis/max(axis@axis,1e-12))

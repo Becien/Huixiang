@@ -18,7 +18,8 @@ def source():
             if hashlib.sha256(file.read_bytes()).hexdigest()!=str(z[id_]):
                 raise ValueError('原生实时预览资源已过期，需要重建预览缓存。')
         s={k:z[k] for k in ('bind_world','bind_local','bind_inv','parent_indices')}
-        names=z['bone_names'].tolist()
+        from native53.rig_profile import preview_names
+        names=preview_names(z['bone_names'].tolist())
         s.update(bone_names=names,bone_index={n:i for i,n in enumerate(names)},profile=ns.PROFILE,rig_profile='human89',source_sha256=str(z['source_sha']))
         meshes={}
         for n in MESH_NAMES:

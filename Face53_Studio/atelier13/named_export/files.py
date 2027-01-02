@@ -97,9 +97,8 @@ def native_card(path,name):
                 and lod.get('sha256')==sha(single(path,'BodyLOD.blend')),'人体分档与素体来源不符。')
     card=dict(schema=SCHEMA,name=name,kind='base',fitId=result['fitId'],bones=result['bones'],
            entry='export.json',editable='Human89_Character.blend',recipe='Portrait.hx.json',files=inventory(path))
-    from native53.rig_profile import metadata
-    want=metadata('human89')
-    require(all(result.get(k)==want[k] for k in ('rigProfile','rigSchema','boneNames','boneParents','rigData_sha256')),'89 bone contract does not match export')
+    from native53.rig_profile import matches_export
+    require(matches_export(result),'89 bone contract does not match export')
     card.update(rigProfile=result['rigProfile'],rigSchema=result['rigSchema'],rigData_sha256=result['rigData_sha256'])
     return card
 @contextlib.contextmanager

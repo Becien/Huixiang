@@ -10,11 +10,12 @@ from .schema import solver
 def examples():return {}
 def stamp():
     from native53.rig_profile import selected,manifest
-    rig_stamp=selected()+':'+manifest()['rigData_sha256']
+    from native53.rig_names import fingerprint
+    rig_stamp=selected()+':'+manifest()['rigData_sha256']+':'+fingerprint(manifest()['names'])
     native=schema.DIR.parent/'native53'
     hashes=''.join(solver.sha(path) for path in [schema.DIR/'engine.py',schema.DIR/'schema.py',schema.DIR/'worker.py',
                     schema.DIR/'lash_profiles.py',schema.DIR/'lash_form.py',schema.DIR/'trial_parts.py',
-                    native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'chest_pose.py',native/'chest_width.py',native/'chest_weights.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
+                    native/'body_topology.py',native/'neck_retopo.py',native/'neck_surface.py',native/'open_head.py',native/'rig_names.py',native/'chest_pose.py',native/'chest_width.py',native/'chest_weights.py',native/'state.py',native/'shape_driver.py',native/'geometry.py'])
     return hashlib.sha256((rig_stamp+lower_core.identity()+hashes).encode('ascii')).hexdigest()
 def signature(d):return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
 def compact(s):
@@ -32,14 +33,17 @@ def basis(seed):
 def mesh_json(stage):
     m=stage['mesh']
     from native53.neck_retopo import refit_face,retile_face
+    from native53 import open_head
     # The canonical cage and its parameter / anchor certificates stay unchanged.
     # Every displayed Face uses the same derived physical output surface.
     out={}
     for k,v in m.items():
         if k.startswith('t_') or k=='Body':continue
         t=m['t_'+k]
-        if k=='Face':v=refit_face(v);t,_=retile_face(t)
+        if k=='Face':
+            v=refit_face(v);t,_=retile_face(t);t=open_head.display(t)
         out[k]={'v':np.round(v,5).ravel().tolist(),'t':t.ravel().tolist()}
+        if k=='Face':out[k]['skipRows']=list(open_head.SKIP)
     return out
 class Portrait(Workshop):
     def __init__(self,whole):
@@ -142,8 +146,9 @@ class Portrait(Workshop):
             if 'lowerFace'in stage['report']:
                 result['health']['lowerFace']=copy.deepcopy(stage['report']['lowerFace'])
             if mesh:
+                from native53 import open_head
                 result.update(mesh=mesh_json(stage),baseline=mesh_json(source),controls=schema.catalog(),
-                              nativeControls=self.refs,roles=schema.params()['groups'].tolist(),mouth=solver.fields()['mouth'].tolist())
+                              nativeControls=self.refs,roles=schema.params()['groups'][open_head.RETAIN].tolist(),mouth=solver.fields()['mouth'].tolist())
             return result
     def draft(self,stamp,values,replace=True,*,display=True):
         with self.lock:

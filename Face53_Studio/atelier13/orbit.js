@@ -123,7 +123,13 @@ async function setup(state,data){
  let views={}
  let parts=['Face','PointedEars','Eye_L','Eye_R','Brows','Lashes','Fangs','DarkCircle'].filter(k=>state.mesh[k]&&data.visible.includes(k))
  for(const name of parts){
-  const geo=state.mesh[name],layout=atlas[name]
+  const geo=state.mesh[name]
+  let layout=atlas[name]
+  if(name==='Face'&&geo.skipRows){
+    const [start,end]=geo.skipRows
+    const cut=(values,stride)=>values.slice(0,start*stride).concat(values.slice(end*stride))
+    layout={indices:cut(layout.indices,3),material:cut(layout.material,1),uv:cut(layout.uv,6)}
+  }
   if(layout.indices.length!==geo.t.length||layout.indices.some((x,j)=>x!==geo.t[j]))throw Error('视图 UV 与实际部件三角形不一致 '+name)
   views[name]={faces:layout.material.map(k=>mats[k]),uv:layout.uv,paint}
  }

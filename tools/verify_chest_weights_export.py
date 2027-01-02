@@ -12,7 +12,7 @@ from native53.state import validate_preset
 from native53.rig_profile import identify,contract
 from native53.chest_weights import apply,BONES,multiplier
 from native53 import shape_driver
-root,out=map(Path,sys.argv[sys.argv.index('--')+1:]);root=root/'human89'/'export';N=contract('human89')['boneNames'];ids=[N.index(n) for n in BONES];host=N.index('Spine1')
+root,out=map(Path,sys.argv[sys.argv.index('--')+1:]);root=root/'human89'/'export';N=contract('human89')['boneNames'];ids=[N.index(n) for n in BONES];host=N.index('UpperChest')
 s=load_source(rig_profile='human89');base=s['meshes']['Body'];V=len(base['rest'])
 
 def dense(indices,weights,n):

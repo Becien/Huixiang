@@ -44,9 +44,15 @@ def inspect(cage,folder):
     near=np.unique(np.concatenate([old[affected].ravel(),tri[affected].ravel()]))
     stable=~np.isin(tri,near)
     check(stable.any() and not stable.all(),'empty comparison set')
+    from native53.open_head import MAP,RETAIN,KEEP,validate
+    stable=stable[RETAIN]
+    tri=MAP[tri[RETAIN]]
+    validate(tri)
+    expected=expected[RETAIN]
     normals=vectors(src)[expected][stable]
     uv={layer.name:ns._coords(layer.data,'uv',2)[expected] for layer in m.uv_layers}
-    weights=ns._weights(src);groups=[g.name for g in src.vertex_groups]
+    old=ns._weights(src)
+    weights=tuple(old[i] for i in KEEP);groups=[g.name for g in src.vertex_groups]
     # A real unknown layer must still abort the conversion on a disposable scene.
     m.attributes.new('unexpected_fixture','FLOAT','POINT')
     try:ns.materialize(src)

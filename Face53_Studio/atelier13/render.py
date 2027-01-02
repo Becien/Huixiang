@@ -73,7 +73,9 @@ def main():
                     setup_extras=for_blender(face,json.loads(scene['huixiang_recipe']).get('lashGuide')))
     from native53.neck_surface import materialize
     def display_surface(objs):
+        from native53 import open_head
         materialize(objs['Face'])
+        open_head.materialize(objs['Face'])
     old=preview.VIEWS['front']
     preview.VIEWS['front']=float(yaw)
     try:

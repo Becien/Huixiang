@@ -1,6 +1,6 @@
 """Volume-dependent 89-bone skin, derived from immutable native weights.
 
-Only the four chest bones exchange weight with their shared Spine1
+Only the four chest bones exchange weight with their shared UpperChest
 host; unrelated contributions remain invariant at every volume.
 A 1.2 multiplier never means that any normalized bone influence exceeds 1.
 """
@@ -25,7 +25,7 @@ def apply(source,volume):
     factor=multiplier(volume)
     report={'volume':float(volume),'multiplier':factor,'enabled':True,
             'support_vertices':0,'saturated_vertices':0,'slot_fallback_vertices':0,'max_weight':0.,'max_influences':4}
-    body=source['meshes']['Body'];idx=source['bone_index'];host=idx['Spine1'];chest=tuple(idx[n] for n in BONES)
+    body=source['meshes']['Body'];idx=source['bone_index'];host=idx['UpperChest'];chest=tuple(idx[n] for n in BONES)
     orig_i,orig_w=body.get('_chest_weights_reference',(body['bone_indices'],body['bone_weights']))
     ii,ww=orig_i.copy(),orig_w.copy()
     mask=np.isin(orig_i,chest)&(orig_w>0);rows=np.flatnonzero(mask.any(1));report['support_vertices']=len(rows)

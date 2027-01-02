@@ -51,11 +51,11 @@ def _anatomy(xyz, bones, names):
     x, _, z = xyz.T
     x = abs(x)
     wrist = abs(joints['LeftHand'][0])
-    elbow = abs(joints['LeftForeArm'][0])
-    shoulder = abs(joints['LeftArm'][0])
+    elbow = abs(joints['LeftLowerArm'][0])
+    shoulder = abs(joints['LeftUpperArm'][0])
     ankle = joints['LeftFoot'][2]
-    knee = joints['LeftLeg'][2]
-    hip = joints['LeftUpLeg'][2]
+    knee = joints['LeftLowerLeg'][2]
+    hip = joints['LeftUpperLeg'][2]
     arm = (x > shoulder+52) & (z > hip)
     feet = z < ankle+50
     hand = x > wrist-10
@@ -72,7 +72,7 @@ def _anatomy(xyz, bones, names):
     locked = (z > joints['Neck'][2]-8) & (x < 90)
     # Guard longitudinal endpoints and ground contacts on both sides of each foot.
     for side in (xyz[:, 0] < 0, xyz[:, 0] > 0):
-        toe = joints['LeftToeBase'][1]
+        toe = joints['LeftToes'][1]
         for section in (xyz[:, 1] < toe+15, xyz[:, 1] >= toe+15):
             ids = np.where(feet & side & section)[0]
             for axis in range(3):
@@ -303,13 +303,13 @@ def _pose(source, ev, rotations):
 def samples(source):
     from native53.geometry import evaluate_geometry
     from native53.state import default_preset
-    bend = {'LeftLeg': ('X', 68), 'LeftForeArm': ('Y', -65), 'RightLeg': ('X', 38),
-            'RightForeArm': ('Y', 38), 'LeftFoot': ('X', -18)}
-    heels = {'LeftFoot': ('X', 32), 'LeftToeBase': ('X', -32),
-             'RightFoot': ('X', 19), 'RightToeBase': ('X', -19)}
-    stride = {'LeftUpLeg': ('X', -35), 'RightUpLeg': ('X', 24),
-              'LeftArm': ('Y', 72), 'RightArm': ('Y', -60), 'RightLeg': ('X', 82),
-              'LeftForeArm': ('Z', -74), 'RightForeArm': ('Z', 40)}
+    bend = {'LeftLowerLeg': ('X', 68), 'LeftLowerArm': ('Y', -65), 'RightLowerLeg': ('X', 38),
+            'RightLowerArm': ('Y', 38), 'LeftFoot': ('X', -18)}
+    heels = {'LeftFoot': ('X', 32), 'LeftToes': ('X', -32),
+             'RightFoot': ('X', 19), 'RightToes': ('X', -19)}
+    stride = {'LeftUpperLeg': ('X', -35), 'RightUpperLeg': ('X', 24),
+              'LeftUpperArm': ('Y', 72), 'RightUpperArm': ('Y', -60), 'RightLowerLeg': ('X', 82),
+              'LeftLowerArm': ('Z', -74), 'RightLowerArm': ('Z', 40)}
     for height, width, length, factor, poses in [
         (160, 50, 50, 1., [(heels, .82), (stride, .82)]),
         (181, 89, 90, .69, [(bend, .68)]),

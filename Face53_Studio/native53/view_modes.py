@@ -111,15 +111,15 @@ def studio_camera_metadata(context,view='front',frame='face'):
     if frame=='half':center=head+scale*np.array([0.,-.035,-.17]);radius=.495*scale
     elif frame=='torso':center=head+scale*np.array([0.,-.055,-.235]);radius=.32*scale
     elif frame=='hands':
-        center=.28*joint('LeftHand')+.72*joint('LeftHandFinger03_02')
+        center=.28*joint('LeftHand')+.72*joint('LeftMiddleIntermediate')
         radius=.087*scale;yaw=65.;elev=43.
     elif frame=='feet':
         foot=(joint('LeftFoot')+joint('RightFoot'))*.5
-        toe=(joint('LeftToeBase')+joint('RightToeBase'))*.5
+        toe=(joint('LeftToes')+joint('RightToes'))*.5
         center=.24*foot+.76*toe;radius=.143*scale;elev=65.
     elif frame=='wrist':center=joint('LeftHand');radius=.075*scale;yaw=-12.;elev=-59.
-    elif frame=='elbow':center=joint('LeftForeArm');radius=.101*scale;elev=5.
-    elif frame=='knee':center=(joint('LeftLeg')+joint('RightLeg'))*.5;radius=.155*scale
+    elif frame=='elbow':center=joint('LeftLowerArm');radius=.101*scale;elev=5.
+    elif frame=='knee':center=(joint('LeftLowerLeg')+joint('RightLowerLeg'))*.5;radius=.155*scale
     if view!='studio':
         yaw={'front':0.,'threeQuarter':40.,'side':90.}[view];elev=0.
     a,b=map(math.radians,(yaw,elev))

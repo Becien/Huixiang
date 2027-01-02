@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]/'Face53_Studio'
 sys.path.insert(0,str(ROOT))
 from native53.neck_retopo import AFFECTED_FACE_IDS,refit_face,retile_face
 from native53.rig_profile import manifest,identify
+from native53.open_head import MAP,RETAIN,KEEP,validate
 stage,folder,out=map(Path,sys.argv[sys.argv.index('--')+1:])
 receipt=json.loads((folder/'export.json').read_text(encoding='utf8'))
 
@@ -54,7 +55,7 @@ def tri_order(t):
     i=np.lexsort(v.T[::-1])
     return v[i],i,idx
 def check_surface(want,got,*,cold_import):
-    assert len(want['xyz'])==len(got['xyz'])==1351
+    assert len(want['xyz'])==len(got['xyz'])==1120
     xerr=float(np.max(np.linalg.norm(want['xyz']-got['xyz'],axis=1)))
     tol=.004 if cold_import else .001
     assert xerr<tol,xerr
@@ -91,7 +92,11 @@ old_body=xyz(s.objects['Body'])
 t,take=retile_face(cage['t']);points=refit_face(cage['xyz'])
 changed=np.flatnonzero(np.any(points!=cage['xyz'],axis=1))
 assert set(changed)==set(AFFECTED_FACE_IDS) and not np.intersect1d(changed,seam[:,1]).size
-expected={**cage,'xyz':points,'t':t,'uv':{k:v.reshape(-1,2)[take] for k,v in cage['uv'].items()}}
+expected={**cage,'xyz':points[KEEP],'t':MAP[t[RETAIN]],'uv':{k:v.reshape(-1,2)[take][RETAIN] for k,v in cage['uv'].items()},
+          'mat':tuple(cage['mat'][i]for i in RETAIN),'weights':tuple(cage['weights'][i]for i in KEEP)}
+validate(expected['t'])
+mapped=MAP[seam[:,1]]
+assert np.all(mapped>=0)
 result=dict(rig=expected_rig,stageHashVerified=True,originalVertexCount=len(cage['xyz']),
             changedVertices=changed.tolist(),changedTriangles=np.flatnonzero(np.any(t!=cage['t'],axis=1)).tolist())
 old_recipe=json.loads(s['huixiang_recipe'])
@@ -100,14 +105,14 @@ assert identify(r,s)==expected_rig
 assert json.loads(s['huixiang_recipe'])==old_recipe
 assert o.data.get('huixiang_derived_surface')=='hx.neck.surface/3'
 assert json.loads(s['huixiang_final_surface'])['weights_unchanged']
-assert np.array_equal(final['xyz'][seam[:,1]],cage['xyz'][seam[:,1]])
+assert np.array_equal(final['xyz'][mapped],cage['xyz'][seam[:,1]])
 assert np.array_equal(xyz(s.objects['Body'])[seam[:,0]],old_body[seam[:,0]])
 result['editableBlend']=check_surface(expected,final,cold_import=False)
 for file in ('Akagi_Base.fbx','Akagi_Combined.fbx'):
     s,r,o,imported=cold(folder/file)
     assert identify(r)==expected_rig
     result[file]=check_surface(expected,imported,cold_import=True)
-    gap=np.linalg.norm(xyz(s.objects['Body'])[seam[:,0]]-imported['xyz'][seam[:,1]],axis=1).max()
+    gap=np.linalg.norm(xyz(s.objects['Body'])[seam[:,0]]-imported['xyz'][mapped],axis=1).max()
     wantgap=np.linalg.norm(old_body[seam[:,0]]-cage['xyz'][seam[:,1]],axis=1).max()
     assert abs(gap-wantgap)<.004
     result[file]['neckSeamGapMm']=float(gap)

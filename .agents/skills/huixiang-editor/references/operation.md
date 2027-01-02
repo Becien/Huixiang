@@ -27,7 +27,7 @@
 
 ## 导出与质量验收
 
-- 本版输出 `Human89_Character.blend`，无旧文件名别名。`Akagi_Combined.fbx` 是整身；`Akagi_Base.fbx` 与 `Akagi_FaceParts.fbx` 是拆分方案，不要双重导入。分开的面部件为静态件，试戴不会替换原装。导出中立形体保留骨架和真实蒙皮，造型已烘焙；未绑定形态动画、未验证游戏物理/表情或Unity效果。若有游戏侧工作需求要单独做验收。
+- 本版输出 `Human89_Character.blend`，无旧文件名别名。按[骨名与发际边界](rig.md)核对开放后脑、发际环、站高与骨架版本。`Akagi_Combined.fbx` 是整身；`Akagi_Base.fbx` 与 `Akagi_FaceParts.fbx` 是拆分方案，不要双重导入。分开的面部件为静态件，试戴不会替换原装。导出中立形体保留骨架和真实蒙皮，造型已烘焙；未绑定形态动画、未验证游戏物理/表情或Unity效果。若有游戏侧工作需求要单独做验收。
 - 同一 fitId 的 Character.json / export.json / geometry.json / Portrait.hx.json / Contour.report.json 一起读。按 rigProfile=human89、rigSchema、89个实际骨名及父链、rigData_sha256 核对 manifest，再重新打开 .blend / 重新导入 FBX 检查实际骨、权重及几何。产物内不应存在旧兼容字段 runtimeDrive 或 legacyBoneCount；不能只改文件名或信控制面板的描述。后续驱动骨必须在游戏侧另行建立与验证。
 - 导出同时生成 `BodyLOD.blend`，只含本人 89 骨和 Field、Lite 的 Body。两档从主档已提交的身体直接取值，不对低档再套一次滑块或减面。核对 `export.json.bodyLOD` 的 fitId、拓扑版本、两档对应表和文件摘要。装配在穿鞋静置确定后按保留点与面角同步位置、UV、权重和法线。材质与五官由后续装配提供。早期导出可按原版读取，新分档单需要整套新导出。
 - 回归颈部与法线时，将 `BLENDER_BIN` 设为 Blender 可执行文件，在绘相仓库运行 `python -B tools/test_export_normals.py`。测试在临时目录导出默认体型，重新打开 Blender 工程，对照颈部以外的逐面角法线、两套 UV、权重和骨架，再导入两份含身体的 FBX。该测试也冷开人体库，复核拓扑、原始面角、法线、关节变形与表面距离。可对单次导出执行 `blender -b --factory-startup --offline-mode --disable-autoexec --python-exit-code 4 -P tools/test_body_lod.py -- <导出目录>`。求解原网格的位置记录在 `huixiang_work_cage_positions`，导出后的实际位置记录在 `huixiang_positions`，颈部处理范围以 `huixiang_final_surface` 为准。未知索引属性仍须中断导出。

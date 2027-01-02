@@ -66,6 +66,16 @@ def main():
     # file must contain the same repaired collar as the interactive view.
     from native53.neck_surface import materialize
     neck=materialize(objs['Face'])
+    from native53 import open_head
+    from native53.geometry import measure_geometry
+    from native53.export import _actual
+    packet={'scene':active,'rig':rigs[0],'objects':objs,'evaluation':ev}
+    packet['measurements']=measure_geometry(_actual(packet,ev,('Body','Face')))
+    opening=open_head.materialize(objs['Face'])
+    neck.update(proxyVertices=neck['vertices'],proxyTriangles=neck['triangles'],
+                vertices=opening['vertices'],triangles=opening['triangles'])
+    packet['openHead']=opening
+    active['HX_OpenHead']=json.dumps(opening,separators=(',',':'))
     active['huixiang_work_cage_positions']=active['huixiang_positions']
     active['huixiang_positions']=json.dumps(engine.digest(objs),sort_keys=True)
     active['huixiang_final_surface']=json.dumps(neck,sort_keys=True)
@@ -74,7 +84,7 @@ def main():
         from game_npr.model_identity import actual
         refined_content_sha256=actual(active)
     except Exception as exc:neck['capture_content_fingerprint_error']=str(exc)
-    result=export_native({'scene':active,'rig':rigs[0],'objects':objs,'evaluation':ev},dest,
+    result=export_native(packet,dest,
                          extension_state=common.document(ext,method,smooth))
     bpy.context.window.scene=active;old=src['scene'];prior=list(old.objects);bpy.data.scenes.remove(old)
     for o in prior:
@@ -86,6 +96,7 @@ def main():
     else:result['capture_content_fingerprint_error']=capture_content_error
     result['source_fitId']=q['source_fitId']
     result['neck_surface']=neck
+    result['openHead']=opening
     if refined_content_sha256:result['surface_content_sha256']=refined_content_sha256
     bpy.ops.wm.save_as_mainfile(filepath=str(editable),copy=True,compress=True)
     result['editable_blend']=str(editable);result['editable_blend_sha256']=hashlib.sha256(editable.read_bytes()).hexdigest()

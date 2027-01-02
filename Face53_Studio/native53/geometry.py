@@ -233,7 +233,7 @@ def bone_driver(source,preset,basis=False):
     else:f=1.+.2*(float(v['CustomizeHead'])/50.-1.)
     L[idx['Head'],:3,:3]*=f
     z=lambda nm:W[idx[nm],2,3]
-    foot,knee,hip,spine,mid,neck=map(z,('LeftFoot','LeftLeg','LeftUpLeg','Spine','Spine1','Neck'))
+    foot,knee,hip,spine,mid,neck=map(z,('LeftFoot','LeftLowerLeg','LeftUpperLeg','Chest','UpperChest','Neck'))
     if not foot<knee<hip<spine<mid<neck:raise ValueError('Native Akagi rig orientation mismatch')
     def portions(y):
         return np.array([np.clip(y-foot,0,knee-foot),np.clip(y-knee,0,hip-knee),
@@ -245,18 +245,18 @@ def bone_driver(source,preset,basis=False):
             i=P[i]
         return False
     diff=np.array([_len(v[n]) for n in ('CustomizeLowerLegLength','CustomizeThighsLength','CustomizeUpperBodyLength','CustomizeUpperBodyLength2')])
-    arm_set={'LeftForeArm','RightForeArm','LeftHand','RightHand'}
+    arm_set={'LeftLowerArm','RightLowerArm','LeftHand','RightHand'}
     from .rig_profile import fit_hosts,shape_host_pose
     secondary=fit_hosts()
     for i,n in enumerate(N):
         if n in secondary:continue
         parent=P[i]
-        if n=='Global' or child(i,'Head'):continue
+        if n=='Root' or child(i,'Head'):continue
         arm=n in arm_set
-        if not arm and any(n!=a and child(i,a) for a in ('LeftArm','RightArm','LeftFoot','RightFoot')):continue
+        if not arm and any(n!=a and child(i,a) for a in ('LeftUpperArm','RightUpperArm','LeftFoot','RightFoot')):continue
         d=portions(W[i,2,3])-portions(W[parent,2,3])
         if n=='Hips':d=np.array([knee-foot,hip-knee,0.,0.])
-        elif child(i,'LeftUpLeg') or child(i,'RightUpLeg'):d[2:]=0
+        elif child(i,'LeftUpperLeg') or child(i,'RightUpperLeg'):d[2:]=0
         else:d[:2]=0
         # Convert global displacement directions into true parent coordinates.
         # A parent rotation reparameterization cancels in recursive world output.
@@ -266,8 +266,8 @@ def bone_driver(source,preset,basis=False):
         side=1. if W[i,0,3]>=0 else -1.
         if arm:target=local*(1.+.004*(limb['ArmLength']-50.))
         elif n=='Neck':target+=up*((v['CustomizeNeck']-50.)*profile['neckPerUnit'])
-        elif n in ('LeftArm','RightArm'):target+=across*(50.*side*_shoulder(v)*profile['shoulderPerUnit'])
-        elif n in ('LeftUpLeg','RightUpLeg'):target+=across*(side*(v['CustomizeLegInterval']-50.)*profile['legGapPerUnit'])
+        elif n in ('LeftUpperArm','RightUpperArm'):target+=across*(50.*side*_shoulder(v)*profile['shoulderPerUnit'])
+        elif n in ('LeftUpperLeg','RightUpperLeg'):target+=across*(side*(v['CustomizeLegInterval']-50.)*profile['legGapPerUnit'])
         L[i,:3,3]=target
     world=np.empty_like(W)
     for i,p in enumerate(P):
@@ -573,8 +573,8 @@ class BodyTape:
         foot=float(np.min(b[:,2]));top=float(np.max(f[:,2]));chin=float(np.min(f[:,2]))
         bone=e['bone_matrices'][:,:3,3];idx=e['source']['bone_index']
         pos=lambda n:bone[idx[n]]
-        arm=50.*sum(np.linalg.norm(pos(a)-pos(bn))+np.linalg.norm(pos(bn)-pos(c)) for a,bn,c in [('LeftArm','LeftForeArm','LeftHand'),('RightArm','RightForeArm','RightHand')])
-        scale=e['height_scale'];stern=float(b[self.landmark_samples,2].mean());spine=pos('Spine')[2];mid=pos('Spine1')[2]
+        arm=50.*sum(np.linalg.norm(pos(a)-pos(bn))+np.linalg.norm(pos(bn)-pos(c)) for a,bn,c in [('LeftUpperArm','LeftLowerArm','LeftHand'),('RightUpperArm','RightLowerArm','RightHand')])
+        scale=e['height_scale'];stern=float(b[self.landmark_samples,2].mean());spine=pos('Chest')[2];mid=pos('UpperChest')[2]
         bust,bustY=self.search(self.rib,b,stern,.021*scale,8,True)
         waist,waistY=self.search(self.waist,b,spine+.22*(mid-spine),.48*(mid-spine),10,False)
         hip,hipY=self.search(self.hip,b,pos('Hips')[2]+.017*scale,.059*scale,12,True)

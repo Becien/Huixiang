@@ -11,5 +11,7 @@
 
 导出时自动附带 `BodyLOD.blend`，包含按已提交体型适配的 Field 和 Lite 两档身体。主工程继续使用 Hero。详见[视窗与底模技术说明](技术说明-视窗与局部拓扑.md)。
 
+现行 [骨名与发际协议](.agents/skills/huixiang-editor/references/rig.md)采用 Unity Humanoid 的主骨名。后脑量体面只保留在内部计算中。制作网格留真实发际开口，后续由发壳承接。
+
 绘相只使用 Human89 主骨架（胸、脚趾、手臂及躯干辅助骨均包含），不再提供骨架切换或旧骨架导出。完整参数与制作规范见 [绘相编辑 Skill](.agents/skills/huixiang-editor/SKILL.md)。
 验证范围、实测指标与复现命令见 [Human89 验收记录](Human89-验收.md)。

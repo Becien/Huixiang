@@ -46,7 +46,13 @@ def _actual(baked,evaluation,visible):
         o=objects[n];me=o.data
         if me.shape_keys:raise ValueError(f'{n}: current export must be rest-baked (no active shape containers)')
         if any(m.type!='ARMATURE' for m in o.modifiers):raise ValueError(f'{n}: apply unsupported modifiers to the actual rest mesh before export')
-        if len(me.vertices)!=len(evaluation['meshes'][n]['rest']):
+        if n=='Face' and baked.get('openHead'):
+            from native53 import open_head
+            me.calc_loop_triangles()
+            open_head.validate([t.vertices[:] for t in me.loop_triangles])
+            if len(me.vertices)!=1120 or me.get('hx_open_head')!=open_head.SCHEMA:
+                raise ValueError('Unexpected production face')
+        elif len(me.vertices)!=len(evaluation['meshes'][n]['rest']):
             raise ValueError(f'{n}: source topology changed; current native export cannot safely reuse original binding/tape data')
         xyz=G.transform_points(G.coords(me.vertices),np.array(o.matrix_world,dtype=float))
         if not np.isfinite(xyz).all():raise ValueError(n+': nonfinite geometry')
@@ -57,7 +63,9 @@ def _actual(baked,evaluation,visible):
 
 def _digest_fit(e,baked,visible,extension_state):
     """Assembly identity: actual geometry and skeleton, not colors/reference atlas."""
-    h=hashlib.sha256(b'native89-content-fit-v1\0')
+    from native53.rig_names import fingerprint
+    h=hashlib.sha256(b'native89-content-fit-v2\0')
+    h.update(fingerprint(e['bone_names']).encode('ascii'))
     h.update(e['source']['rig_data_sha256'].encode())
     h.update(e['source']['source_sha256'].encode())
     h.update(np.ascontiguousarray(e['bone_matrices'],dtype='<f8').tobytes())
@@ -179,12 +187,12 @@ def export_native(baked,destination,evaluation=None,*,include_combined=True,exte
                 aa,bb=_unity_bounds(actual['meshes'][n]['world'])
                 anchors.append({'slot':n,'parent':'Head','min':aa,'max':bb})
             meta={**metadata(),'format':'Akagi Human89 v2','producer':'绘相 Human89',
-                  'fitIdAlgorithm':'native89-content-fit-v1 / SHA256 truncated 128 bits; not original Unity Hash128',
+                  'fitIdAlgorithm':'native89-content-fit-v2 / SHA256 truncated 128 bits; not original Unity Hash128',
                   'profile':ev['preset']['profile'],'rig':'Akagi_Human89','fitId':fit,'units':'meters',
                   'bodyFile':'Akagi_Base.fbx','facePartsFile':'Akagi_FaceParts.fbx',
                   'boneNames':list(ev['bone_names']),'bones':len(ev['bone_names']),'sourceKeys':275,
                   'bodyMin':bmin,'bodyMax':bmax,'faceMin':fmin,'faceMax':fmax,'anchors':anchors,
-                  'measurements':G.measure_geometry(actual),
+                  'measurements':baked['measurements'] if baked.get('openHead') else G.measure_geometry(actual),
                   'chestPose':ev.get('chest_pose',{'gain':1.,'limited':False}),
                   'chestWeights':ev.get('chest_weights',{}),
                   'surfaceRevision':ev['source'].get('surface_revision','v1'),'sourceFBX_sha256':ev['source']['source_sha256'],

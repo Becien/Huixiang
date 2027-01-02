@@ -14,7 +14,7 @@ def dense(ii,ww,n):
 
 def main():
     s=source();assert s['rig_profile']=='human89';body=s['meshes']['Body'];i=body['bone_indices'];w=body['bone_weights'];ib=i.copy();wb=w.copy()
-    idx=s['bone_index'];names=s['bone_names'];b=tuple(idx[n] for n in BONES);h=idx['Spine1'];raw=dense(i,w,89)
+    idx=s['bone_index'];names=s['bone_names'];b=tuple(idx[n] for n in BONES);h=idx['UpperChest'];raw=dense(i,w,89)
     core=raw[:,b].sum(1);available=core+raw[:,h];affected=core>0;reports=[];prev=core*0
     assert multiplier(0)==0 and multiplier(50)==1 and multiplier(150)==1.2
     for x in (0,1,10,25,49,50,51,75,100,125,150):
@@ -34,11 +34,11 @@ def main():
         if x==0:assert np.all(c==0)
         p=apply(apply(q,150),x)['meshes']['Body'];assert np.array_equal(j,p['bone_indices']) and np.array_equal(z,p['bone_weights'])
         reports.append({**q['chest_weights_report'],'pool_error':float(np.abs(c+got[:,h]-available).max()),'mean_chest_supported':float(c[affected].mean()),'peak_multiplier_error':float(np.abs(c[affected]-want[affected]).max()),'ms':(time.perf_counter()-t)*1000})
-    # Explicit fallback fixture: 4 active groups with no Spine1 already.
+    # Explicit fallback fixture: 4 active groups with no UpperChest already.
     # Two chest influences can merge into one slot; one chest influence and
     # three unrelated groups cannot represent fractional host weight at all.
     assert np.array_equal(i,ib) and np.array_equal(w,wb)
-    other=[idx[n] for n in ('Spine','Hips','Spine2')]
+    other=[idx[n] for n in ('Chest','Hips','UpperChestAssist')]
     f={**s,'meshes':{**s['meshes'],'Body':{'bone_indices':np.array([[b[0],b[1],other[0],other[1]],[b[0],*other]]),'bone_weights':np.array([[.2,.25,.25,.3],[.4,.2,.2,.2]])}}}
     g=apply(f,5);assert g['chest_weights_report']['slot_fallback_vertices']==2
     assert np.max(np.count_nonzero(g['meshes']['Body']['bone_weights']>0,axis=1))<=4

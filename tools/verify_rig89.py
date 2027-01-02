@@ -41,6 +41,9 @@ def cold(folder,profile):
 
 N=contract('human89')['boneNames']
 seam=np.asarray(manifest()['neckSeamPairs'],int)
+from native53.open_head import MAP
+seam[:,1]=MAP[seam[:,1]]
+assert np.min(seam)>=0
 def apply(r,scene,pose):
     bpy.context.window.scene=scene
     for b in r.pose.bones:b.matrix_basis=Matrix.Identity(4)
@@ -54,7 +57,7 @@ def neck_gap(parts,scene):
 def seam_tests(scene,r,parts):
     assert np.allclose(weights(parts['Body'],N)[seam[:,0]],weights(parts['Face'],N)[seam[:,1]],atol=2e-6,rtol=0)
     rows={}
-    for name,pose in {'rest':{},'pitch':{'Neck':((1,0,0),25),'Head':((1,0,0),-10)},'twist':{'Spine2':((1,0,0),10),'Neck1':((0,0,1),20),'Neck':((0,1,0),20)}}.items():
+    for name,pose in {'rest':{},'pitch':{'Neck':((1,0,0),25),'Head':((1,0,0),-10)},'twist':{'UpperChestAssist':((1,0,0),10),'NeckAssist':((0,0,1),20),'Neck':((0,1,0),20)}}.items():
         apply(r,scene,pose);rows[name]=neck_gap(parts,scene)
     assert max(rows.values())<4e-6,rows
     apply(r,scene,{})
@@ -85,8 +88,8 @@ for n,axis_world,deg in tests:
     b=r89.pose.bones[n];basis=np.array(b.bone.matrix_local)[:3,:3]
     if axis_world is None:
         side='Left' if n.startswith('Left') else 'Right'
-        a0=side+('ForeArm' if 'ForeArm' in n else 'Arm')
-        a1=side+('Hand' if 'ForeArm' in n else 'ForeArm')
+        a0=side+('LowerArm' if 'LowerArm' in n else 'UpperArm')
+        a1=side+('Hand' if 'LowerArm' in n else 'LowerArm')
         axis_world=np.array(r89.data.bones[a1].head_local)-np.array(r89.data.bones[a0].head_local)
     axis_local=np.linalg.solve(basis,np.asarray(axis_world,float));axis_local/=np.linalg.norm(axis_local)
     apply(r89,s89,{n:(axis_local,deg)})

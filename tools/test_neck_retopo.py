@@ -28,7 +28,8 @@ def raw_source():
     folder=ROOT/'Face53_Studio/assets/native_source'
     with np.load(folder/'preview_geometry.npz',allow_pickle=False) as z:
         s={k:z[k] for k in ('bind_world','bind_local','bind_inv','parent_indices')}
-        ns=z['bone_names'].tolist()
+        from native53.rig_profile import preview_names
+        ns=preview_names(z['bone_names'].tolist())
         s.update(rig_profile='human89',bone_names=ns,bone_index={n:i for i,n in enumerate(ns)},profile=state.PROFILE)
         m={}
         for n in ('Face','Body'):
@@ -115,7 +116,7 @@ def intersects(f,t,body,tb):
     return own,cross
 
 def neck_skin_tests(s,m,neutral,ft,out,bt):
-    """Move real weighted neck/head pivots (incl. independently keyed Neck1)."""
+    """Move real weighted neck/head pivots (incl. independently keyed NeckAssist)."""
     from native53.rig_profile import ASSET, manifest
     spec=manifest();names=spec['names'];rest=np.asarray(spec['bindWorld'])
     old=neutral['Face'];new=refit_face(old);body=neutral['Body']
@@ -131,9 +132,9 @@ def neck_skin_tests(s,m,neutral,ft,out,bt):
         D={}
         for i,name in enumerate(names[:bones]):
             parent=spec['parents'][name];inc=np.eye(4);up=D[parent] if parent is not None else np.eye(4)
-            angle={'turn left':{'Neck':(2,9),'Head':(2,28),'Neck1':(2,6)},
-                   'look up':{'Neck':(0,-8),'Head':(0,-14),'Neck1':(0,-4)},
-                   'bend down right':{'Neck':(1,8),'Head':(0,14),'Neck1':(1,5)}}[mode]
+            angle={'turn left':{'Neck':(2,9),'Head':(2,28),'NeckAssist':(2,6)},
+                   'look up':{'Neck':(0,-8),'Head':(0,-14),'NeckAssist':(0,-4)},
+                   'bend down right':{'Neck':(1,8),'Head':(0,14),'NeckAssist':(1,5)}}[mode]
             if name in angle:
                 axis,degrees=angle[name];theta=np.deg2rad(degrees);a=(axis+1)%3;b=(axis+2)%3
                 inc[a,a]=inc[b,b]=np.cos(theta);inc[a,b]=-np.sin(theta);inc[b,a]=np.sin(theta)
